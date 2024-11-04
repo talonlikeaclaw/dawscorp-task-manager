@@ -1,7 +1,7 @@
 # TaskManagement
 
-Talon Dunbar
-Alessandro Chiby
+- Talon Dunbar
+- Alessandro Chiby
 
 ## Project Overview
 
