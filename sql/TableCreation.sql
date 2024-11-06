@@ -16,7 +16,7 @@ CREATE TABLE users (
     salt BYTEA NOT NULL
 );
 
-CREATE TABLE TEAMS (
+CREATE TABLE teams (
     team_id SERIAL PRIMARY KEY,
     team_name VARCHAR(50) NOT NULL
 );
@@ -37,7 +37,7 @@ CREATE TABLE types (
     ticket_type VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE SPRINTS (
+CREATE TABLE sprints (
     sprint_id SERIAL PRIMARY KEY,
     team_id INTEGER REFERENCES TEAMS(team_id),
     status_id INTEGER REFERENCES STATUS(status_id),
