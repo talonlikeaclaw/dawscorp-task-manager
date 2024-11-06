@@ -12,8 +12,8 @@ CREATE TABLE users (
     pronouns VARCHAR(20),
     gitlab_username VARCHAR(50),
     email VARCHAR(100) NOT NULL UNIQUE,
-    hash BYTEA NOT NULL,
-    salt BYTEA NOT NULL
+    hash BYTEA,
+    salt BYTEA
 );
 
 CREATE TABLE teams (
