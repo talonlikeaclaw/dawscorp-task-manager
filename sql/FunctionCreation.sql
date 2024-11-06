@@ -1,4 +1,5 @@
-DROP FUNCTION IF EXISTS createTicket;
+DROP PROCEDURE IF EXISTS createTicket;
+DROP PROCEDURE IF EXISTS updateTicketStatus;
 
 CREATE OR REPLACE PROCEDURE createTicket(
     IN reporter_in tickets.reporter%type,
@@ -18,5 +19,23 @@ $$
         INSERT INTO tickets (reporter, assignee, label, title, description, type_id, team_id, status_id, sprint_id)
         VALUES
             (reporter_in, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, sprint_in);
+    END;
+$$;
+
+CREATE OR REPLACE PROCEDURE updateTicketStatus(
+    IN ticket_in tickets.ticket_id%type,
+    IN status_in tickets.status_id%type
+)
+LANGUAGE plpgsql
+AS
+$$
+    BEGIN
+        IF ticket_in IN (SELECT ticket_id FROM tickets) THEN
+            UPDATE tickets
+                SET status_id = status_in
+                WHERE ticket_id = ticket_in;
+        ELSE
+            RAISE EXCEPTION 'Invalid ticket_id';
+        END IF;
     END;
 $$
