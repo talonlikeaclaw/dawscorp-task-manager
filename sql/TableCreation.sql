@@ -32,10 +32,23 @@ CREATE TABLE status (
     status_type VARCHAR(50) NOT NULL
 );
 
+INSERT INTO status (status_type)
+VALUES  
+    ("TO-DO"),
+    ("IN-PROGRESS"),
+    ("COMPLETED");
+
 CREATE TABLE types (
     type_id SERIAL PRIMARY KEY,
     ticket_type VARCHAR(50) NOT NULL
 );
+
+INSERT INTO types (ticket_type)
+VALUES
+    ("TASK"),
+    ("BUG"),
+    ("STORY"),
+    ("EPIC");
 
 CREATE TABLE sprints (
     sprint_id SERIAL PRIMARY KEY,
