@@ -1,5 +1,19 @@
+DROP FUNCTION IF EXISTS login;
 DROP PROCEDURE IF EXISTS createTicket;
 DROP PROCEDURE IF EXISTS updateTicketStatus;
+
+CREATE OR REPLACE FUNCTION login(
+    IN username_in users.username%type,
+    IN hash_in users.hash%type
+)
+RETURNS boolean
+LANGUAGE plpgsql
+AS
+$$
+    BEGIN
+        RETURN (hash_in = (SELECT DISTINCT hash FROM users WHERE username = username_in));
+    END;
+$$;
 
 CREATE OR REPLACE PROCEDURE createTicket(
     IN reporter_in tickets.reporter%type,
