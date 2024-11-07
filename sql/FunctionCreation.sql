@@ -53,3 +53,22 @@ $$
         END IF;
     END;
 $$;
+
+CREATE OR REPLACE PROCEDURE user_management.createUser(
+    IN username_in user_management.users.username%type,
+    IN full_name_in user_management.users.full_name%type,
+    IN pronouns_in user_management.users.pronouns%type,
+    IN gitlab_username_in user_management.users.gitlab_username%type,
+    IN email_in user_management.users.email%type,
+    IN hash_in user_management.users.hash%type,
+    IN salt_in user_management.users.salt%type
+)
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    INSERT INTO user_management.users (username, full_name, pronouns, gitlab_username, email, hash, salt)
+    VALUES
+        (username_in, full_name_in, pronouns_in, gitlab_username_in, email_in, hash_in, salt_in);
+END;
+$$;
