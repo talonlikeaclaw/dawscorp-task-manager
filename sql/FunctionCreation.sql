@@ -66,7 +66,7 @@ END;
 $$;
 
 -- Ticket Management Functions --
--- Function for creating a new Ticket:
+-- Procedure for creating a new Ticket:
 CREATE OR REPLACE PROCEDURE task_management.createTicket(
     IN reporter_in task_management.tickets.reporter%type,
     IN assignee_in task_management.tickets.assignee%type,
@@ -154,3 +154,20 @@ $$
 $$;
 
 -- Sprint Management Functions --
+-- Function for creating a new Sprint:
+CREATE OR REPLACE FUNCTION task_management.createSprint(
+    IN team_id_in task_management.sprints.team_id%type,
+    IN status_id_in task_management.sprints.status_id%type,
+    IN sprint_name_in task_management.sprints.sprint_name%type,
+    IN start_date_in task_management.sprints.start_date%type,
+    IN end_date_in task_management.sprints.end_date%type
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    INSERT INTO task_management.sprints (team_id, status_id, sprint_name, start_date, end_date)
+    VALUES (team_id_in, status_id_in, sprint_name_in, start_date_in, end_date_in);
+END;
+$$;
