@@ -12,8 +12,8 @@ CREATE TABLE users (
     pronouns VARCHAR(20),
     gitlab_username VARCHAR(50),
     email VARCHAR(100) NOT NULL UNIQUE,
-    hash BYTEA NOT NULL,
-    salt BYTEA NOT NULL
+    hash BYTEA,
+    salt BYTEA
 );
 
 CREATE TABLE teams (
@@ -32,18 +32,31 @@ CREATE TABLE status (
     status_type VARCHAR(50) NOT NULL
 );
 
+INSERT INTO status (status_type)
+VALUES  
+    ('TO-DO'),
+    ('IN-PROGRESS'),
+    ('COMPLETED');
+
 CREATE TABLE types (
     type_id SERIAL PRIMARY KEY,
     ticket_type VARCHAR(50) NOT NULL
 );
+
+INSERT INTO types (ticket_type)
+VALUES
+    ('TASK'),
+    ('BUG'),
+    ('STORY'),
+    ('EPIC');
 
 CREATE TABLE sprints (
     sprint_id SERIAL PRIMARY KEY,
     team_id INTEGER REFERENCES TEAMS(team_id),
     status_id INTEGER REFERENCES STATUS(status_id),
     sprint_name VARCHAR(50) NOT NULL,
-    start_date DATE NOT NULL,
-    end_date DATE NOT NULL
+    start_date DATE,
+    end_date DATE
 );
 
 CREATE TABLE tickets (
