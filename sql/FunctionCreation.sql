@@ -1,8 +1,12 @@
+-- Drop existing functions for fresh slate
 DROP FUNCTION IF EXISTS createUser;
 DROP FUNCTION IF EXISTS login;
+DROP FUNCTION IF EXISTS authenticate_admin;
 DROP PROCEDURE IF EXISTS createTicket;
 DROP PROCEDURE IF EXISTS updateTicketStatus;
 
+-- User Management Functions --
+-- Procedure for creating a new User:
 CREATE OR REPLACE PROCEDURE user_management.createUser(
     IN username_in user_management.users.username%type,
     IN full_name_in user_management.users.full_name%type,
@@ -22,6 +26,7 @@ BEGIN
 END;
 $$;
 
+-- Function for allowing a User to login:
 CREATE OR REPLACE FUNCTION user_management.login(
     IN username_in user_management.users.username%type,
     IN hash_in user_management.users.hash%type
@@ -35,6 +40,33 @@ $$
     END;
 $$;
 
+-- Function for authenticating admins:
+-- Checks to see if User is part of IT Admin team.
+CREATE OR REPLACE FUNCTION user_management.authenticate_admin(
+    IN username_in user_management.users.username%type,
+    IN hash_in user_management.users.hash%type
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    is_admin BOOLEAN;
+BEGIN
+    SELECT TRUE INTO is_admin
+    FROM user_management.users u
+    JOIN task_management.user_team ut ON u.username = ut.username
+    JOIN task_management.teams t ON ut.team_id = t.team_id
+    WHERE u.username = username_in
+      AND u.hash = hash_in
+      AND t.team_name = 'IT Admin';
+
+    RETURN is_admin IS NOT NULL AND is_admin;
+END;
+$$;
+
+-- Ticket Management Functions --
+-- Function for creating a new Ticket:
 CREATE OR REPLACE PROCEDURE task_management.createTicket(
     IN reporter_in task_management.tickets.reporter%type,
     IN assignee_in task_management.tickets.assignee%type,
@@ -56,6 +88,7 @@ $$
     END;
 $$;
 
+-- Function for modifying a Ticket's attributes:
 CREATE OR REPLACE FUNCTION task_management.modifyTicket(
     IN ticket_id_in task_management.tickets.ticket_id%type,
     IN title_in task_management.tickets.title%type DEFAULT NULL,
@@ -101,6 +134,7 @@ BEGIN
 END;
 $$;
 
+-- Procedure for updating a Ticket's Status:
 CREATE OR REPLACE PROCEDURE task_management.updateTicketStatus(
     IN ticket_in task_management.tickets.ticket_id%type,
     IN status_in task_management.tickets.status_id%type
@@ -118,3 +152,5 @@ $$
         END IF;
     END;
 $$;
+
+-- Sprint Management Functions --
