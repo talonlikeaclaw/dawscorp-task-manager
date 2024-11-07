@@ -171,3 +171,38 @@ BEGIN
     VALUES (team_id_in, status_id_in, sprint_name_in, start_date_in, end_date_in);
 END;
 $$;
+
+-- Function for starting a Sprint:
+CREATE OR REPLACE FUNCTION task_management.startSprint(
+    IN sprint_id_in task_management.sprints.sprint_id%type,
+    IN duration_in INTEGER
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    current_start_date DATE;
+    in_progress_status INTEGER;
+BEGIN
+    SELECT status_id INTO in_progress_status
+    FROM task_management.status
+    WHERE status_type = 'IN-PROGRESS';
+
+    -- Check if the sprint already has a start date to avoid restarting
+    SELECT start_date INTO current_start_date
+    FROM task_management.sprints
+    WHERE sprint_id = sprint_id_in;
+
+    IF current_start_date IS NOT NULL THEN
+        RAISE EXCEPTION 'Sprint has already started on %', current_start_date;
+    END IF;
+
+    -- Update sprint with start date as today, calculate end date based on duration, and set IN-PROGRESS
+    UPDATE task_management.sprints
+    SET start_date = CURRENT_DATE,
+        end_date = CURRENT_DATE + duration_in,
+        status_id = in_progress_status
+    WHERE sprint_id = sprint_id_in;
+END;
+$$;
