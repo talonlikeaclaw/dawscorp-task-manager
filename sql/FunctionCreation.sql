@@ -56,6 +56,51 @@ $$
     END;
 $$;
 
+CREATE OR REPLACE FUNCTION task_management.modifyTicket(
+    IN ticket_id_in task_management.tickets.ticket_id%type,
+    IN title_in task_management.tickets.title%type DEFAULT NULL,
+    IN description_in task_management.tickets.description%type DEFAULT NULL,
+    IN assignee_in task_management.tickets.assignee%type DEFAULT NULL,
+    IN status_id_in task_management.tickets.status_id%type DEFAULT NULL,
+    IN sprint_id_in task_management.tickets.sprint_id%type DEFAULT NULL
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    IF title_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET title = title_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF description_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET description = description_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF assignee_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET assignee = assignee_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF status_id_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET status_id = status_id_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF sprint_id_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET sprint_id = sprint_id_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+END;
+$$;
+
 CREATE OR REPLACE PROCEDURE task_management.updateTicketStatus(
     IN ticket_in task_management.tickets.ticket_id%type,
     IN status_in task_management.tickets.status_id%type
