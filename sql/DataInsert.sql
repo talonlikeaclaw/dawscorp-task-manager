@@ -31,4 +31,34 @@ VALUES
     ('wiz_of_oz', 1),
     ('wiz_of_oz', 3);
 
-INSERT INTO tickets(reporter, assignee, label, title, description, type_id, team_id, status_id, sprint_id)
+INSERT INTO sprints(team_id, status_id, sprint_name, start_date, end_date)
+VALUES
+    (2, 3, 'SW 1', '2024-10-01', '2024-10-08'),
+    (2, 3, 'SW 2', '2024-10-08', '2024-10-15'),
+    (2, 3, 'SW 3', '2024-10-15', '2024-10-22'),
+    (2, 2, 'SW 4', '2024-10-22', '2024-10-29'),
+    (2, 1, 'SW 5', NULL, NULL),
+    (1, 3, 'Infra 1', '2024-10-01', '2024-10-08'),
+    (1, 3, 'Infra 2', '2024-10-08', '2024-10-15'),
+    (1, 3, 'Infra 3', '2024-10-15', '2024-10-22'),
+    (1, 2, 'Infra 4', '2024-10-22', '2024-10-29'),
+    (1, 1, 'Infra 5', NULL, NULL);
+
+SELECT * FROM teams;
+SELECT * FROM types;
+SELECT * FROM status;
+
+-- Sprint view
+SELECT
+    s.sprint_id,
+    s.sprint_name,
+    s.start_date,
+    s.end_date,
+    t.team_name,
+    st.status_type AS status
+FROM
+    sprints s
+JOIN
+    teams t ON s.team_id = t.team_id
+JOIN
+    status st ON s.status_id = st.status_id;
