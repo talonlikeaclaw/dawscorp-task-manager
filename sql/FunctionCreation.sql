@@ -43,13 +43,22 @@ CREATE OR REPLACE PROCEDURE updateTicketStatus(
 LANGUAGE plpgsql
 AS
 $$
+    DECLARE
+        row record;
     BEGIN
         IF ticket_in IN (SELECT ticket_id FROM tickets) THEN
-            UPDATE tickets
+            row = (SELECT status_id, gitbranch FROM tickets WHERE ticket_id = ticket_in);
+            IF row.gitbranch IS NULL AND status_in = 3 THEN
+                RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
+            ELSE
+                UPDATE tickets
                 SET status_id = status_in
                 WHERE ticket_id = ticket_in;
+            END IF;
         ELSE
             RAISE EXCEPTION 'Invalid ticket_id';
         END IF;
     END;
-$$
+$$;
+
+SELECT * FROM status
