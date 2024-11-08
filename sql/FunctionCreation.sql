@@ -145,14 +145,26 @@ $$
     DECLARE
         row record;
         completed_status INTEGER;
+        in_progress_status INTEGER;
     BEGIN
         IF ticket_in IN (SELECT ticket_id FROM task_management.tickets) THEN
             SELECT status_id INTO completed_status
                 FROM task_management.status
                 WHERE status_type = 'COMPLETED';
-            row = (SELECT DISTINCT status_id, gitbranch FROM task_management.tickets WHERE ticket_id = ticket_in);
+
+            SELECT status_id INTO in_progress_status
+                FROM task_management.status
+                WHERE status_type = 'IN-PROGRESS';
+
+            row = (SELECT DISTINCT status_id, gitbranch, assignee FROM task_management.tickets WHERE ticket_id = ticket_in);
+
+            -- Invalid: complete without git branch
             IF row.gitbranch IS NULL AND status_in = completed_status THEN
                 RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
+
+            -- Invalid: start without assignee
+            ELSEIF row.assignee IS NULL AND status_in = in_progress_status THEN
+                RAISE EXCEPTION 'Cannot start task without an assignee!';
             ELSE
                 UPDATE task_management.tickets
                 SET status_id = status_in
@@ -217,3 +229,34 @@ BEGIN
     WHERE sprint_id = sprint_id_in;
 END;
 $$;
+
+-- Procedure for adding ticket into sprint:
+CREATE OR REPLACE PROCEDURE task_management.addTicketToSprint(
+    IN sprint_id_in task_management.sprints.sprint_id%type,
+    IN ticket_id_in task_management.tickets.ticket_id%type
+)
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+
+BEGIN
+    -- check for sprint
+    IF sprint_id_in IN (SELECT sprint_id FROM task_management.sprints) THEN
+
+        -- check for ticket
+        IF ticket_id_in IN (SELECT ticket_id FROM task_management.tickets) THEN
+
+            -- update
+            UPDATE task_management.tickets
+                SET sprint_id = sprint_id_in
+                WHERE ticket_id = ticket_id_in;
+        ELSE
+            RAISE EXCEPTION 'Invalid ticket id';
+        END IF;
+
+    ELSE
+        RAISE EXCEPTION 'Invalid sprint id';
+    END IF;
+END;
+$$
