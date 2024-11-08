@@ -229,9 +229,15 @@ $$
 DECLARE
     current_start_date DATE;
     in_progress_status INTEGER;
+    ticket_count INTEGER;
 BEGIN
     IF duration_in <= 0 THEN
         RAISE EXCEPTION 'Duration must be a positive integer.';
+    END IF;
+
+    SELECT COUNT(*) INTO ticket_count FROM task_management.tickets WHERE sprint_id = sprint_id_in;
+    IF ticket_count = 0 THEN
+        RAISE EXCEPTION 'Sprint must contain at least one ticket.';
     END IF;
     
     SELECT status_id INTO in_progress_status
@@ -294,11 +300,12 @@ BEGIN
         RAISE EXCEPTION 'Sprint not found';
     END IF;
 
-    -- get next sprint id based on team id
+    -- get next sprint id based on team id and not being completed
     SELECT sprint_id INTO next_sprint_id
     FROM task_management.sprints
     WHERE team_id = sprint_team_id
         AND sprint_id > sprint_id_in
+        AND status_id != completed_status
     ORDER BY sprint_id
     LIMIT 1;
 
