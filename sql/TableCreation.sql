@@ -114,7 +114,8 @@ CREATE TABLE task_management.tickets (
     type_id INTEGER REFERENCES task_management.types(type_id),
     team_id INTEGER REFERENCES task_management.teams(team_id),
     status_id INTEGER REFERENCES task_management.status(status_id),
-    sprint_id INTEGER REFERENCES task_management.sprints(sprint_id)
+    sprint_id INTEGER REFERENCES task_management.sprints(sprint_id),
+    gitbranch VARCHAR(50)
 );
 
 -- Ticket view with relevant details:
