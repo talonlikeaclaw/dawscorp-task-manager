@@ -20,7 +20,8 @@ CREATE OR REPLACE PROCEDURE user_management.createUser(
     IN gitlab_username_in user_management.users.gitlab_username%type,
     IN email_in user_management.users.email%type,
     IN hash_in user_management.users.hash%type,
-    IN salt_in user_management.users.salt%type
+    IN salt_in user_management.users.salt%type,
+    IN team_id_in task_management.teams.team_id%type
 )
     LANGUAGE plpgsql
 AS
@@ -29,6 +30,10 @@ BEGIN
     INSERT INTO user_management.users (username, full_name, pronouns, gitlab_username, email, hash, salt)
     VALUES
         (username_in, full_name_in, pronouns_in, gitlab_username_in, email_in, hash_in, salt_in);
+
+    INSERT INTO task_management.user_team (username, team_id)
+    VALUES
+        (username_in, team_id_in);
 END;
 $$;
 
