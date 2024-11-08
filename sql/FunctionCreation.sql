@@ -1,9 +1,10 @@
 -- Drop existing functions for fresh slate
-DROP FUNCTION IF EXISTS createUser;
-DROP FUNCTION IF EXISTS login;
-DROP FUNCTION IF EXISTS authenticate_admin;
-DROP PROCEDURE IF EXISTS createTicket;
-DROP PROCEDURE IF EXISTS updateTicketStatus;
+DROP PROCEDURE IF EXISTS user_management.createUser;
+DROP FUNCTION IF EXISTS user_management.login;
+DROP FUNCTION IF EXISTS user_management.authenticate_admin;
+DROP PROCEDURE IF EXISTS task_management.createTicket;
+DROP PROCEDURE IF EXISTS task_management.updateTicketStatus;
+DROP PROCEDURE IF EXISTS task_management.addTicketToSprint;
 
 -- User Management Functions --
 -- Procedure for creating a new User:
