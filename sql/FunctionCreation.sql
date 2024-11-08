@@ -258,40 +258,57 @@ AS
 $$
 DECLARE
     completed_status INTEGER;
+    next_sprint_id task_management.sprints.sprint_id%type;
+    sprint_team_id task_management.teams.team_id%type;
     -- gets all subtasks
     my_cursor CURSOR FOR
-        SELECT ticket_id, sprint_id
+        SELECT ticket_id, status_id
         FROM task_management.tickets
         WHERE sprint_id = sprint_id_in;
     row RECORD;
 BEGIN
+    -- get completed status id
     SELECT status_id INTO completed_status
     FROM task_management.status
     WHERE status_type = 'COMPLETED';
 
-    OPEN my_cursor;
+    -- get sprint team id
+    SELECT team_id INTO sprint_team_id
+    FROM task_management.sprints
+    WHERE sprint_id = sprint_id_in;
 
     -- update the sprint
     IF EXISTS(SELECT sprint_id FROM task_management.sprints WHERE sprint_id = sprint_id_in) THEN
         UPDATE task_management.sprints
-            SET status_id = completed_status
-            WHERE sprint_id = sprint_id_in;
+        SET status_id = completed_status
+        WHERE sprint_id = sprint_id_in;
     ELSE
         RAISE EXCEPTION 'Sprint not found';
     END IF;
+
+    -- get next sprint id based on team id
+    SELECT sprint_id INTO next_sprint_id
+    FROM task_management.sprints
+    WHERE team_id = sprint_team_id
+        AND sprint_id > sprint_id_in
+    ORDER BY sprint_id
+    LIMIT 1;
+
+    IF next_sprint_id IS NULL THEN
+        RAISE EXCEPTION 'No next sprint found';
+    END IF;
+
+    OPEN my_cursor;
 
     LOOP
         FETCH NEXT FROM my_cursor INTO row;
         EXIT WHEN NOT FOUND;
 
-        -- if subtask is not completed
-        IF row.status != completed_status THEN
-            -- if there is a next sprint
-            IF EXISTS(SELECT sprint_id FROM task_management.sprints WHERE sprint_id = sprint_id_in + 1) THEN
-                row.sprint_id = sprint_id_in + 1;
-            ELSE
-                RAISE EXCEPTION 'No next sprint';
-            END IF;
+        -- if subtask is not completed, move to next sprint
+        IF row.status_id != completed_status THEN
+            UPDATE task_management.tickets
+            SET sprint_id = next_sprint_id
+            WHERE ticket_id = row.ticket_id;
         END IF;
     END LOOP;
 
