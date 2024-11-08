@@ -20,7 +20,8 @@ CREATE OR REPLACE PROCEDURE user_management.createUser(
     IN gitlab_username_in user_management.users.gitlab_username%type,
     IN email_in user_management.users.email%type,
     IN hash_in user_management.users.hash%type,
-    IN salt_in user_management.users.salt%type
+    IN salt_in user_management.users.salt%type,
+    IN team_id_in task_management.teams.team_id%type
 )
     LANGUAGE plpgsql
 AS
@@ -29,6 +30,10 @@ BEGIN
     INSERT INTO user_management.users (username, full_name, pronouns, gitlab_username, email, hash, salt)
     VALUES
         (username_in, full_name_in, pronouns_in, gitlab_username_in, email_in, hash_in, salt_in);
+
+    INSERT INTO task_management.user_team (username, team_id)
+    VALUES
+        (username_in, team_id_in);
 END;
 $$;
 
@@ -157,9 +162,10 @@ LANGUAGE plpgsql
 AS
 $$
     DECLARE
-        row record;
-        completed_status INTEGER;
-        in_progress_status INTEGER;
+        ticket_gitbranch task_management.tickets.gitbranch%type;
+        ticket_assignee task_management.tickets.assignee%type;
+        completed_status task_management.status.status_id%type;
+        in_progress_status task_management.status.status_id%type;
     BEGIN
         IF ticket_in IN (SELECT ticket_id FROM task_management.tickets) THEN
             SELECT status_id INTO completed_status
@@ -170,14 +176,17 @@ $$
                 FROM task_management.status
                 WHERE status_type = 'IN-PROGRESS';
 
-            row = (SELECT DISTINCT status_id, gitbranch, assignee FROM task_management.tickets WHERE ticket_id = ticket_in);
+            SELECT DISTINCT status_id, gitbranch, assignee
+            INTO ticket_gitbranch, ticket_assignee
+            FROM task_management.tickets
+            WHERE ticket_id = ticket_in;
 
             -- Invalid: complete without git branch
-            IF row.gitbranch IS NULL AND status_in = completed_status THEN
+            IF ticket_gitbranch IS NULL AND status_in = completed_status THEN
                 RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
 
             -- Invalid: start without assignee
-            ELSEIF row.assignee IS NULL AND status_in = in_progress_status THEN
+            ELSEIF ticket_assignee IS NULL AND status_in = in_progress_status THEN
                 RAISE EXCEPTION 'Cannot start task without an assignee!';
             ELSE
                 UPDATE task_management.tickets
@@ -195,9 +204,7 @@ $$;
 CREATE OR REPLACE FUNCTION task_management.createSprint(
     IN team_id_in task_management.sprints.team_id%type,
     IN status_id_in task_management.sprints.status_id%type,
-    IN sprint_name_in task_management.sprints.sprint_name%type,
-    IN start_date_in task_management.sprints.start_date%type,
-    IN end_date_in task_management.sprints.end_date%type
+    IN sprint_name_in task_management.sprints.sprint_name%type
 )
 RETURNS VOID
 LANGUAGE plpgsql
@@ -205,7 +212,7 @@ AS
 $$
 BEGIN
     INSERT INTO task_management.sprints (team_id, status_id, sprint_name, start_date, end_date)
-    VALUES (team_id_in, status_id_in, sprint_name_in, start_date_in, end_date_in);
+    VALUES (team_id_in, status_id_in, sprint_name_in, NULL, NULL);
 END;
 $$;
 
@@ -221,9 +228,15 @@ $$
 DECLARE
     current_start_date DATE;
     in_progress_status INTEGER;
+    ticket_count INTEGER;
 BEGIN
     IF duration_in <= 0 THEN
         RAISE EXCEPTION 'Duration must be a positive integer.';
+    END IF;
+
+    SELECT COUNT(*) INTO ticket_count FROM task_management.tickets WHERE sprint_id = sprint_id_in;
+    IF ticket_count = 0 THEN
+        RAISE EXCEPTION 'Sprint must contain at least one ticket.';
     END IF;
     
     SELECT status_id INTO in_progress_status
@@ -286,11 +299,12 @@ BEGIN
         RAISE EXCEPTION 'Sprint not found';
     END IF;
 
-    -- get next sprint id based on team id
+    -- get next sprint id based on team id and not being completed
     SELECT sprint_id INTO next_sprint_id
     FROM task_management.sprints
     WHERE team_id = sprint_team_id
         AND sprint_id > sprint_id_in
+        AND status_id != completed_status
     ORDER BY sprint_id
     LIMIT 1;
 
@@ -328,7 +342,7 @@ DECLARE
     completed_status INTEGER;
     -- gets all subtasks
     my_cursor CURSOR FOR
-        SELECT ticket_id, sprint_id
+        SELECT ticket_id, sprint_id, status_id
         FROM task_management.tickets
         WHERE sprint_id = sprint_id_in;
     row RECORD;
@@ -353,8 +367,10 @@ BEGIN
         EXIT WHEN NOT FOUND;
 
         -- if subtask is not completed
-        IF row.status != completed_status THEN
-            row.sprint_id = NULL;
+        IF row.status_id != completed_status THEN
+            UPDATE task_management.tickets
+                SET sprint_id = NULL
+                WHERE CURRENT OF my_cursor;
         END IF;
     END LOOP;
 

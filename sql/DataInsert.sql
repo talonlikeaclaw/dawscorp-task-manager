@@ -1,3 +1,9 @@
+DELETE FROM task_management.user_team CASCADE;
+DELETE FROM task_management.tickets CASCADE;
+DELETE FROM task_management.sprints CASCADE;
+DELETE FROM user_management.users CASCADE;
+DELETE FROM task_management.teams CASCADE;
+
 INSERT INTO user_management.users(username, full_name, pronouns, gitlab_username, email)
 VALUES
  ('db_kid', 'Alice Thompson', 'She/They', '@dbkid1928', 'db_kid@dawscorp.qc.ca'),
