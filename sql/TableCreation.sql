@@ -69,5 +69,6 @@ CREATE TABLE tickets (
     type_id INTEGER REFERENCES TYPES(type_id),
     team_id INTEGER REFERENCES TEAMS(team_id),
     status_id INTEGER REFERENCES STATUS(status_id),
-    sprint_id INTEGER REFERENCES SPRINTS(sprint_id)
+    sprint_id INTEGER REFERENCES SPRINTS(sprint_id),
+    gitbranch VARCHAR(50)
 );
