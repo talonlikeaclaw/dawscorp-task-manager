@@ -91,9 +91,10 @@ CREATE TABLE task_management.sprints (
 );
 
 -- Sprint view with relevant details:
-DROP VIEW IF EXISTS task_management.sprint_overview;
-CREATE VIEW task_management.sprint_overview AS
+DROP VIEW IF EXISTS task_management.sprint_view;
+CREATE VIEW task_management.sprint_view AS
 SELECT
+    s.sprint_id AS id,
     s.sprint_name,
     s.start_date,
     s.end_date,
@@ -119,9 +120,10 @@ CREATE TABLE task_management.tickets (
 );
 
 -- Ticket view with relevant details:
-DROP VIEW IF EXISTS task_management.ticket_overview;
-CREATE VIEW task_management.ticket_overview AS
+DROP VIEW IF EXISTS task_management.ticket_view;
+CREATE VIEW task_management.ticket_view AS
 SELECT
+    t.ticket_id AS id,
     t.title AS ticket_title,
     r.full_name AS reporter_name,
     a.full_name AS assignee_name,
