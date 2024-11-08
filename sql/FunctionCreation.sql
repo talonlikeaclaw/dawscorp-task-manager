@@ -195,9 +195,7 @@ $$;
 CREATE OR REPLACE FUNCTION task_management.createSprint(
     IN team_id_in task_management.sprints.team_id%type,
     IN status_id_in task_management.sprints.status_id%type,
-    IN sprint_name_in task_management.sprints.sprint_name%type,
-    IN start_date_in task_management.sprints.start_date%type,
-    IN end_date_in task_management.sprints.end_date%type
+    IN sprint_name_in task_management.sprints.sprint_name%type
 )
 RETURNS VOID
 LANGUAGE plpgsql
@@ -205,7 +203,7 @@ AS
 $$
 BEGIN
     INSERT INTO task_management.sprints (team_id, status_id, sprint_name, start_date, end_date)
-    VALUES (team_id_in, status_id_in, sprint_name_in, start_date_in, end_date_in);
+    VALUES (team_id_in, status_id_in, sprint_name_in, NULL, NULL);
 END;
 $$;
 
@@ -328,7 +326,7 @@ DECLARE
     completed_status INTEGER;
     -- gets all subtasks
     my_cursor CURSOR FOR
-        SELECT ticket_id, sprint_id
+        SELECT ticket_id, sprint_id, status_id
         FROM task_management.tickets
         WHERE sprint_id = sprint_id_in;
     row RECORD;
@@ -353,8 +351,10 @@ BEGIN
         EXIT WHEN NOT FOUND;
 
         -- if subtask is not completed
-        IF row.status != completed_status THEN
-            row.sprint_id = NULL;
+        IF row.status_id != completed_status THEN
+            UPDATE task_management.tickets
+                SET sprint_id = NULL
+                WHERE CURRENT OF my_cursor;
         END IF;
     END LOOP;
 
