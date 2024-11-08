@@ -2,6 +2,11 @@
 DROP PROCEDURE IF EXISTS user_management.createUser;
 DROP FUNCTION IF EXISTS user_management.login;
 DROP FUNCTION IF EXISTS user_management.authenticate_admin;
+DROP FUNCTION IF EXISTS task_management.modifyTicket;
+DROP FUNCTION IF EXISTS task_management.startSprint;
+DROP FUNCTION IF EXISTS task_management.createSprint;
+DROP FUNCTION IF EXISTS task_management.completeSprintNext;
+DROP FUNCTION IF EXISTS task_management.completeSprintNull;
 DROP PROCEDURE IF EXISTS task_management.createTicket;
 DROP PROCEDURE IF EXISTS task_management.updateTicketStatus;
 DROP PROCEDURE IF EXISTS task_management.addTicketToSprint;
@@ -231,7 +236,104 @@ BEGIN
 END;
 $$;
 
--- Procedure for adding ticket into sprint:
+-- Function to complete a sprint, all uncompleted tasks to next sprint
+CREATE OR REPLACE FUNCTION task_management.completeSprintNext(
+    IN sprint_id_in task_management.sprints.sprint_id%type
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    completed_status INTEGER;
+    -- gets all subtasks
+    my_cursor CURSOR FOR
+        SELECT ticket_id, sprint_id
+        FROM task_management.tickets
+        WHERE sprint_id = sprint_id_in;
+    row RECORD;
+BEGIN
+    SELECT status_id INTO completed_status
+    FROM task_management.status
+    WHERE status_type = 'COMPLETED';
+
+    OPEN my_cursor;
+
+    -- update the sprint
+    IF EXISTS(SELECT sprint_id FROM task_management.sprints WHERE sprint_id = sprint_id_in) THEN
+        UPDATE task_management.sprints
+            SET status_id = completed_status
+            WHERE sprint_id = sprint_id_in;
+    ELSE
+        RAISE EXCEPTION 'Sprint not found';
+    END IF;
+
+    LOOP
+        FETCH NEXT FROM my_cursor INTO row;
+        EXIT WHEN NOT FOUND;
+
+        -- if subtask is not completed
+        IF row.status != completed_status THEN
+            -- if there is a next sprint
+            IF EXISTS(SELECT sprint_id FROM task_management.sprints WHERE sprint_id = sprint_id_in + 1) THEN
+                row.sprint_id = sprint_id_in + 1;
+            ELSE
+                RAISE EXCEPTION 'No next sprint';
+            END IF;
+        END IF;
+    END LOOP;
+
+    CLOSE my_cursor;
+END;
+$$;
+
+-- Function to complete a sprint, all uncompleted tasks to no sprint
+CREATE OR REPLACE FUNCTION task_management.completeSprintNull(
+    IN sprint_id_in task_management.sprints.sprint_id%type
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    completed_status INTEGER;
+    -- gets all subtasks
+    my_cursor CURSOR FOR
+        SELECT ticket_id, sprint_id
+        FROM task_management.tickets
+        WHERE sprint_id = sprint_id_in;
+    row RECORD;
+BEGIN
+    SELECT status_id INTO completed_status
+    FROM task_management.status
+    WHERE status_type = 'COMPLETED';
+
+    OPEN my_cursor;
+
+    -- update the sprint
+    IF EXISTS(SELECT sprint_id FROM task_management.sprints WHERE sprint_id = sprint_id_in) THEN
+        UPDATE task_management.sprints
+            SET status_id = completed_status
+            WHERE sprint_id = sprint_id_in;
+    ELSE
+        RAISE EXCEPTION 'Sprint not found';
+    END IF;
+
+    LOOP
+        FETCH NEXT FROM my_cursor INTO row;
+        EXIT WHEN NOT FOUND;
+
+        -- if subtask is not completed
+        IF row.status != completed_status THEN
+            row.sprint_id = NULL;
+        END IF;
+    END LOOP;
+
+    CLOSE my_cursor;
+END;
+$$;
+
+-- Procedure to add ticket to sprint
 CREATE OR REPLACE PROCEDURE task_management.addTicketToSprint(
     IN sprint_id_in task_management.sprints.sprint_id%type,
     IN ticket_id_in task_management.tickets.ticket_id%type
