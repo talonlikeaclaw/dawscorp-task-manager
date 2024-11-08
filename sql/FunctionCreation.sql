@@ -162,9 +162,11 @@ LANGUAGE plpgsql
 AS
 $$
     DECLARE
-        row record;
-        completed_status INTEGER;
-        in_progress_status INTEGER;
+        ticket_status_id task_management.tickets.status_id%type;
+        ticket_gitbranch task_management.tickets.gitbranch%type;
+        ticket_assignee task_management.tickets.assignee%type;
+        completed_status task_management.status.status_id%type;
+        in_progress_status task_management.status.status_id%type;
     BEGIN
         IF ticket_in IN (SELECT ticket_id FROM task_management.tickets) THEN
             SELECT status_id INTO completed_status
@@ -175,14 +177,17 @@ $$
                 FROM task_management.status
                 WHERE status_type = 'IN-PROGRESS';
 
-            row = (SELECT DISTINCT status_id, gitbranch, assignee FROM task_management.tickets WHERE ticket_id = ticket_in);
+            SELECT DISTINCT status_id, gitbranch, assignee
+            INTO ticket_status_id, ticket_gitbranch, ticket_assignee
+            FROM task_management.tickets
+            WHERE ticket_id = ticket_in;
 
             -- Invalid: complete without git branch
-            IF row.gitbranch IS NULL AND status_in = completed_status THEN
+            IF ticket_gitbranch IS NULL AND status_in = completed_status THEN
                 RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
 
             -- Invalid: start without assignee
-            ELSEIF row.assignee IS NULL AND status_in = in_progress_status THEN
+            ELSEIF ticket_assignee IS NULL AND status_in = in_progress_status THEN
                 RAISE EXCEPTION 'Cannot start task without an assignee!';
             ELSE
                 UPDATE task_management.tickets
