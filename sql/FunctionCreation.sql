@@ -222,6 +222,10 @@ DECLARE
     current_start_date DATE;
     in_progress_status INTEGER;
 BEGIN
+    IF duration_in <= 0 THEN
+        RAISE EXCEPTION 'Duration must be a positive integer.';
+    END IF;
+    
     SELECT status_id INTO in_progress_status
     FROM task_management.status
     WHERE status_type = 'IN-PROGRESS';
