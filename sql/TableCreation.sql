@@ -9,13 +9,13 @@ CREATE SCHEMA IF NOT EXISTS user_management;
 -- TODO: Need to make roles
 
 --  Drop tables for fresh slate:
-DROP TABLE IF EXISTS users CASCADE;
-DROP TABLE IF EXISTS teams CASCADE;
-DROP TABLE IF EXISTS user_team CASCADE;
-DROP TABLE IF EXISTS status CASCADE;
-DROP TABLE IF EXISTS types CASCADE;
-DROP TABLE IF EXISTS sprints CASCADE;
-DROP TABLE IF EXISTS tickets CASCADE;
+DROP TABLE IF EXISTS user_management.users CASCADE;
+DROP TABLE IF EXISTS task_management.teams CASCADE;
+DROP TABLE IF EXISTS task_management.user_team CASCADE;
+DROP TABLE IF EXISTS task_management.status CASCADE;
+DROP TABLE IF EXISTS task_management.types CASCADE;
+DROP TABLE IF EXISTS task_management.sprints CASCADE;
+DROP TABLE IF EXISTS task_management.tickets CASCADE;
 
 -- Create Users table :
 CREATE TABLE user_management.users (
@@ -91,7 +91,7 @@ CREATE TABLE task_management.sprints (
 );
 
 -- Sprint view with relevant details:
-DROP VIEW IF EXISTS sprint_overview;
+DROP VIEW IF EXISTS task_management.sprint_overview;
 CREATE VIEW task_management.sprint_overview AS
 SELECT
     s.sprint_name,
@@ -119,7 +119,7 @@ CREATE TABLE task_management.tickets (
 );
 
 -- Ticket view with relevant details:
-DROP VIEW IF EXISTS ticket_overview;
+DROP VIEW IF EXISTS task_management.ticket_overview;
 CREATE VIEW task_management.ticket_overview AS
 SELECT
     t.title AS ticket_title,
