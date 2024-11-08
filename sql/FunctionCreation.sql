@@ -162,7 +162,6 @@ LANGUAGE plpgsql
 AS
 $$
     DECLARE
-        ticket_status_id task_management.tickets.status_id%type;
         ticket_gitbranch task_management.tickets.gitbranch%type;
         ticket_assignee task_management.tickets.assignee%type;
         completed_status task_management.status.status_id%type;
@@ -178,7 +177,7 @@ $$
                 WHERE status_type = 'IN-PROGRESS';
 
             SELECT DISTINCT status_id, gitbranch, assignee
-            INTO ticket_status_id, ticket_gitbranch, ticket_assignee
+            INTO ticket_gitbranch, ticket_assignee
             FROM task_management.tickets
             WHERE ticket_id = ticket_in;
 
