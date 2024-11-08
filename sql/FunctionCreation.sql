@@ -1,57 +1,160 @@
+-- Drop existing functions for fresh slate
+DROP FUNCTION IF EXISTS createUser;
 DROP FUNCTION IF EXISTS login;
+DROP FUNCTION IF EXISTS authenticate_admin;
 DROP PROCEDURE IF EXISTS createTicket;
 DROP PROCEDURE IF EXISTS updateTicketStatus;
 
-CREATE OR REPLACE FUNCTION login(
-    IN username_in users.username%type,
-    IN hash_in users.hash%type
+-- User Management Functions --
+-- Procedure for creating a new User:
+CREATE OR REPLACE PROCEDURE user_management.createUser(
+    IN username_in user_management.users.username%type,
+    IN full_name_in user_management.users.full_name%type,
+    IN pronouns_in user_management.users.pronouns%type,
+    IN gitlab_username_in user_management.users.gitlab_username%type,
+    IN email_in user_management.users.email%type,
+    IN hash_in user_management.users.hash%type,
+    IN salt_in user_management.users.salt%type
+)
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    INSERT INTO user_management.users (username, full_name, pronouns, gitlab_username, email, hash, salt)
+    VALUES
+        (username_in, full_name_in, pronouns_in, gitlab_username_in, email_in, hash_in, salt_in);
+END;
+$$;
+
+-- Function for allowing a User to login:
+CREATE OR REPLACE FUNCTION user_management.login(
+    IN username_in user_management.users.username%type,
+    IN hash_in user_management.users.hash%type
 )
 RETURNS boolean
 LANGUAGE plpgsql
 AS
 $$
     BEGIN
-        RETURN (hash_in = (SELECT DISTINCT hash FROM users WHERE username = username_in));
+        RETURN (hash_in = (SELECT DISTINCT hash FROM user_management.users WHERE username = username_in));
     END;
 $$;
 
-CREATE OR REPLACE PROCEDURE createTicket(
-    IN reporter_in tickets.reporter%type,
-    IN assignee_in tickets.assignee%type,
-    IN label_in tickets.label%type,
-    IN title_in tickets.title%type,
-    IN description_in tickets.description%type,
-    IN type_in tickets.type_id%type,
-    IN team_in tickets.team_id%type,
-    IN status_in tickets.status_id%type,
-    IN sprint_in tickets.sprint_id%type
+-- Function for authenticating admins:
+-- Checks to see if User is part of IT Admin team.
+CREATE OR REPLACE FUNCTION user_management.authenticate_admin(
+    IN username_in user_management.users.username%type,
+    IN hash_in user_management.users.hash%type
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    is_admin BOOLEAN;
+BEGIN
+    SELECT TRUE INTO is_admin
+    FROM user_management.users u
+    JOIN task_management.user_team ut ON u.username = ut.username
+    JOIN task_management.teams t ON ut.team_id = t.team_id
+    WHERE u.username = username_in
+      AND u.hash = hash_in
+      AND t.team_name = 'IT Admin';
+
+    RETURN is_admin IS NOT NULL AND is_admin;
+END;
+$$;
+
+-- Ticket Management Functions --
+-- Procedure for creating a new Ticket:
+CREATE OR REPLACE PROCEDURE task_management.createTicket(
+    IN reporter_in task_management.tickets.reporter%type,
+    IN assignee_in task_management.tickets.assignee%type,
+    IN label_in task_management.tickets.label%type,
+    IN title_in task_management.tickets.title%type,
+    IN description_in task_management.tickets.description%type,
+    IN type_in task_management.tickets.type_id%type,
+    IN team_in task_management.tickets.team_id%type,
+    IN status_in task_management.tickets.status_id%type,
+    IN sprint_in task_management.tickets.sprint_id%type
 )
 LANGUAGE plpgsql
 AS
 $$
     BEGIN
-        INSERT INTO tickets (reporter, assignee, label, title, description, type_id, team_id, status_id, sprint_id)
+        INSERT INTO task_management.tickets (reporter, assignee, label, title, description, type_id, team_id, status_id, sprint_id)
         VALUES
             (reporter_in, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, sprint_in);
     END;
 $$;
 
-CREATE OR REPLACE PROCEDURE updateTicketStatus(
-    IN ticket_in tickets.ticket_id%type,
-    IN status_in tickets.status_id%type
+-- Function for modifying a Ticket's attributes:
+CREATE OR REPLACE FUNCTION task_management.modifyTicket(
+    IN ticket_id_in task_management.tickets.ticket_id%type,
+    IN title_in task_management.tickets.title%type DEFAULT NULL,
+    IN description_in task_management.tickets.description%type DEFAULT NULL,
+    IN assignee_in task_management.tickets.assignee%type DEFAULT NULL,
+    IN status_id_in task_management.tickets.status_id%type DEFAULT NULL,
+    IN sprint_id_in task_management.tickets.sprint_id%type DEFAULT NULL
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    IF title_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET title = title_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF description_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET description = description_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF assignee_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET assignee = assignee_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF status_id_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET status_id = status_id_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+
+    IF sprint_id_in IS NOT NULL THEN
+        UPDATE task_management.tickets
+        SET sprint_id = sprint_id_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
+END;
+$$;
+
+-- Procedure for updating a Ticket's Status:
+CREATE OR REPLACE PROCEDURE task_management.updateTicketStatus(
+    IN ticket_in task_management.tickets.ticket_id%type,
+    IN status_in task_management.tickets.status_id%type
 )
 LANGUAGE plpgsql
 AS
 $$
     DECLARE
         row record;
+        completed_status INTEGER;
     BEGIN
-        IF ticket_in IN (SELECT ticket_id FROM tickets) THEN
-            row = (SELECT status_id, gitbranch FROM tickets WHERE ticket_id = ticket_in);
-            IF row.gitbranch IS NULL AND status_in = 3 THEN
+        IF ticket_in IN (SELECT ticket_id FROM task_management.tickets) THEN
+            SELECT status_id INTO completed_status
+                FROM task_management.status
+                WHERE status_type = 'COMPLETED';
+            row = (SELECT DISTINCT status_id, gitbranch FROM task_management.tickets WHERE ticket_id = ticket_in);
+            IF row.gitbranch IS NULL AND status_in = completed_status THEN
                 RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
             ELSE
-                UPDATE tickets
+                UPDATE task_management.tickets
                 SET status_id = status_in
                 WHERE ticket_id = ticket_in;
             END IF;
@@ -61,4 +164,56 @@ $$
     END;
 $$;
 
-SELECT * FROM status
+-- Sprint Management Functions --
+-- Function for creating a new Sprint:
+CREATE OR REPLACE FUNCTION task_management.createSprint(
+    IN team_id_in task_management.sprints.team_id%type,
+    IN status_id_in task_management.sprints.status_id%type,
+    IN sprint_name_in task_management.sprints.sprint_name%type,
+    IN start_date_in task_management.sprints.start_date%type,
+    IN end_date_in task_management.sprints.end_date%type
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    INSERT INTO task_management.sprints (team_id, status_id, sprint_name, start_date, end_date)
+    VALUES (team_id_in, status_id_in, sprint_name_in, start_date_in, end_date_in);
+END;
+$$;
+
+-- Function for starting a Sprint:
+CREATE OR REPLACE FUNCTION task_management.startSprint(
+    IN sprint_id_in task_management.sprints.sprint_id%type,
+    IN duration_in INTEGER
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    current_start_date DATE;
+    in_progress_status INTEGER;
+BEGIN
+    SELECT status_id INTO in_progress_status
+    FROM task_management.status
+    WHERE status_type = 'IN-PROGRESS';
+
+    -- Check if the sprint already has a start date to avoid restarting
+    SELECT start_date INTO current_start_date
+    FROM task_management.sprints
+    WHERE sprint_id = sprint_id_in;
+
+    IF current_start_date IS NOT NULL THEN
+        RAISE EXCEPTION 'Sprint has already started on %', current_start_date;
+    END IF;
+
+    -- Update sprint with start date as today, calculate end date based on duration, and set IN-PROGRESS
+    UPDATE task_management.sprints
+    SET start_date = CURRENT_DATE,
+        end_date = CURRENT_DATE + duration_in,
+        status_id = in_progress_status
+    WHERE sprint_id = sprint_id_in;
+END;
+$$;
