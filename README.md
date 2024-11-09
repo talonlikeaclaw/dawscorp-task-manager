@@ -43,6 +43,12 @@ Sprints are sets of work to be completed over a set timeline. They are team spec
   - `DataInsert.sql`: Inserts initial data.
   - `FunctionCreation.sql`: Creates necessary functions and procedures.
 
-## ERD Diagram
+## ERD Diagrams
+
+### Updated ERD
 
 ![Entity Relationship Diagram](./assets/project-erd.jpeg)
+
+### Original ERD
+
+![Entity Relationship Diagram](./assets/old-project-erd.jpeg)
