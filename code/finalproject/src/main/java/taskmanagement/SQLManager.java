@@ -3,6 +3,10 @@ package taskmanagement;
 import java.sql.*;
 import java.util.Properties;
 
+/**
+ * Connecting point between the database and the java program
+ * Access through set functions
+ */
 public class SQLManager {
     private static final String URL = "jdbc:postgresql://cspostgres.dawsoncollege.qc.ca/task-management";
     private Connection conn;
