@@ -37,6 +37,8 @@ public class SQLManager {
         return result;
     }
 
+    // getters
+
     /**
      * Runs a query in the ticket view to retrieve all tickets and their relevant informations
      * @return Resultset of the ticket_view
@@ -71,5 +73,50 @@ public class SQLManager {
      */
     public ResultSet getTeams() throws SQLException {
         return this.getStatementResult("select * from teams");
+    }
+
+    // management
+
+    // TODO - ticket management
+    public void createTicket() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public void StartTicket() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public void CompleteTicket() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public void modifyTicket() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public void dropTicket() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    // TODO - sprint management
+    public void createSprint() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public void startSprint() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public void completeSprintNext() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    public void completeSprintNull() throws SQLException {
+        throw new UnsupportedOperationException();
+    }
+
+    // TODO - sprint to ticket management
+    public void addTicketToSprint() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 }   
