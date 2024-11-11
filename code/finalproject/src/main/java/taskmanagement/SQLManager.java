@@ -58,7 +58,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public ResultSet getSprints() throws SQLException {
-        return this.getStatementResult("select * from ticket_view ORDER BY(id)");
+        return this.getStatementResult("select * from sprint_view ORDER BY(id)");
     }
 
     /**
