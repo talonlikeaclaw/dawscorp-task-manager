@@ -23,4 +23,14 @@ public class SQLManager {
     public void close() throws SQLException {
         this.conn.close();
     }
+
+    /**
+     * Runs a query in the ticket view to retrieve all tickets and their relevant informations
+     * @return Result set of the ticket_view
+     * @throws SQLException
+     */
+    public ResultSet getTickets() throws SQLException {
+        PreparedStatement statement = conn.prepareStatement("select * from ticket_view ORDER BY(id)");
+        return statement.executeQuery();
+    }
 }
