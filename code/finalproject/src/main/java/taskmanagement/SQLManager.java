@@ -55,4 +55,21 @@ public class SQLManager {
         return this.getStatementResult("select * from ticket_view ORDER BY(id)");
     }
 
+    /**
+     * Runs a query in the user view to retrieve all sprints
+     * @return Resultset of the user_view
+     * @throws SQLException
+     */
+    public ResultSet getUsers() throws SQLException {
+        return this.getStatementResult("select * from user_view");
+    }
+
+    /**
+     * Runs a query in the teans table to retrieve all sprints
+     * @return Resultset of the teams
+     * @throws SQLException
+     */
+    public ResultSet getTeams() throws SQLException {
+        return this.getStatementResult("select * from teams");
+    }
 }   
