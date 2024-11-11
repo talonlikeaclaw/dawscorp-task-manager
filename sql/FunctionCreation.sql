@@ -3,12 +3,13 @@ DROP PROCEDURE IF EXISTS createUser;
 DROP FUNCTION IF EXISTS login;
 DROP FUNCTION IF EXISTS authenticate_admin;
 DROP FUNCTION IF EXISTS modifyTicket;
+DROP PROCEDURE IF EXISTS updateTicketStatus;
+DROP PROCEDURE IF EXISTS deleteTicket;
 DROP FUNCTION IF EXISTS startSprint;
 DROP FUNCTION IF EXISTS createSprint;
 DROP FUNCTION IF EXISTS completeSprintNext;
 DROP FUNCTION IF EXISTS completeSprintNull;
 DROP PROCEDURE IF EXISTS createTicket;
-DROP PROCEDURE IF EXISTS updateTicketStatus;
 DROP PROCEDURE IF EXISTS addTicketToSprint;
 
 -- User Management Functions --
@@ -197,6 +198,19 @@ $$
             RAISE EXCEPTION 'Invalid ticket_id';
         END IF;
     END;
+$$;
+
+-- Function for deleting a Ticket:
+CREATE OR REPLACE PROCEDURE deleteTicket(
+    IN ticket_id_in tickets.ticket_id%type
+)
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    DELETE FROM tickets
+    WHERE ticket_id = ticket_id_in;
+END;
 $$;
 
 -- Sprint Management Functions --
