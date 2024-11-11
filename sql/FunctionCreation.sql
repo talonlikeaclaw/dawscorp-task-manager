@@ -2,11 +2,11 @@
 DROP PROCEDURE IF EXISTS createUser;
 DROP FUNCTION IF EXISTS login;
 DROP FUNCTION IF EXISTS authenticate_admin;
-DROP FUNCTION IF EXISTS modifyTicket;
+DROP PROCEDURE IF EXISTS modifyTicket;
 DROP PROCEDURE IF EXISTS updateTicketStatus;
 DROP PROCEDURE IF EXISTS deleteTicket;
-DROP FUNCTION IF EXISTS startSprint;
-DROP FUNCTION IF EXISTS createSprint;
+DROP PROCEDURE IF EXISTS startSprint;
+DROP PROCEDURE IF EXISTS createSprint;
 DROP FUNCTION IF EXISTS completeSprintNext;
 DROP FUNCTION IF EXISTS completeSprintNull;
 DROP PROCEDURE IF EXISTS createTicket;
@@ -27,7 +27,7 @@ CREATE OR REPLACE PROCEDURE createUser(
     IN salt_in users.salt%type,
     IN team_id_in teams.team_id%type
 )
-    LANGUAGE plpgsql
+LANGUAGE plpgsql
 AS
 $$
 BEGIN
@@ -105,16 +105,14 @@ $$
 $$;
 
 -- Function for modifying a Ticket's attributes:
-CREATE OR REPLACE FUNCTION modifyTicket(
+CREATE OR REPLACE PROCEDURE modifyTicket(
     IN ticket_id_in tickets.ticket_id%type,
     IN title_in tickets.title%type DEFAULT NULL,
     IN description_in tickets.description%type DEFAULT NULL,
     IN assignee_in tickets.assignee%type DEFAULT NULL,
-    IN status_id_in tickets.status_id%type DEFAULT NULL,
     IN sprint_id_in tickets.sprint_id%type DEFAULT NULL,
     IN gitbranch_in tickets.gitbranch%type DEFAULT NULL
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -134,12 +132,6 @@ BEGIN
     IF assignee_in IS NOT NULL THEN
         UPDATE tickets
         SET assignee = assignee_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
-
-    IF status_id_in IS NOT NULL THEN
-        UPDATE tickets
-        SET status_id = status_id_in
         WHERE ticket_id = ticket_id_in;
     END IF;
 
@@ -220,11 +212,10 @@ $$;
 
 -- Sprint Management Functions --
 -- Function for creating a new Sprint:
-CREATE OR REPLACE FUNCTION createSprint(
+CREATE OR REPLACE PROCEDURE createSprint(
     IN team_id_in sprints.team_id%type,
     IN sprint_name_in sprints.sprint_name%type
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -240,11 +231,10 @@ END;
 $$;
 
 -- Function for starting a Sprint:
-CREATE OR REPLACE FUNCTION startSprint(
+CREATE OR REPLACE PROCEDURE startSprint(
     IN sprint_id_in sprints.sprint_id%type,
     IN duration_in INTEGER
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -261,7 +251,7 @@ BEGIN
     IF ticket_count = 0 THEN
         RAISE EXCEPTION 'Sprint must contain at least one ticket.';
     END IF;
-    
+
     SELECT status_id INTO in_progress_status
     FROM status
     WHERE status_type = 'IN-PROGRESS';
@@ -285,10 +275,9 @@ END;
 $$;
 
 -- Function to complete a sprint, all uncompleted tasks to next sprint
-CREATE OR REPLACE FUNCTION completeSprintNext(
+CREATE OR REPLACE PROCEDURE completeSprintNext(
     IN sprint_id_in sprints.sprint_id%type
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -354,10 +343,9 @@ END;
 $$;
 
 -- Function to complete a sprint, all uncompleted tasks to no sprint
-CREATE OR REPLACE FUNCTION completeSprintNull(
+CREATE OR REPLACE PROCEDURE completeSprintNull(
     IN sprint_id_in sprints.sprint_id%type
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -452,7 +440,7 @@ $$;
 CREATE OR REPLACE TRIGGER beforeSprintDelete
 BEFORE DELETE ON sprints
 FOR EACH ROW
-EXECUTE FUNCTION deleteSprint();
+EXECUTE FUNCTION setTicketSprintIDNull();
 
 CREATE OR REPLACE PROCEDURE deleteSprint(
     sprint_id_in sprints.sprint_id%type
