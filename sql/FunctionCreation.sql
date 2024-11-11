@@ -11,7 +11,8 @@ DROP FUNCTION IF EXISTS completeSprintNext;
 DROP FUNCTION IF EXISTS completeSprintNull;
 DROP PROCEDURE IF EXISTS createTicket;
 DROP PROCEDURE IF EXISTS addTicketToSprint;
-DROP FUNCTION IF EXISTS deleteSprint CASCADE;
+DROP PROCEDURE IF EXISTS deleteSprint;
+DROP FUNCTION IF EXISTS setTicketSprintIDNull CASCADE;
 DROP TRIGGER IF EXISTS beforeSprintDelete ON sprints CASCADE;
 
 -- User Management Functions --
@@ -428,7 +429,7 @@ END;
 $$;
 
 -- Trigger function for setting ticket sprint_ids to NULL
-CREATE OR REPLACE FUNCTION deleteSprint()
+CREATE OR REPLACE FUNCTION setTicketSprintIDNull()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 AS
@@ -448,3 +449,15 @@ CREATE OR REPLACE TRIGGER beforeSprintDelete
 BEFORE DELETE ON sprints
 FOR EACH ROW
 EXECUTE FUNCTION deleteSprint();
+
+CREATE OR REPLACE PROCEDURE deleteSprint(
+    sprint_id_in sprints.sprint_id%type
+)
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    DELETE FROM sprints
+    WHERE sprint_id = sprint_id_in;
+END;
+$$
