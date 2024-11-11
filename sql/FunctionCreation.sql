@@ -11,6 +11,8 @@ DROP FUNCTION IF EXISTS completeSprintNext;
 DROP FUNCTION IF EXISTS completeSprintNull;
 DROP PROCEDURE IF EXISTS createTicket;
 DROP PROCEDURE IF EXISTS addTicketToSprint;
+DROP FUNCTION IF EXISTS deleteSprint CASCADE;
+DROP TRIGGER IF EXISTS beforeSprintDelete ON sprints CASCADE;
 
 -- User Management Functions --
 -- Procedure for creating a new User:
@@ -162,42 +164,44 @@ CREATE OR REPLACE PROCEDURE updateTicketStatus(
 LANGUAGE plpgsql
 AS
 $$
-    DECLARE
-        ticket_gitbranch tickets.gitbranch%type;
-        ticket_assignee tickets.assignee%type;
-        completed_status status.status_id%type;
-        in_progress_status status.status_id%type;
-    BEGIN
-        IF ticket_in IN (SELECT ticket_id FROM tickets) THEN
-            SELECT status_id INTO completed_status
-                FROM status
-                WHERE status_type = 'COMPLETED';
+DECLARE
+    ticket_gitbranch   tickets.gitbranch%type;
+    ticket_assignee    tickets.assignee%type;
+    completed_status   status.status_id%type;
+    in_progress_status status.status_id%type;
+BEGIN
+    IF ticket_in IN (SELECT ticket_id FROM tickets) THEN
+        SELECT status_id
+        INTO completed_status
+        FROM status
+        WHERE status_type = 'COMPLETED';
 
-            SELECT status_id INTO in_progress_status
-                FROM status
-                WHERE status_type = 'IN-PROGRESS';
+        SELECT status_id
+        INTO in_progress_status
+        FROM status
+        WHERE status_type = 'IN-PROGRESS';
 
-            SELECT DISTINCT status_id, gitbranch, assignee
-            INTO ticket_gitbranch, ticket_assignee
-            FROM tickets
-            WHERE ticket_id = ticket_in;
+        SELECT DISTINCT status_id, gitbranch, assignee
+        INTO ticket_gitbranch, ticket_assignee
+        FROM tickets
+        WHERE ticket_id = ticket_in;
 
-            -- Invalid: complete without git branch
-            IF ticket_gitbranch IS NULL AND status_in = completed_status THEN
-                RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
+        -- Invalid: complete without git branch
+        IF ticket_gitbranch IS NULL AND status_in = completed_status THEN
+            RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
 
             -- Invalid: start without assignee
-            ELSEIF ticket_assignee IS NULL AND status_in = in_progress_status THEN
-                RAISE EXCEPTION 'Cannot start task without an assignee!';
-            ELSE
-                UPDATE tickets
-                SET status_id = status_in
-                WHERE ticket_id = ticket_in;
-            END IF;
+        ELSEIF ticket_assignee IS NULL AND status_in = in_progress_status THEN
+            RAISE EXCEPTION 'Cannot start task without an assignee!';
         ELSE
-            RAISE EXCEPTION 'Invalid ticket_id';
+            UPDATE tickets
+            SET status_id = status_in
+            WHERE ticket_id = ticket_in;
         END IF;
-    END;
+    ELSE
+        RAISE EXCEPTION 'Invalid ticket_id';
+    END IF;
+END;
 $$;
 
 -- Function for deleting a Ticket:
@@ -421,4 +425,26 @@ BEGIN
         RAISE EXCEPTION 'Invalid sprint id';
     END IF;
 END;
+$$;
+
+-- Trigger function for setting ticket sprint_ids to NULL
+CREATE OR REPLACE FUNCTION deleteSprint()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS
 $$
+BEGIN
+    -- Set sprint_id to NULL for all tickets that had the deleted sprint_id
+    UPDATE tickets
+    SET sprint_id = NULL
+    WHERE sprint_id = OLD.sprint_id;
+
+    RETURN OLD;
+END;
+$$;
+
+-- Trigger for updating ticket sprint_ids
+CREATE OR REPLACE TRIGGER beforeSprintDelete
+BEFORE DELETE ON sprints
+FOR EACH ROW
+EXECUTE FUNCTION deleteSprint();
