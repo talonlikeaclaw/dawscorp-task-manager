@@ -1,10 +1,10 @@
-DELETE FROM task_management.user_team CASCADE;
-DELETE FROM task_management.tickets CASCADE;
-DELETE FROM task_management.sprints CASCADE;
-DELETE FROM user_management.users CASCADE;
-DELETE FROM task_management.teams CASCADE;
+-- DELETE FROM user_team CASCADE;
+-- DELETE FROM tickets CASCADE;
+-- DELETE FROM sprints CASCADE;
+-- DELETE FROM users CASCADE;
+-- DELETE FROM teams CASCADE;
 
-INSERT INTO user_management.users(username, full_name, pronouns, gitlab_username, email)
+INSERT INTO users(username, full_name, pronouns, gitlab_username, email)
 VALUES
  ('db_kid', 'Alice Thompson', 'She/They', '@dbkid1928', 'db_kid@dawscorp.qc.ca'),
  ('binary_ben', 'Benoit Legrand', 'He/Him', '@ben10', 'ben10@dawscorp.qc.ca'),
@@ -16,14 +16,14 @@ VALUES
  ('himi', 'Himiko Ito', 'She/Her', NULL, 'himi@dawscorp.qc.ca'),
  ('wiz_of_oz', 'Ibrahim Osman', 'He/Him', '@ozzy', 'ibrahim.osmnan@dawscorp.qc.ca');
 
-INSERT INTO task_management.teams(team_name)
+INSERT INTO teams(team_name)
 VALUES
     ('Infrastructure'),
     ('Software'),
     ('Management'),
     ('IT Admin');
 
-INSERT INTO task_management.user_team(username, team_id)
+INSERT INTO user_team(username, team_id)
 VALUES
     ('db_kid', 1),
     ('binary_ben', 2),
@@ -37,7 +37,7 @@ VALUES
     ('wiz_of_oz', 1),
     ('wiz_of_oz', 3);
 
-INSERT INTO task_management.sprints(team_id, status_id, sprint_name, start_date, end_date)
+INSERT INTO sprints(team_id, status_id, sprint_name, start_date, end_date)
 VALUES
     (2, 3, 'SW 1', '2024-10-01', '2024-10-08'),
     (2, 3, 'SW 2', '2024-10-08', '2024-10-15'),
@@ -50,7 +50,7 @@ VALUES
     (1, 2, 'Infra 4', '2024-10-22', '2024-10-29'),
     (1, 1, 'Infra 5', NULL, NULL);
 
-INSERT INTO task_management.tickets(reporter, assignee, label, title, description, type_id, team_id, status_id, sprint_id)
+INSERT INTO tickets(reporter, assignee, label, title, description, type_id, team_id, status_id, sprint_id)
 VALUES
     ('cparenteau', 'db_kid', 'High priority', 'Set up apache server', '', 1, 1, 3, 6),
     ('db_kid', 'cparenteau', 'Medium priority', 'assess possible server side tools', '', 1, 1, 3, 6),
