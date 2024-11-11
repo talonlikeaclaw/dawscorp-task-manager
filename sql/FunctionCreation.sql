@@ -2,14 +2,18 @@
 DROP PROCEDURE IF EXISTS createUser;
 DROP FUNCTION IF EXISTS login;
 DROP FUNCTION IF EXISTS authenticate_admin;
-DROP FUNCTION IF EXISTS modifyTicket;
-DROP FUNCTION IF EXISTS startSprint;
-DROP FUNCTION IF EXISTS createSprint;
-DROP FUNCTION IF EXISTS completeSprintNext;
-DROP FUNCTION IF EXISTS completeSprintNull;
-DROP PROCEDURE IF EXISTS createTicket;
+DROP PROCEDURE IF EXISTS modifyTicket;
 DROP PROCEDURE IF EXISTS updateTicketStatus;
+DROP PROCEDURE IF EXISTS deleteTicket;
+DROP PROCEDURE IF EXISTS startSprint;
+DROP PROCEDURE IF EXISTS createSprint;
+DROP PROCEDURE IF EXISTS completeSprintNext;
+DROP PROCEDURE IF EXISTS completeSprintNull;
+DROP PROCEDURE IF EXISTS createTicket;
 DROP PROCEDURE IF EXISTS addTicketToSprint;
+DROP PROCEDURE IF EXISTS deleteSprint;
+DROP FUNCTION IF EXISTS setTicketSprintIDNull CASCADE;
+DROP TRIGGER IF EXISTS beforeSprintDelete ON sprints CASCADE;
 
 -- User Management Functions --
 -- Procedure for creating a new User:
@@ -23,7 +27,7 @@ CREATE OR REPLACE PROCEDURE createUser(
     IN salt_in users.salt%type,
     IN team_id_in teams.team_id%type
 )
-    LANGUAGE plpgsql
+LANGUAGE plpgsql
 AS
 $$
 BEGIN
@@ -101,16 +105,14 @@ $$
 $$;
 
 -- Function for modifying a Ticket's attributes:
-CREATE OR REPLACE FUNCTION modifyTicket(
+CREATE OR REPLACE PROCEDURE modifyTicket(
     IN ticket_id_in tickets.ticket_id%type,
     IN title_in tickets.title%type DEFAULT NULL,
     IN description_in tickets.description%type DEFAULT NULL,
     IN assignee_in tickets.assignee%type DEFAULT NULL,
-    IN status_id_in tickets.status_id%type DEFAULT NULL,
     IN sprint_id_in tickets.sprint_id%type DEFAULT NULL,
     IN gitbranch_in tickets.gitbranch%type DEFAULT NULL
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -130,12 +132,6 @@ BEGIN
     IF assignee_in IS NOT NULL THEN
         UPDATE tickets
         SET assignee = assignee_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
-
-    IF status_id_in IS NOT NULL THEN
-        UPDATE tickets
-        SET status_id = status_id_in
         WHERE ticket_id = ticket_id_in;
     END IF;
 
@@ -161,67 +157,84 @@ CREATE OR REPLACE PROCEDURE updateTicketStatus(
 LANGUAGE plpgsql
 AS
 $$
-    DECLARE
-        ticket_gitbranch tickets.gitbranch%type;
-        ticket_assignee tickets.assignee%type;
-        completed_status status.status_id%type;
-        in_progress_status status.status_id%type;
-    BEGIN
-        IF ticket_in IN (SELECT ticket_id FROM tickets) THEN
-            SELECT status_id INTO completed_status
-                FROM status
-                WHERE status_type = 'COMPLETED';
+DECLARE
+    ticket_gitbranch   tickets.gitbranch%type;
+    ticket_assignee    tickets.assignee%type;
+    completed_status   status.status_id%type;
+    in_progress_status status.status_id%type;
+BEGIN
+    IF ticket_in IN (SELECT ticket_id FROM tickets) THEN
+        SELECT status_id
+        INTO completed_status
+        FROM status
+        WHERE status_type = 'COMPLETED';
 
-            SELECT status_id INTO in_progress_status
-                FROM status
-                WHERE status_type = 'IN-PROGRESS';
+        SELECT status_id
+        INTO in_progress_status
+        FROM status
+        WHERE status_type = 'IN-PROGRESS';
 
-            SELECT DISTINCT status_id, gitbranch, assignee
-            INTO ticket_gitbranch, ticket_assignee
-            FROM tickets
-            WHERE ticket_id = ticket_in;
+        SELECT DISTINCT status_id, gitbranch, assignee
+        INTO ticket_gitbranch, ticket_assignee
+        FROM tickets
+        WHERE ticket_id = ticket_in;
 
-            -- Invalid: complete without git branch
-            IF ticket_gitbranch IS NULL AND status_in = completed_status THEN
-                RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
+        -- Invalid: complete without git branch
+        IF ticket_gitbranch IS NULL AND status_in = completed_status THEN
+            RAISE EXCEPTION 'Cannot complete task if not on a git branch!';
 
             -- Invalid: start without assignee
-            ELSEIF ticket_assignee IS NULL AND status_in = in_progress_status THEN
-                RAISE EXCEPTION 'Cannot start task without an assignee!';
-            ELSE
-                UPDATE tickets
-                SET status_id = status_in
-                WHERE ticket_id = ticket_in;
-            END IF;
+        ELSEIF ticket_assignee IS NULL AND status_in = in_progress_status THEN
+            RAISE EXCEPTION 'Cannot start task without an assignee!';
         ELSE
-            RAISE EXCEPTION 'Invalid ticket_id';
+            UPDATE tickets
+            SET status_id = status_in
+            WHERE ticket_id = ticket_in;
         END IF;
-    END;
+    ELSE
+        RAISE EXCEPTION 'Invalid ticket_id';
+    END IF;
+END;
 $$;
 
--- Sprint Management Functions --
--- Function for creating a new Sprint:
-CREATE OR REPLACE FUNCTION createSprint(
-    IN team_id_in sprints.team_id%type,
-    IN status_id_in sprints.status_id%type,
-    IN sprint_name_in sprints.sprint_name%type
+-- Function for deleting a Ticket:
+CREATE OR REPLACE PROCEDURE deleteTicket(
+    IN ticket_id_in tickets.ticket_id%type
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
 BEGIN
+    DELETE FROM tickets
+    WHERE ticket_id = ticket_id_in;
+END;
+$$;
+
+-- Sprint Management Functions --
+-- Function for creating a new Sprint:
+CREATE OR REPLACE PROCEDURE createSprint(
+    IN team_id_in sprints.team_id%type,
+    IN sprint_name_in sprints.sprint_name%type
+)
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+    to_do_status status.status_id%type;
+BEGIN
+    SELECT status_id INTO to_do_status
+    FROM status
+    WHERE status_type = 'TO-DO';
     INSERT INTO sprints (team_id, status_id, sprint_name, start_date, end_date)
-    VALUES (team_id_in, status_id_in, sprint_name_in, NULL, NULL);
+    VALUES (team_id_in, to_do_status, sprint_name_in, NULL, NULL);
 END;
 $$;
 
 -- Function for starting a Sprint:
-CREATE OR REPLACE FUNCTION startSprint(
+CREATE OR REPLACE PROCEDURE startSprint(
     IN sprint_id_in sprints.sprint_id%type,
     IN duration_in INTEGER
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -238,7 +251,7 @@ BEGIN
     IF ticket_count = 0 THEN
         RAISE EXCEPTION 'Sprint must contain at least one ticket.';
     END IF;
-    
+
     SELECT status_id INTO in_progress_status
     FROM status
     WHERE status_type = 'IN-PROGRESS';
@@ -262,10 +275,9 @@ END;
 $$;
 
 -- Function to complete a sprint, all uncompleted tasks to next sprint
-CREATE OR REPLACE FUNCTION completeSprintNext(
+CREATE OR REPLACE PROCEDURE completeSprintNext(
     IN sprint_id_in sprints.sprint_id%type
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -331,10 +343,9 @@ END;
 $$;
 
 -- Function to complete a sprint, all uncompleted tasks to no sprint
-CREATE OR REPLACE FUNCTION completeSprintNull(
+CREATE OR REPLACE PROCEDURE completeSprintNull(
     IN sprint_id_in sprints.sprint_id%type
 )
-RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
@@ -406,5 +417,39 @@ BEGIN
     ELSE
         RAISE EXCEPTION 'Invalid sprint id';
     END IF;
+END;
+$$;
+
+-- Trigger function for setting ticket sprint_ids to NULL
+CREATE OR REPLACE FUNCTION setTicketSprintIDNull()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    -- Set sprint_id to NULL for all tickets that had the deleted sprint_id
+    UPDATE tickets
+    SET sprint_id = NULL
+    WHERE sprint_id = OLD.sprint_id;
+
+    RETURN OLD;
+END;
+$$;
+
+-- Trigger for updating ticket sprint_ids
+CREATE OR REPLACE TRIGGER beforeSprintDelete
+BEFORE DELETE ON sprints
+FOR EACH ROW
+EXECUTE FUNCTION setTicketSprintIDNull();
+
+CREATE OR REPLACE PROCEDURE deleteSprint(
+    sprint_id_in sprints.sprint_id%type
+)
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    DELETE FROM sprints
+    WHERE sprint_id = sprint_id_in;
 END;
 $$
