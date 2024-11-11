@@ -222,16 +222,20 @@ $$;
 -- Function for creating a new Sprint:
 CREATE OR REPLACE FUNCTION createSprint(
     IN team_id_in sprints.team_id%type,
-    IN status_id_in sprints.status_id%type,
     IN sprint_name_in sprints.sprint_name%type
 )
 RETURNS VOID
 LANGUAGE plpgsql
 AS
 $$
+DECLARE
+    to_do_status status.status_id%type;
 BEGIN
+    SELECT status_id INTO to_do_status
+    FROM status
+    WHERE status_type = 'TO-DO';
     INSERT INTO sprints (team_id, status_id, sprint_name, start_date, end_date)
-    VALUES (team_id_in, status_id_in, sprint_name_in, NULL, NULL);
+    VALUES (team_id_in, to_do_status, sprint_name_in, NULL, NULL);
 END;
 $$;
 
