@@ -103,8 +103,19 @@ public class SQLManager {
     }
 
     // TODO - sprint management
-    public void createSprint() throws SQLException {
-        throw new UnsupportedOperationException();
+
+    /**
+     * Creates a sprint
+     * @param teamId Team id of the desired team of the sprint
+     * @param sprintName Name of the sprint
+     * @throws SQLException 
+     */
+    public void createSprint(int teamId, String sprintName) throws SQLException {
+        CallableStatement statement = conn.prepareCall("call createSprint(?, ?)");
+        statement.setInt(1, teamId);
+        statement.setString(2, sprintName);
+        statement.execute();
+        statement.close();
     }
 
     public void startSprint() throws SQLException {
