@@ -134,7 +134,7 @@ public class SQLManager {
             stmt.execute();
             boolean isSuccess = stmt.getBoolean(1);
             if (isSuccess) {
-                System.out.println("Login sucessful.");
+                System.out.println("Admin authenticated.");
             } else {
                 System.out.println("Authentication failed.");
             }
@@ -253,7 +253,7 @@ public class SQLManager {
      * @param ticketId the id of the ticket to start
      * @throws SQLException
      */
-    public void StartTicket(int ticketId) throws SQLException {
+    public void startTicket(int ticketId) throws SQLException {
         String query = "{call updateTicketStatus(?, ?)}";
         int inProgressId = getStatusId("IN-PROGRESS");
         try (CallableStatement stmt = this.conn.prepareCall(query)) {
@@ -271,7 +271,7 @@ public class SQLManager {
      * @param ticketId the id of the ticket to complete
      * @throws SQLException
      */
-    public void CompleteTicket(int ticketId) throws SQLException {
+    public void completeTicket(int ticketId) throws SQLException {
         String query = "{call updateTicketStatus(?, ?)}";
         int completedId = getStatusId("COMPLETED");
         try (CallableStatement stmt = this.conn.prepareCall(query)) {
