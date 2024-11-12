@@ -38,7 +38,7 @@ public class SQLManager {
      * @throws SQLException
      */
     private ResultSet getStatementResult(String query) throws SQLException {
-        PreparedStatement statement = conn.prepareStatement(query);
+        PreparedStatement statement = this.conn.prepareStatement(query);
         ResultSet result = statement.executeQuery();
         statement.close();
         return result;
@@ -117,7 +117,7 @@ public class SQLManager {
             int sprintId,
             String gitBranch) throws SQLException {
         String query = "call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        try (CallableStatement stmt = conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
             stmt.setString(3, label);
@@ -142,7 +142,7 @@ public class SQLManager {
      */
     private int getStatusId(String statusType) throws SQLException {
         String query = "select status_id from status where status_type = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+        try (PreparedStatement stmt = this.conn.prepareStatement(query)) {
             stmt.setString(1, statusType);
             try (ResultSet result = stmt.executeQuery()) {
                 if (result.next()) {
@@ -164,9 +164,10 @@ public class SQLManager {
     public void StartTicket(int ticketId) throws SQLException {
         String query = "{call updateTicketStatus(?, ?)}";
         int inProgressId = getStatusId("IN-PROGRESS");
-        try (CallableStatement stmt = conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
             stmt.setInt(1, ticketId);
             stmt.setInt(2, inProgressId);
+            System.out.println("Ticket started.");
             stmt.execute();
         }
     }
@@ -181,10 +182,11 @@ public class SQLManager {
     public void CompleteTicket(int ticketId) throws SQLException {
         String query = "{call updateTicketStatus(?, ?)}";
         int completedId = getStatusId("COMPLETED");
-        try (CallableStatement stmt = conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
             stmt.setInt(1, ticketId);
             stmt.setInt(2, completedId);
             stmt.execute();
+            System.out.println("Ticket completed.");
         }
     }
 
@@ -207,7 +209,7 @@ public class SQLManager {
             Integer sprintId, // need wrapper class for null check
             String gitBranch) throws SQLException {
         String query = "{call modifyTicket(?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement stmt = conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
             stmt.setInt(1, ticketId);
 
             if (title != null) {
@@ -245,8 +247,19 @@ public class SQLManager {
         }
     }
 
-    public void dropTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Function for deleting a ticket with a given ticket id
+     * 
+     * @param ticketId the id of the ticket to delete
+     * @throws SQLException
+     */
+    public void dropTicket(int ticketId) throws SQLException {
+        String query = "{call deleteTicket(?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+            System.out.println("Ticket deleted.");
+            stmt.execute();
+        }
     }
 
     // TODO - sprint management
