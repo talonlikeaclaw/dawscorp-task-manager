@@ -113,6 +113,7 @@ public class SQLManager {
             } else {
                 System.out.println("Authentication failed.");
             }
+            stmt.close();
             return isSuccess;
         }
     }
@@ -138,6 +139,7 @@ public class SQLManager {
             } else {
                 System.out.println("Authentication failed.");
             }
+            stmt.close();
             return isSuccess;
         }
     }
@@ -176,6 +178,7 @@ public class SQLManager {
             stmt.setInt(8, teamId);
             stmt.execute();
             System.out.println("User created.");
+            stmt.close();
         }
     }
 
@@ -222,6 +225,7 @@ public class SQLManager {
             stmt.setString(10, gitBranch);
             stmt.execute();
             System.out.println("Ticket created.");
+            stmt.close();
         }
     }
 
@@ -229,19 +233,28 @@ public class SQLManager {
      * Private helper method for getting a paticular status id
      * 
      * @param statusType
-     * @return
+     * @return the status_id of the input status type
      * @throws SQLException
      */
     private int getStatusId(String statusType) throws SQLException {
         String query = "select status_id from status where status_type = ?";
-        try (PreparedStatement stmt = this.conn.prepareStatement(query)) {
+        PreparedStatement stmt = null;
+        ResultSet result = null;
+        try {
+            stmt = this.conn.prepareStatement(query);
             stmt.setString(1, statusType);
-            try (ResultSet result = stmt.executeQuery()) {
-                if (result.next()) {
-                    return result.getInt("status_id");
-                } else {
-                    throw new SQLException("Status not found: " + statusType);
-                }
+            result = stmt.executeQuery();
+            if (result.next()) {
+                return result.getInt("status_id");
+            } else {
+                throw new SQLException("Status not found: " + statusType);
+            }
+        } finally {
+            if (result != null) {
+                result.close();
+            }
+            if (stmt != null) {
+                stmt.close();
             }
         }
     }
@@ -261,6 +274,7 @@ public class SQLManager {
             stmt.setInt(2, inProgressId);
             System.out.println("Ticket started.");
             stmt.execute();
+            stmt.close();
         }
     }
 
@@ -279,6 +293,7 @@ public class SQLManager {
             stmt.setInt(2, completedId);
             stmt.execute();
             System.out.println("Ticket completed.");
+            stmt.close();
         }
     }
 
@@ -336,6 +351,7 @@ public class SQLManager {
 
             stmt.execute();
             System.out.println("Ticket modified.");
+            stmt.close();
         }
     }
 
@@ -351,6 +367,7 @@ public class SQLManager {
             stmt.setInt(1, ticketId);
             System.out.println("Ticket deleted.");
             stmt.execute();
+            stmt.close();
         }
     }
 
