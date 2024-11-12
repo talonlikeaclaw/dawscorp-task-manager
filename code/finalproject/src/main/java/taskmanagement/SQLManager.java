@@ -13,6 +13,7 @@ public class SQLManager {
 
     /**
      * Creates a connection to the database
+     * 
      * @param props Properties of connection (username, password)
      * @throws SQLException
      */
@@ -22,6 +23,7 @@ public class SQLManager {
 
     /**
      * Use at end of app to close the connection
+     * 
      * @throws SQLException In case conn cannot be closed
      */
     public void close() throws SQLException {
@@ -30,6 +32,7 @@ public class SQLManager {
 
     /**
      * Helper function to get result sets from queries
+     * 
      * @param query String of query to be ran
      * @return Resultset of query ran
      * @throws SQLException
@@ -44,7 +47,9 @@ public class SQLManager {
     // getters
 
     /**
-     * Runs a query in the ticket view to retrieve all tickets and their relevant informations
+     * Runs a query in the ticket view to retrieve all tickets and their relevant
+     * informations
+     * 
      * @return Resultset of the ticket_view
      * @throws SQLException
      */
@@ -54,6 +59,7 @@ public class SQLManager {
 
     /**
      * Runs a query in the sprint view to retrieve all sprints
+     * 
      * @return Resultset of the sprint_view
      * @throws SQLException
      */
@@ -63,6 +69,7 @@ public class SQLManager {
 
     /**
      * Runs a query in the user view to retrieve all sprints
+     * 
      * @return Resultset of the user_view
      * @throws SQLException
      */
@@ -72,6 +79,7 @@ public class SQLManager {
 
     /**
      * Runs a query in the teans table to retrieve all sprints
+     * 
      * @return Resultset of the teams
      * @throws SQLException
      */
@@ -81,25 +89,278 @@ public class SQLManager {
 
     // management
 
-    // TODO - ticket management
-    public void createTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    // user management functions
+    // -------------------------
+
+    /**
+     * Function for verifying user can log in
+     * 
+     * @param username the user's username
+     * @param hash     the hashed password of the user
+     * @return true if the login is successful, false otherwise
+     * @throws SQLException
+     */
+    public boolean login(String username, String hash) throws SQLException {
+        String query = "{? = call login(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.registerOutParameter(1, Types.BOOLEAN);
+            stmt.setString(2, username);
+            stmt.setString(3, hash);
+            stmt.execute();
+            boolean isSuccess = stmt.getBoolean(1);
+            if (isSuccess) {
+                System.out.println("Login sucessful.");
+            } else {
+                System.out.println("Authentication failed.");
+            }
+            return isSuccess;
+        }
     }
 
-    public void StartTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Function for authenticating an admin user
+     * 
+     * @param username the user's username
+     * @param hash     the hashed password of the user
+     * @return true if the user is authenticated as an admin, false otherwise
+     * @throws SQLException
+     */
+    public boolean authenticateAdmin(String username, String hash) throws SQLException {
+        String query = "{? = call authenticate_admin(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.registerOutParameter(1, Types.BOOLEAN);
+            stmt.setString(2, username);
+            stmt.setString(3, hash);
+            stmt.execute();
+            boolean isSuccess = stmt.getBoolean(1);
+            if (isSuccess) {
+                System.out.println("Admin authenticated.");
+            } else {
+                System.out.println("Authentication failed.");
+            }
+            return isSuccess;
+        }
     }
 
-    public void CompleteTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Function for creating a new user
+     * 
+     * @param username       the username of the user
+     * @param fullName       the user's full name
+     * @param pronouns       the user's pronouns
+     * @param gitlabUsername the user's gitlab username
+     * @param email          the user's email
+     * @param hash           the user's passsword hash
+     * @param salt           the user's salt applied to password
+     * @param teamId         the user's team id
+     * @throws SQLException
+     */
+    public void createUser(
+            String username,
+            String fullName,
+            String pronouns,
+            String gitlabUsername,
+            String email,
+            String hash,
+            String salt,
+            int teamId) throws SQLException {
+        String query = "{call createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setString(1, username);
+            stmt.setString(2, fullName);
+            stmt.setString(3, pronouns);
+            stmt.setString(4, gitlabUsername);
+            stmt.setString(5, email);
+            stmt.setString(6, hash);
+            stmt.setString(7, salt);
+            stmt.setInt(8, teamId);
+            stmt.execute();
+            System.out.println("User created.");
+        }
     }
 
-    public void modifyTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    // ticket management functions
+    // ---------------------------
+
+    /**
+     * Function for creating a new Ticket in the database
+     * 
+     * @param reporter    the username of the reporter
+     * @param assignee    the username of the assignee
+     * @param label       the label (High priority, etc)
+     * @param title       the title of the Ticket
+     * @param description a text description
+     * @param typeId      the id of the type (1, 2, 3, 4)
+     * @param teamId      the team's id (1, 2, 3, 4)
+     * @param statusId    the id of the status (1, 2, 3)
+     * @param sprintId    the id of the sprint
+     * @param gitBranch   the associated git branch
+     * @throws SQLException
+     */
+    public void createTicket(
+            String reporter,
+            String assignee,
+            String label,
+            String title,
+            String description,
+            int typeId,
+            int teamId,
+            int statusId,
+            int sprintId,
+            String gitBranch) throws SQLException {
+        String query = "{call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setString(1, reporter);
+            stmt.setString(2, assignee);
+            stmt.setString(3, label);
+            stmt.setString(4, title);
+            stmt.setString(5, description);
+            stmt.setInt(6, typeId);
+            stmt.setInt(7, teamId);
+            stmt.setInt(8, statusId);
+            stmt.setInt(9, sprintId);
+            stmt.setString(10, gitBranch);
+            stmt.execute();
+            System.out.println("Ticket created.");
+        }
     }
 
-    public void dropTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Private helper method for getting a paticular status id
+     * 
+     * @param statusType
+     * @return the status_id of the input status type
+     * @throws SQLException
+     */
+    private int getStatusId(String statusType) throws SQLException {
+        String query = "select status_id from status where status_type = ?";
+        PreparedStatement stmt = null;
+        ResultSet result = null;
+        try {
+            stmt = this.conn.prepareStatement(query);
+            stmt.setString(1, statusType);
+            result = stmt.executeQuery();
+            if (result.next()) {
+                return result.getInt("status_id");
+            } else {
+                throw new SQLException("Status not found: " + statusType);
+            }
+        } finally {
+            if (result != null) {
+                result.close();
+            }
+            if (stmt != null) {
+                stmt.close();
+            }
+        }
+    }
+
+    /**
+     * Function for starting a Ticket
+     * Sets the status to IN-PROGRESS
+     * 
+     * @param ticketId the id of the ticket to start
+     * @throws SQLException
+     */
+    public void startTicket(int ticketId) throws SQLException {
+        String query = "{call updateTicketStatus(?, ?)}";
+        int inProgressId = getStatusId("IN-PROGRESS");
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+            stmt.setInt(2, inProgressId);
+            System.out.println("Ticket started.");
+            stmt.execute();
+        }
+    }
+
+    /**
+     * Function for completing a Ticket
+     * Sets the status to COMPLETED
+     * 
+     * @param ticketId the id of the ticket to complete
+     * @throws SQLException
+     */
+    public void completeTicket(int ticketId) throws SQLException {
+        String query = "{call updateTicketStatus(?, ?)}";
+        int completedId = getStatusId("COMPLETED");
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+            stmt.setInt(2, completedId);
+            stmt.execute();
+            System.out.println("Ticket completed.");
+        }
+    }
+
+    /**
+     * Method for modifying the parameters of a ticket
+     * 
+     * @param ticketId    the id associated with the ticket
+     * @param title       the new title of the ticket
+     * @param description the new ticket description
+     * @param assignee    the username of the new assignee
+     * @param sprintId    the new sprintId associated
+     * @param gitBranch   the new git branch
+     * @throws SQLException
+     */
+    public void modifyTicket(
+            int ticketId,
+            String title,
+            String description,
+            String assignee,
+            Integer sprintId, // need wrapper class for null check
+            String gitBranch) throws SQLException {
+        String query = "{call modifyTicket(?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+
+            if (title != null) {
+                stmt.setString(2, title);
+            } else {
+                stmt.setNull(2, Types.VARCHAR);
+            }
+
+            if (description != null) {
+                stmt.setString(3, description);
+            } else {
+                stmt.setNull(3, Types.VARCHAR);
+            }
+
+            if (assignee != null) {
+                stmt.setString(4, assignee);
+            } else {
+                stmt.setNull(4, Types.VARCHAR);
+            }
+
+            if (sprintId != null) {
+                stmt.setInt(5, sprintId);
+            } else {
+                stmt.setNull(5, Types.INTEGER);
+            }
+
+            if (gitBranch != null) {
+                stmt.setString(6, gitBranch);
+            } else {
+                stmt.setNull(6, Types.VARCHAR);
+            }
+
+            stmt.execute();
+            System.out.println("Ticket modified.");
+        }
+    }
+
+    /**
+     * Function for deleting a ticket with a given ticket id
+     * 
+     * @param ticketId the id of the ticket to delete
+     * @throws SQLException
+     */
+    public void dropTicket(int ticketId) throws SQLException {
+        String query = "{call deleteTicket(?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+            System.out.println("Ticket deleted.");
+            stmt.execute();
+        }
     }
 
     // TODO - sprint management
@@ -134,4 +395,4 @@ public class SQLManager {
     public void addTicketToSprint() throws SQLException {
         throw new UnsupportedOperationException();
     }
-}   
+}
