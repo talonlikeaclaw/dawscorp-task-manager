@@ -35,10 +35,10 @@ public class SQLManager {
      * @throws SQLException
      */
     private ResultSet getStatementResult(String query) throws SQLException {
-        PreparedStatement statement = conn.prepareStatement(query);
-        ResultSet result = statement.executeQuery();
-        statement.close();
-        return result;
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            ResultSet result = statement.executeQuery();
+            return result;
+        }
     }
 
     // getters
@@ -111,11 +111,11 @@ public class SQLManager {
      * @throws SQLException 
      */
     public void createSprint(int teamId, String sprintName) throws SQLException {
-        CallableStatement statement = conn.prepareCall("call createSprint(?, ?)");
-        statement.setInt(1, teamId);
-        statement.setString(2, sprintName);
-        statement.execute();
-        statement.close();
+        try (CallableStatement statement = conn.prepareCall("call createSprint(?, ?)")) {;
+            statement.setInt(1, teamId);
+            statement.setString(2, sprintName);
+            statement.execute();
+        }
     }
 
     public void startSprint() throws SQLException {
