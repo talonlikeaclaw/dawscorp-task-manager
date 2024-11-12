@@ -93,16 +93,16 @@ public class SQLManager {
     /**
      * Function for creating a new Ticket in the database
      * 
-     * @param reporter the username of the reporter
-     * @param assignee the username of the assignee
-     * @param label the label (High priority, etc)
-     * @param title the title of the Ticket
+     * @param reporter    the username of the reporter
+     * @param assignee    the username of the assignee
+     * @param label       the label (High priority, etc)
+     * @param title       the title of the Ticket
      * @param description a text description
-     * @param typeId the id of the type (1, 2, 3, 4)
-     * @param teamId the team's id (1, 2, 3, 4)
-     * @param statusId the id of the status (1, 2, 3)
-     * @param sprintId the id of the sprint
-     * @param gitBranch the associated git branch
+     * @param typeId      the id of the type (1, 2, 3, 4)
+     * @param teamId      the team's id (1, 2, 3, 4)
+     * @param statusId    the id of the status (1, 2, 3)
+     * @param sprintId    the id of the sprint
+     * @param gitBranch   the associated git branch
      * @throws SQLException
      */
     public void createTicket(
@@ -129,6 +129,7 @@ public class SQLManager {
             stmt.setInt(9, sprintId);
             stmt.setString(10, gitBranch);
             stmt.execute();
+            System.out.println("Ticket created.");
         }
     }
 
@@ -140,8 +141,50 @@ public class SQLManager {
         throw new UnsupportedOperationException();
     }
 
-    public void modifyTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    public void modifyTicket(
+            int ticketId,
+            String title,
+            String description,
+            String assignee,
+            Integer sprintId, // need wrapper class for null check
+            String gitBranch) throws SQLException {
+        String query = "{call modifyTicket(?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+
+            if (title != null) {
+                stmt.setString(2, title);
+            } else {
+                stmt.setNull(2, Types.VARCHAR);
+            }
+
+            if (description != null) {
+                stmt.setString(3, description);
+            } else {
+                stmt.setNull(3, Types.VARCHAR);
+            }
+
+            if (assignee != null) {
+                stmt.setString(4, assignee);
+            } else {
+                stmt.setNull(4, Types.VARCHAR);
+            }
+
+            if (sprintId != null) {
+                stmt.setInt(5, sprintId);
+            } else {
+                stmt.setNull(5, Types.INTEGER);
+            }
+
+            if (gitBranch != null) {
+                stmt.setString(6, gitBranch);
+            } else {
+                stmt.setNull(6, Types.VARCHAR);
+            }
+
+            stmt.execute();
+            System.out.println("Ticket modified.");
+        }
     }
 
     public void dropTicket() throws SQLException {
