@@ -90,6 +90,45 @@ public class SQLManager {
     // management
 
     // user management functions
+    // -------------------------
+
+    /**
+     * Function for verifying user can log in
+     * 
+     * @param username the user's username
+     * @param hash the hashed password of the user
+     * @return true if the login is successful, false otherwise
+     * @throws SQLException
+     */
+    public boolean login(String username, String hash) throws SQLException {
+        String query = "{? = call login(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.registerOutParameter(1, Types.BOOLEAN);
+            stmt.setString(2, username);
+            stmt.setString(3, hash);
+            stmt.execute();
+            return stmt.getBoolean(1);
+        }
+    }
+
+    /**
+     * Function for authenticating an admin user
+     * 
+     * @param username the user's username
+     * @param hash the hashed password of the user
+     * @return true if the user is authenticated as an admin, false otherwise
+     * @throws SQLException
+     */
+    public boolean authenticateAdmin(String username, String hash) throws SQLException {
+        String query = "{? = call authenticate_admin(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.registerOutParameter(1, Types.BOOLEAN);
+            stmt.setString(2, username);
+            stmt.setString(3, hash);
+            stmt.execute();
+            return stmt.getBoolean(1);
+        }
+    }
 
     /**
      * Function for creating a new user
@@ -129,6 +168,7 @@ public class SQLManager {
     }
 
     // ticket management functions
+    // ---------------------------
 
     /**
      * Function for creating a new Ticket in the database
