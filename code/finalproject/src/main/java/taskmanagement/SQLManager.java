@@ -13,6 +13,7 @@ public class SQLManager {
 
     /**
      * Creates a connection to the database
+     * 
      * @param props Properties of connection (username, password)
      * @throws SQLException
      */
@@ -22,6 +23,7 @@ public class SQLManager {
 
     /**
      * Use at end of app to close the connection
+     * 
      * @throws SQLException In case conn cannot be closed
      */
     public void close() throws SQLException {
@@ -30,6 +32,7 @@ public class SQLManager {
 
     /**
      * Helper function to get result sets from queries
+     * 
      * @param query String of query to be ran
      * @return Resultset of query ran
      * @throws SQLException
@@ -44,7 +47,9 @@ public class SQLManager {
     // getters
 
     /**
-     * Runs a query in the ticket view to retrieve all tickets and their relevant informations
+     * Runs a query in the ticket view to retrieve all tickets and their relevant
+     * informations
+     * 
      * @return Resultset of the ticket_view
      * @throws SQLException
      */
@@ -54,6 +59,7 @@ public class SQLManager {
 
     /**
      * Runs a query in the sprint view to retrieve all sprints
+     * 
      * @return Resultset of the sprint_view
      * @throws SQLException
      */
@@ -63,6 +69,7 @@ public class SQLManager {
 
     /**
      * Runs a query in the user view to retrieve all sprints
+     * 
      * @return Resultset of the user_view
      * @throws SQLException
      */
@@ -72,6 +79,7 @@ public class SQLManager {
 
     /**
      * Runs a query in the teans table to retrieve all sprints
+     * 
      * @return Resultset of the teams
      * @throws SQLException
      */
@@ -82,8 +90,46 @@ public class SQLManager {
     // management
 
     // TODO - ticket management
-    public void createTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Function for creating a new Ticket in the database
+     * 
+     * @param reporter the username of the reporter
+     * @param assignee the username of the assignee
+     * @param label the label (High priority, etc)
+     * @param title the title of the Ticket
+     * @param description a text description
+     * @param typeId the id of the type (1, 2, 3, 4)
+     * @param teamId the team's id (1, 2, 3, 4)
+     * @param statusId the id of the status (1, 2, 3)
+     * @param sprintId the id of the sprint
+     * @param gitBranch the associated git branch
+     * @throws SQLException
+     */
+    public void createTicket(
+            String reporter,
+            String assignee,
+            String label,
+            String title,
+            String description,
+            int typeId,
+            int teamId,
+            int statusId,
+            int sprintId,
+            String gitBranch) throws SQLException {
+        String query = "call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (CallableStatement stmt = conn.prepareCall(query)) {
+            stmt.setString(1, reporter);
+            stmt.setString(2, assignee);
+            stmt.setString(3, label);
+            stmt.setString(4, title);
+            stmt.setString(5, description);
+            stmt.setInt(6, typeId);
+            stmt.setInt(7, teamId);
+            stmt.setInt(8, statusId);
+            stmt.setInt(9, sprintId);
+            stmt.setString(10, gitBranch);
+            stmt.execute();
+        }
     }
 
     public void StartTicket() throws SQLException {
@@ -123,4 +169,4 @@ public class SQLManager {
     public void addTicketToSprint() throws SQLException {
         throw new UnsupportedOperationException();
     }
-}   
+}
