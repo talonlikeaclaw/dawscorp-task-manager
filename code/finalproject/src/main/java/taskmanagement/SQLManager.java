@@ -101,8 +101,8 @@ public class SQLManager {
      * @throws SQLException
      */
     public boolean login(String username, String hash) throws SQLException {
-        String query = "{? = call login(?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{? = call login(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.registerOutParameter(1, Types.BOOLEAN);
             stmt.setString(2, username);
             stmt.setString(3, hash);
@@ -121,8 +121,8 @@ public class SQLManager {
      * @throws SQLException
      */
     public boolean authenticateAdmin(String username, String hash) throws SQLException {
-        String query = "{? = call authenticate_admin(?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{? = call authenticate_admin(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.registerOutParameter(1, Types.BOOLEAN);
             stmt.setString(2, username);
             stmt.setString(3, hash);
@@ -154,8 +154,8 @@ public class SQLManager {
             String hash,
             String salt,
             int teamId) throws SQLException {
-        String query = "{call createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, username);
             stmt.setString(2, fullName);
             stmt.setString(3, pronouns);
@@ -197,8 +197,8 @@ public class SQLManager {
             int statusId,
             int sprintId,
             String gitBranch) throws SQLException {
-        String query = "{call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
             stmt.setString(3, label);
@@ -251,9 +251,9 @@ public class SQLManager {
      * @throws SQLException
      */
     public void startTicket(int ticketId) throws SQLException {
-        String query = "{call updateTicketStatus(?, ?)}";
+        String call = "{call updateTicketStatus(?, ?)}";
         int inProgressId = getStatusId("IN-PROGRESS");
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
             stmt.setInt(2, inProgressId);
             stmt.execute();
@@ -268,9 +268,9 @@ public class SQLManager {
      * @throws SQLException
      */
     public void completeTicket(int ticketId) throws SQLException {
-        String query = "{call updateTicketStatus(?, ?)}";
+        String call = "{call updateTicketStatus(?, ?)}";
         int completedId = getStatusId("COMPLETED");
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
             stmt.setInt(2, completedId);
             stmt.execute();
@@ -295,8 +295,8 @@ public class SQLManager {
             String assignee,
             Integer sprintId, // need wrapper class for null check
             String gitBranch) throws SQLException {
-        String query = "{call modifyTicket(?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call modifyTicket(?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
 
             if (title != null) {
@@ -340,8 +340,8 @@ public class SQLManager {
      * @throws SQLException
      */
     public void dropTicket(int ticketId) throws SQLException {
-        String query = "{call deleteTicket(?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call deleteTicket(?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
             stmt.execute();
         }
