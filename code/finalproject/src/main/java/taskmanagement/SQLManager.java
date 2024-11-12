@@ -96,7 +96,7 @@ public class SQLManager {
      * Function for verifying user can log in
      * 
      * @param username the user's username
-     * @param hash the hashed password of the user
+     * @param hash     the hashed password of the user
      * @return true if the login is successful, false otherwise
      * @throws SQLException
      */
@@ -107,7 +107,13 @@ public class SQLManager {
             stmt.setString(2, username);
             stmt.setString(3, hash);
             stmt.execute();
-            return stmt.getBoolean(1);
+            boolean isSuccess = stmt.getBoolean(1);
+            if (isSuccess) {
+                System.out.println("Login sucessful.");
+            } else {
+                System.out.println("Authentication failed.");
+            }
+            return isSuccess;
         }
     }
 
@@ -115,7 +121,7 @@ public class SQLManager {
      * Function for authenticating an admin user
      * 
      * @param username the user's username
-     * @param hash the hashed password of the user
+     * @param hash     the hashed password of the user
      * @return true if the user is authenticated as an admin, false otherwise
      * @throws SQLException
      */
@@ -126,7 +132,13 @@ public class SQLManager {
             stmt.setString(2, username);
             stmt.setString(3, hash);
             stmt.execute();
-            return stmt.getBoolean(1);
+            boolean isSuccess = stmt.getBoolean(1);
+            if (isSuccess) {
+                System.out.println("Login sucessful.");
+            } else {
+                System.out.println("Authentication failed.");
+            }
+            return isSuccess;
         }
     }
 
