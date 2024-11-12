@@ -410,6 +410,18 @@ public class SQLManager {
         }
     }
 
+    /**
+     * Deletes a sprint and moves all of its tickets to the backlog
+     * @param sprintId Sprint to be deleted
+     * @throws SQLException
+     */
+    public void dropSprint(int sprintId) throws SQLException {
+        String call = "call deleteSprint(?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.execute();
+        }
+    }
 
     // ticket sprint function
     // ----------------------
