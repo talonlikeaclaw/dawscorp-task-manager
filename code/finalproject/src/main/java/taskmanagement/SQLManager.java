@@ -133,14 +133,72 @@ public class SQLManager {
         }
     }
 
-    public void StartTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Private helper method for getting a paticular status id
+     * 
+     * @param statusType
+     * @return
+     * @throws SQLException
+     */
+    private int getStatusId(String statusType) throws SQLException {
+        String query = "select status_id from status where status_type = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, statusType);
+            try (ResultSet result = stmt.executeQuery()) {
+                if (result.next()) {
+                    return result.getInt("status_id");
+                } else {
+                    throw new SQLException("Status not found: " + statusType);
+                }
+            }
+        }
     }
 
-    public void CompleteTicket() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Function for starting a Ticket
+     * Sets the status to IN-PROGRESS
+     * 
+     * @param ticketId the id of the ticket to start
+     * @throws SQLException
+     */
+    public void StartTicket(int ticketId) throws SQLException {
+        String query = "{call updateTicketStatus(?, ?)}";
+        int inProgressId = getStatusId("IN-PROGRESS");
+        try (CallableStatement stmt = conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+            stmt.setInt(2, inProgressId);
+            stmt.execute();
+        }
     }
 
+    /**
+     * Function for completing a Ticket
+     * Sets the status to COMPLETED
+     * 
+     * @param ticketId the id of the ticket to complete
+     * @throws SQLException
+     */
+    public void CompleteTicket(int ticketId) throws SQLException {
+        String query = "{call updateTicketStatus(?, ?)}";
+        int completedId = getStatusId("COMPLETED");
+        try (CallableStatement stmt = conn.prepareCall(query)) {
+            stmt.setInt(1, ticketId);
+            stmt.setInt(2, completedId);
+            stmt.execute();
+        }
+    }
+
+    /**
+     * Method for modifying the parameters of a ticket
+     * 
+     * @param ticketId the id associated with the ticket
+     * @param title the new title of the ticket
+     * @param description the new ticket description
+     * @param assignee the username of the new assignee
+     * @param sprintId the new sprintId associated
+     * @param gitBranch the new git branch
+     * @throws SQLException
+     */
     public void modifyTicket(
             int ticketId,
             String title,
