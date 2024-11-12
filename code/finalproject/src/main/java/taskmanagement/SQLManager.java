@@ -89,7 +89,47 @@ public class SQLManager {
 
     // management
 
-    // TODO - ticket management
+    // user management functions
+
+    /**
+     * Function for creating a new user
+     * 
+     * @param username       the username of the user
+     * @param fullName       the user's full name
+     * @param pronouns       the user's pronouns
+     * @param gitlabUsername the user's gitlab username
+     * @param email          the user's email
+     * @param hash           the user's passsword hash
+     * @param salt           the user's salt applied to password
+     * @param teamId         the user's team id
+     * @throws SQLException
+     */
+    public void createUser(
+            String username,
+            String fullName,
+            String pronouns,
+            String gitlabUsername,
+            String email,
+            String hash,
+            String salt,
+            int teamId) throws SQLException {
+        String query = "{call createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+            stmt.setString(1, username);
+            stmt.setString(2, fullName);
+            stmt.setString(3, pronouns);
+            stmt.setString(4, gitlabUsername);
+            stmt.setString(5, email);
+            stmt.setString(6, hash);
+            stmt.setString(7, salt);
+            stmt.setInt(8, teamId);
+            stmt.execute();
+            System.out.println("User created.");
+        }
+    }
+
+    // ticket management functions
+
     /**
      * Function for creating a new Ticket in the database
      * 
@@ -116,7 +156,7 @@ public class SQLManager {
             int statusId,
             int sprintId,
             String gitBranch) throws SQLException {
-        String query = "call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String query = "{call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
         try (CallableStatement stmt = this.conn.prepareCall(query)) {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
@@ -193,12 +233,12 @@ public class SQLManager {
     /**
      * Method for modifying the parameters of a ticket
      * 
-     * @param ticketId the id associated with the ticket
-     * @param title the new title of the ticket
+     * @param ticketId    the id associated with the ticket
+     * @param title       the new title of the ticket
      * @param description the new ticket description
-     * @param assignee the username of the new assignee
-     * @param sprintId the new sprintId associated
-     * @param gitBranch the new git branch
+     * @param assignee    the username of the new assignee
+     * @param sprintId    the new sprintId associated
+     * @param gitBranch   the new git branch
      * @throws SQLException
      */
     public void modifyTicket(
