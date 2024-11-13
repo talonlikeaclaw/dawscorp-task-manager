@@ -8,7 +8,7 @@ import java.security.spec.InvalidKeySpecException;
 public class PasswordManager {
   private static final int SALT_LENGTH = 16;
   private static final int HASH_LENGTH = 64;
-  private static final int ITERATIONS = 100000;
+  private static final int ITERATIONS = 3;
 
   /**
    * Generates a random salt using a secure random number generator
