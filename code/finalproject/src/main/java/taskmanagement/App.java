@@ -6,6 +6,8 @@ import java.util.Properties;
 import java.util.Scanner;
 import java.io.Console;
 
+import java.util.ArrayList;
+
 /**
  * Hello world!
  *
@@ -23,19 +25,22 @@ public class App
         Scanner reader = new Scanner(System.in);
         System.out.println("Enter user: ");
         props.setProperty("user", reader.next());
+        
         Console console = System.console();
         System.out.println("Enter password: ");
-        char[] pass = console.readPassword();
-        String password = new String(pass);
+        String password = new String(console.readPassword());
         props.setProperty("password", password);
-        reader.close();
-
+        
         try {
             SQLManager manager = new SQLManager(props);
             System.out.println(taskView(manager));
-
+            
+            
+            manager.close();
         } catch (SQLException e) {
             System.out.println(e.toString());
+        } finally {
+            reader.close();
         }
     }
 
@@ -71,10 +76,25 @@ public class App
     private static String taskView(SQLManager manager) throws SQLException {
         ResultSet res = manager.getTickets();
         
-        String table = "";
-        while (res.next()) {
-            table += res.getString(1);
+    }
+
+    private static String printResultSet(ResultSet res) throws SQLException {
+        ResultSetMetaData resData = res.getMetaData();
+
+        String[][] table = new String[resData.getColumnCount()][getResultSize(res) + 1];
+        // column names
+        for (int i = 0; i < resData.getColumnCount(); i++) {
+            table[0][i] = resData.getColumnName(i);
         }
-        return table;
+        
+    }
+
+    private static int getResultSize(ResultSet res) throws SQLException {
+        int size = 0;
+        while (res.next()) {
+            size++;
+        }
+        res.beforeFirst();
+        return size;
     }
 }
