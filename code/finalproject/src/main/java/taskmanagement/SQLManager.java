@@ -104,21 +104,20 @@ public class SQLManager {
      * @return true if the login is successful, false otherwise
      * @throws SQLException
      */
-    public boolean login(String username, String hash) throws SQLException {
-        String query = "{? = call login(?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+    public boolean login(String username, String enteredPassword) throws SQLException {
+        byte[] hashedPassword = getHashedPassword(username, enteredPassword);
+        if (hashedPassword == null) {
+            return false; // User not found
+        }
+
+        // call login to verify hash password with stored one
+        String call = "{? = call login(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.registerOutParameter(1, Types.BOOLEAN);
             stmt.setString(2, username);
             stmt.setString(3, hash);
             stmt.execute();
-            boolean isSuccess = stmt.getBoolean(1);
-            if (isSuccess) {
-                System.out.println("Login sucessful.");
-            } else {
-                System.out.println("Authentication failed.");
-            }
-            stmt.close();
-            return isSuccess;
+            return stmt.getBoolean(1);
         }
     }
 
@@ -130,21 +129,19 @@ public class SQLManager {
      * @return true if the user is authenticated as an admin, false otherwise
      * @throws SQLException
      */
-    public boolean authenticateAdmin(String username, String hash) throws SQLException {
-        String query = "{? = call authenticate_admin(?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+    public boolean authenticateAdmin(String username, String enteredPassword) throws SQLException {
+        byte[] hashedPassword = getHashedPassword(username, enteredPassword);
+        if (hashedPassword == null) {
+            return false; // User not found
+        }
+
+        String call = "{? = call authenticate_admin(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.registerOutParameter(1, Types.BOOLEAN);
             stmt.setString(2, username);
             stmt.setString(3, hash);
             stmt.execute();
-            boolean isSuccess = stmt.getBoolean(1);
-            if (isSuccess) {
-                System.out.println("Admin authenticated.");
-            } else {
-                System.out.println("Authentication failed.");
-            }
-            stmt.close();
-            return isSuccess;
+            return stmt.getBoolean(1);
         }
     }
 
