@@ -75,26 +75,50 @@ public class App
 
     private static String taskView(SQLManager manager) throws SQLException {
         ResultSet res = manager.getTickets();
-        
+        printResultSet(res);
+        return null;
     }
 
-    private static String printResultSet(ResultSet res) throws SQLException {
+    private static void printResultSet(ResultSet res) throws SQLException {
         ResultSetMetaData resData = res.getMetaData();
 
-        String[][] table = new String[resData.getColumnCount()][getResultSize(res) + 1];
-        // column names
-        for (int i = 0; i < resData.getColumnCount(); i++) {
-            table[0][i] = resData.getColumnName(i);
-        }
+        ArrayList<String[]> table = new ArrayList<String[]>();
         
-    }
-
-    private static int getResultSize(ResultSet res) throws SQLException {
-        int size = 0;
-        while (res.next()) {
-            size++;
+        // column names
+        String[] row = new String[resData.getColumnCount()]; 
+        for (int i = 1; i <= resData.getColumnCount(); i++) {
+            row[i - 1] = resData.getColumnName(i);
         }
-        res.beforeFirst();
-        return size;
+        table.add(row);
+
+        // for each row of data
+        while(res.next()) {
+            row = new String[resData.getColumnCount()];
+            // for each column
+            for (int i = 1; i <= resData.getColumnCount(); i++) {
+                row[i - 1] = res.getString(resData.getColumnName(i));
+            }
+            table.add(row);
+        }
+
+        // max width for each column
+        int[] maxWidths = new int[resData.getColumnCount()];
+        for (int i = 0; i < resData.getColumnCount(); i++) {
+            for (String[] line : table) {
+                for (int j = 0; j < line.length; j++) {
+                    if (line[i] != null) maxWidths[i] = Math.max(line[i].length(), maxWidths[i]);
+                }
+            }
+        }
+
+        // print the table using printf
+        for (String[] line : table) {
+            System.out.print("| ");
+            for (int i = 0; i < resData.getColumnCount(); i++) {
+                System.out.printf("%-" + (maxWidths[i] + 1) + "s", line[i]);
+                System.out.print("| ");
+            }
+            System.out.print("\n");
+        }
     }
 }
