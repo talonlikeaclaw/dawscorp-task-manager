@@ -29,7 +29,14 @@ CREATE OR REPLACE PROCEDURE task_management.createUser(
 LANGUAGE plpgsql
 AS
 $$
+DECLARE
+    existing_username task_management.users.username%type;
 BEGIN
+    SELECT username INTO existing_username FROM task_management.users WHERE username = username_in;
+    IF existing_username IS NOT NULL THEN
+        RAISE EXCEPTION 'User with username % already exists', username_in;
+    END IF;
+
     INSERT INTO task_management.users (username, full_name, pronouns, gitlab_username, email, hash, salt)
     VALUES
         (username_in, full_name_in, pronouns_in, gitlab_username_in, email_in, hash_in, salt_in);
