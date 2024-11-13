@@ -33,7 +33,7 @@ public class App
         
         try {
             SQLManager manager = new SQLManager(props);
-            System.out.println(taskView(manager));
+            taskView(manager);
             
             
             manager.close();
@@ -54,7 +54,8 @@ public class App
     private static int prompt(String question, int optionCap) {
         int value = 0;
         boolean invalidValue = true;
-        System.err.println("\033[H\033[2J" + question);
+        wipe();
+        System.err.println(question);
         Scanner reader = new Scanner(System.in);
         while (invalidValue) {
             try {
@@ -62,10 +63,12 @@ public class App
                 if (pendingValue >= 1 && pendingValue <= optionCap) {
                     invalidValue = false;
                 } else {
-                    System.out.println("\033[H\033[2JInvalid Input!\n\n" + question);
+                    wipe();
+                    System.out.println("Invalid Input!\n\n" + question);
                 }
             } catch(InputMismatchException e) {
-                System.out.println("\033[H\033[2JInvalid Input!\n\n" + question);
+                wipe();
+                System.out.println("Invalid Input!\n\n" + question);
                 reader.next();
             }
         }
@@ -73,12 +76,19 @@ public class App
         return value;
     }
 
-    private static String taskView(SQLManager manager) throws SQLException {
+    private static void taskView(SQLManager manager) throws SQLException {
+        wipe();
         ResultSet res = manager.getTickets();
+        System.err.println("Tikets:\n");
         printResultSet(res);
-        return null;
     }
 
+    /**
+     * Prints a resultset into a formatted table
+     * 
+     * @param res Resultset to turn into a table
+     * @throws SQLException
+     */
     private static void printResultSet(ResultSet res) throws SQLException {
         ResultSetMetaData resData = res.getMetaData();
 
@@ -120,5 +130,12 @@ public class App
             }
             System.out.print("\n");
         }
+    }
+
+    /**
+     * Wipes the console screen
+     */
+    private static void wipe() {
+        System.out.println("\033[H\033[2J");
     }
 }
