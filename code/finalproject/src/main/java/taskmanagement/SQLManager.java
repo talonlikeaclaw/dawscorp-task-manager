@@ -12,6 +12,9 @@ public class SQLManager {
     private Connection conn;
     private PasswordManager pass;
 
+    private PreparedStatement statement;
+    private ResultSet result;
+
     /**
      * Creates a connection to the database
      * 
@@ -29,6 +32,8 @@ public class SQLManager {
      * @throws SQLException In case conn cannot be closed
      */
     public void close() throws SQLException {
+        this.result.close();
+        this.statement.close();
         this.conn.close();
     }
 
@@ -40,10 +45,9 @@ public class SQLManager {
      * @throws SQLException
      */
     private ResultSet getStatementResult(String query) throws SQLException {
-        try (PreparedStatement statement = conn.prepareStatement(query)) {
-            ResultSet result = statement.executeQuery();
-            return result;
-        }
+        this.statement = this.conn.prepareStatement(query);
+        this.result = statement.executeQuery();
+        return this.result;
     }
 
     // getters
@@ -88,8 +92,6 @@ public class SQLManager {
     public ResultSet getTeams() throws SQLException {
         return this.getStatementResult("select * from teams");
     }
-
-    // management
 
     // user management functions
     // -------------------------
