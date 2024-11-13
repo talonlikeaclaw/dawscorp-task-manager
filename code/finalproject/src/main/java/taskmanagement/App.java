@@ -31,6 +31,7 @@ public class App {
 
         try {
             SQLManager manager = new SQLManager(props);
+            loginScreen(manager);
             viewTasks(manager);
             manager.close();
         } catch (SQLException e) {
@@ -42,22 +43,25 @@ public class App {
 
     private static void loginScreen(SQLManager manager) throws SQLException {
         boolean isAuthenticated = false;
-        Scanner reader = new Scanner(System.in);
         Console console = System.console();
         while (!isAuthenticated) {
             wipe();
             System.out.println("Welcome to Dawscorp's Task Management System!");
             System.out.println("Enter username:");
-            String username = reader.next();
+            currentUsername = reader.next();
             System.out.println("Enter password:");
             String password = new String(console.readPassword());
-            isAuthenticated = manager.login(username, password);
+            isAuthenticated = manager.login(currentUsername, password);
             if (!isAuthenticated) {
                 System.out.println("Invalid username or password!");
                 System.out.println("Please try again.");
             }
         }
-        reader.close();
+        manager.setActive(currentUsername);
+    }
+
+    private static void logout(SQLManager manager) throws SQLException {
+        manager.setInactive(currentUsername);
     }
 
     /**
