@@ -33,7 +33,7 @@ public class App
         
         try {
             SQLManager manager = new SQLManager(props);
-            taskView(manager);
+            viewTasks(manager);
             
             
             manager.close();
@@ -54,21 +54,19 @@ public class App
     private static int prompt(String question, int optionCap) {
         int value = 0;
         boolean invalidValue = true;
-        wipe();
-        System.err.println(question);
+        System.out.println("\n" + question);
         Scanner reader = new Scanner(System.in);
         while (invalidValue) {
             try {
                 int pendingValue = reader.nextInt();
                 if (pendingValue >= 1 && pendingValue <= optionCap) {
+                    value = pendingValue;
                     invalidValue = false;
                 } else {
-                    wipe();
-                    System.out.println("Invalid Input!\n\n" + question);
+                    System.out.println("Invalid Input!");
                 }
             } catch(InputMismatchException e) {
-                wipe();
-                System.out.println("Invalid Input!\n\n" + question);
+                System.out.println("Illegal Input!");
                 reader.next();
             }
         }
@@ -76,15 +74,22 @@ public class App
         return value;
     }
 
-    private static void taskView(SQLManager manager) throws SQLException {
+    private static void viewTasks(SQLManager manager) throws SQLException {
         wipe();
         ResultSet res = manager.getTickets();
         System.err.println("Tikets:\n");
         printResultSet(res);
+        switch(prompt("Enter value:\n1: poopoo\n2: peepee", 2)) {
+            case 1:
+                break;
+            case 2:
+                break;
+        }
     }
 
     /**
      * Prints a resultset into a formatted table
+     * Cannot be repeated with same resultset
      * 
      * @param res Resultset to turn into a table
      * @throws SQLException
