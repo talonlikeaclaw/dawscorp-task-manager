@@ -8,14 +8,12 @@ import java.io.Console;
 
 import java.util.ArrayList;
 
-/**
- * Hello world!
- *
- */
-public class App 
-{
+public class App {
+    private static Scanner reader;
+    private static String currentUsername; // to be assigned as the current user
     public static void main( String[] args )
     {
+        reader = new Scanner(System.in);
         // System.out.println( "Hello World!" );
         // prompt("What is your favorite color?\n1: blue\n2: red\n", 2);
 
@@ -52,10 +50,10 @@ public class App
      * @return Int representing option. To be handled
      */
     private static int prompt(String question, int optionCap) {
+        question = "Enter value:\n" + question;
         int value = 0;
         boolean invalidValue = true;
         System.out.println("\n" + question);
-        Scanner reader = new Scanner(System.in);
         while (invalidValue) {
             try {
                 int pendingValue = reader.nextInt();
@@ -70,7 +68,6 @@ public class App
                 reader.next();
             }
         }
-        reader.close();
         return value;
     }
 
@@ -85,17 +82,39 @@ public class App
         ResultSet res = manager.getTickets();
         System.out.println("Tikets:\n");
         printResultSet(res);
-        switch(prompt("Enter value:\n1: Go back\n2: Edit tasks", 2)) {
-            case 1:
-                break;
-            case 2:
-                // editTasks(manager);
-                break;
+        boolean inView = true;
+        while(inView) {
+            switch(prompt("1: Go back\n2: Edit tickets", 2)) {
+                case 1:
+                    inView = false;
+                    break;
+                case 2:
+                    // editTasks(manager);
+                    break;
+            }
         }
     }
 
-    private static void editTasks() {
-        
+    private static void editTasks(SQLManager manager) throws SQLException {
+        wipe();
+        ResultSet res = manager.getTickets();
+        System.out.println("Edit Tikets:\n");
+        printResultSet(res);
+        boolean inView = true;
+        while(inView) {
+            switch(prompt("1: Finish editing\n2: Add ticket\n3: Modify ticket status\n4: Modify ticket fields\n5: Delete ticket\n6: Add ticket to sprint", 2)) {
+                case 1:
+                    inView = false;
+                    break;
+                case 2:
+                    System.out.println("Create Ticket:\n");
+                    boolean editing = true;
+                    while(editing) {
+                        
+                    }
+                    break;
+            }
+        }
     }
 
     /**
