@@ -92,6 +92,19 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE PROCEDURE task_management.set_inactive(
+    IN username_in task_management.users.username%type
+)
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    UPDATE task_management.users
+    SET active = FALSE
+    WHERE username = username_in;
+END;
+$$;
+
 -- Ticket Management Functions --
 -- Procedure for creating a new Ticket:
 CREATE OR REPLACE PROCEDURE task_management.createTicket(
