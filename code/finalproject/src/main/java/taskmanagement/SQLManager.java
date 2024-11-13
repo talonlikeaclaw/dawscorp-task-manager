@@ -38,10 +38,10 @@ public class SQLManager {
      * @throws SQLException
      */
     private ResultSet getStatementResult(String query) throws SQLException {
-        PreparedStatement statement = this.conn.prepareStatement(query);
-        ResultSet result = statement.executeQuery();
-        statement.close();
-        return result;
+        try (PreparedStatement statement = conn.prepareStatement(query)) {
+            ResultSet result = statement.executeQuery();
+            return result;
+        }
     }
 
     // getters
@@ -101,19 +101,13 @@ public class SQLManager {
      * @throws SQLException
      */
     public boolean login(String username, String hash) throws SQLException {
-        String query = "{? = call login(?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{? = call login(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.registerOutParameter(1, Types.BOOLEAN);
             stmt.setString(2, username);
             stmt.setString(3, hash);
             stmt.execute();
             boolean isSuccess = stmt.getBoolean(1);
-            if (isSuccess) {
-                System.out.println("Login sucessful.");
-            } else {
-                System.out.println("Authentication failed.");
-            }
-            stmt.close();
             return isSuccess;
         }
     }
@@ -127,19 +121,13 @@ public class SQLManager {
      * @throws SQLException
      */
     public boolean authenticateAdmin(String username, String hash) throws SQLException {
-        String query = "{? = call authenticate_admin(?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{? = call authenticate_admin(?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.registerOutParameter(1, Types.BOOLEAN);
             stmt.setString(2, username);
             stmt.setString(3, hash);
             stmt.execute();
             boolean isSuccess = stmt.getBoolean(1);
-            if (isSuccess) {
-                System.out.println("Admin authenticated.");
-            } else {
-                System.out.println("Authentication failed.");
-            }
-            stmt.close();
             return isSuccess;
         }
     }
@@ -166,8 +154,8 @@ public class SQLManager {
             String hash,
             String salt,
             int teamId) throws SQLException {
-        String query = "{call createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, username);
             stmt.setString(2, fullName);
             stmt.setString(3, pronouns);
@@ -177,8 +165,6 @@ public class SQLManager {
             stmt.setString(7, salt);
             stmt.setInt(8, teamId);
             stmt.execute();
-            System.out.println("User created.");
-            stmt.close();
         }
     }
 
@@ -211,8 +197,8 @@ public class SQLManager {
             int statusId,
             int sprintId,
             String gitBranch) throws SQLException {
-        String query = "{call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
             stmt.setString(3, label);
@@ -224,8 +210,6 @@ public class SQLManager {
             stmt.setInt(9, sprintId);
             stmt.setString(10, gitBranch);
             stmt.execute();
-            System.out.println("Ticket created.");
-            stmt.close();
         }
     }
 
@@ -267,14 +251,12 @@ public class SQLManager {
      * @throws SQLException
      */
     public void startTicket(int ticketId) throws SQLException {
-        String query = "{call updateTicketStatus(?, ?)}";
+        String call = "{call updateTicketStatus(?, ?)}";
         int inProgressId = getStatusId("IN-PROGRESS");
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
             stmt.setInt(2, inProgressId);
-            System.out.println("Ticket started.");
             stmt.execute();
-            stmt.close();
         }
     }
 
@@ -286,14 +268,12 @@ public class SQLManager {
      * @throws SQLException
      */
     public void completeTicket(int ticketId) throws SQLException {
-        String query = "{call updateTicketStatus(?, ?)}";
+        String call = "{call updateTicketStatus(?, ?)}";
         int completedId = getStatusId("COMPLETED");
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
             stmt.setInt(2, completedId);
             stmt.execute();
-            System.out.println("Ticket completed.");
-            stmt.close();
         }
     }
 
@@ -315,8 +295,8 @@ public class SQLManager {
             String assignee,
             Integer sprintId, // need wrapper class for null check
             String gitBranch) throws SQLException {
-        String query = "{call modifyTicket(?, ?, ?, ?, ?, ?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call modifyTicket(?, ?, ?, ?, ?, ?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
 
             if (title != null) {
@@ -350,8 +330,6 @@ public class SQLManager {
             }
 
             stmt.execute();
-            System.out.println("Ticket modified.");
-            stmt.close();
         }
     }
 
@@ -362,34 +340,106 @@ public class SQLManager {
      * @throws SQLException
      */
     public void dropTicket(int ticketId) throws SQLException {
-        String query = "{call deleteTicket(?)}";
-        try (CallableStatement stmt = this.conn.prepareCall(query)) {
+        String call = "{call deleteTicket(?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
-            System.out.println("Ticket deleted.");
             stmt.execute();
-            stmt.close();
         }
     }
 
-    // TODO - sprint management
-    public void createSprint() throws SQLException {
-        throw new UnsupportedOperationException();
+    // sprint management functions
+    // ---------------------------
+
+    /**
+     * Creates a sprint
+     * 
+     * @param teamId Team id of the desired team of the sprint
+     * @param sprintName Name of the sprint
+     * @throws SQLException 
+     */
+    public void createSprint(int teamId, String sprintName) throws SQLException {
+        String call = "call createSprint(?, ?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, teamId);
+            statement.setString(2, sprintName);
+            statement.execute();
+        }
     }
 
-    public void startSprint() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Starts a sprint
+     * 
+     * @param sprintId Sprint to start
+     * @param duration Duration in days
+     * @throws SQLException
+     */
+    public void startSprint(int sprintId, int duration) throws SQLException {
+        String call = "call startSprint(?, ?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.setInt(2, duration);
+            statement.execute();
+        }
     }
 
-    public void completeSprintNext() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Completes a sprint and moves all uncompelted tasks to next sprint of the team
+     * 
+     * @param sprintId Sprint to complete
+     * @throws SQLException
+     */
+    public void completeSprintNext(int sprintId) throws SQLException {
+        String call = "call completeSprintNext(?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.execute();
+        }
     }
 
-    public void completeSprintNull() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Completes a sprint and moves all uncompelted tasks to sprintless
+     * 
+     * @param sprintId Sprint to complete
+     * @throws SQLException
+     */
+    public void completeSprintNull(int sprintId) throws SQLException {
+        String call = "call completeSprintNull(?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.execute();
+        }
     }
 
-    // TODO - sprint to ticket management
-    public void addTicketToSprint() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Deletes a sprint and moves all of its tickets to the backlog
+     * 
+     * @param sprintId Sprint to be deleted
+     * @throws SQLException
+     */
+    public void dropSprint(int sprintId) throws SQLException {
+        String call = "call deleteSprint(?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.execute();
+        }
+    }
+
+    // ticket sprint function
+    // ----------------------
+
+    /**
+     * Adds a ticket to a sprint
+     * 
+     * @param sprintId Sprint to add ticket to
+     * @param ticketId Ticket to add to a sprint
+     * @throws SQLException
+     */
+    public void addTicketToSprint(int sprintId, int ticketId) throws SQLException {
+        String call = "call addTicketToSprint(?, ?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.setInt(2, ticketId);
+            statement.execute();
+        }
     }
 }
