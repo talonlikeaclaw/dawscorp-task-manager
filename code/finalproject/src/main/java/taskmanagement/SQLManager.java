@@ -23,6 +23,7 @@ public class SQLManager {
      */
     public SQLManager(Properties props) throws SQLException {
         this.conn = DriverManager.getConnection(URL, props);
+        this.pass = new PasswordManager();
     }
 
     /**
