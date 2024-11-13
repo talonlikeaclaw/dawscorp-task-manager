@@ -11,8 +11,10 @@ import java.util.ArrayList;
 public class App {
     private static Scanner reader;
     private static String currentUsername; // to be assigned as the current user
-    public static void main( String[] args )
-    {
+    public static void main( String[] args ) {
+        // TODO remove
+        currentUsername = "eng";
+
         reader = new Scanner(System.in);
         // System.out.println( "Hello World!" );
         // prompt("What is your favorite color?\n1: blue\n2: red\n", 2);
@@ -49,82 +51,84 @@ public class App {
      * @throws SQLException
      */
     private static void viewTasks(SQLManager manager) throws SQLException {
-        wipe();
-        ResultSet res = manager.getTickets();
-        System.out.println("Tikets:\n");
-        printResultSet(res);
-        boolean inView = true;
-        while(inView) {
+        boolean inPage = true;
+        while(inPage) {
+            wipe();
+            ResultSet res = manager.getTickets();
+            System.out.println("Tikets:\n");
+            printResultSet(res);
             switch(prompt("1: Go back\n2: Edit tickets", 2)) {
                 case 1:
-                inView = false;
-                break;
+                    inPage = false;
+                    break;
                 case 2:
-                editTasks(manager);
-                break;
+                    editTasks(manager);
+                    break;
             }
-        }
+        }   
     }
 
     private static void editTasks(SQLManager manager) throws SQLException {
-        wipe();
-        ResultSet res = manager.getTickets();
-        System.out.println("Edit Tikets:\n");
-        printResultSet(res);
-        boolean inView = true;
-        while(inView) {
+        boolean inPage = true;
+        while(inPage) {
+            wipe();
+            ResultSet res = manager.getTickets();
+            System.out.println("Edit Tikets:\n");
+            printResultSet(res);
             switch(prompt("1: Finish editing\n2: Add ticket\n3: Modify ticket status\n4: Modify ticket fields\n5: Delete ticket\n6: Add ticket to sprint", 2)) {
                 case 1:
-                    inView = false;
+                    inPage = false;
                     break;
                 case 2:
-                    System.out.println("Create Ticket:\n");
-                    boolean editing = true;
-                    while(editing) {
-                        try {
-                            editing = !addTicket(manager);
-                        } catch (SQLException e) {
-                            System.out.println(e.toString());
-                        }
+                    System.out.println("\nCreate Ticket:");
+                    try {
+                        addTicket(manager);
+                        System.out.println("\nTicket successfully added!\n");
+                    } catch (SQLException e) {
+                        System.err.println("\nTicket not added!\n");
+                        System.err.println(e.getMessage());
                     }
+                    System.out.println("\nEnter to continue:");
+                    reader.nextLine();
+                    reader.nextLine();
+                    break;
             }
         }
     }
 
-    private static boolean addTicket(SQLManager manager) throws SQLException {
+    private static void addTicket(SQLManager manager) throws SQLException {
         // TODO check for nulls
         // assignee
-        System.out.print("Enter assignee username: ");
+        System.out.println("\nEnter assignee username: ");
         String assignee_in = reader.next();
         // label
-        System.out.println("Enter label priority: ");
+        System.out.println("\nEnter label priority: ");
         String label_in = promptLabel();
         // title
-        System.out.print("Enter title: ");
-        String title_in = reader.next();
+        System.out.println("\nEnter title: ");
+        String title_in = reader.nextLine();
+        reader.nextLine();
         // description
-        System.out.print("Enter description: ");
-        String description_in = reader.next();
+        System.out.println("\nEnter description: ");
+        String description_in = reader.nextLine();
         // type
-        System.out.println("Enter type: ");
+        System.out.println("\nEnter type: ");
         int type_in = promptType();
         // team
-        System.out.print("Enter team id: ");
+        System.out.println("\nEnter team id: ");
         int team_in = promptInt(); // enter valid id function
         // status
-        System.out.println("Enter status: ");
+        System.out.println("\nEnter status: ");
         int status_in = promptStatus();
         // sprint
-        System.out.print("Enter sprint id: ");
+        System.out.println("\nEnter sprint id: ");
         int sprint_in = promptInt(); // enter valid id function   
         // branch
-        System.out.print("Enter git branch: ");
+        System.out.println("\nEnter git branch: ");
         String branch_in = reader.next();
 
         manager.createTicket(currentUsername, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, sprint_in, branch_in);
-
-        // return true if no exceptions are raised
-        return true;
+        
     }
 
     /**
