@@ -153,7 +153,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void setActive(String username) throws SQLException {
-        String call = "{call task_management.set_active(?)}";
+        String call = "call task_management.set_active(?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, username);
             stmt.execute();
@@ -167,7 +167,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void setInactive(String username) throws SQLException {
-        String call = "{call task_management.set_inactive(?)}";
+        String call = "call task_management.set_inactive(?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, username);
             stmt.execute();
@@ -204,6 +204,32 @@ public class SQLManager {
     }
 
     /**
+     * Uses the createUser method as a helper for registering user with plain password
+     * 
+     * @param username the user's username
+     * @param fullName the user's full name
+     * @param pronouns the user's pronouns
+     * @param gitlabUsername the user's gitlab username
+     * @param email the user's commpany email
+     * @param plainPassword the users password in plain text
+     * @param teamId the user's team id
+     * @throws SQLException
+     */
+    public void registerUser(
+            String username,
+            String fullName,
+            String pronouns,
+            String gitlabUsername,
+            String email,
+            String plainPassword,
+            int teamId) throws SQLException {
+        byte[] salt = pass.generateSalt();
+        byte[] hash = pass.hashPassword(plainPassword.toCharArray(), salt);
+
+        createUser(username, fullName, pronouns, gitlabUsername, email, hash, salt, teamId);
+    }
+
+    /**
      * Function for creating a new user
      * 
      * @param username       the username of the user
@@ -216,24 +242,24 @@ public class SQLManager {
      * @param teamId         the user's team id
      * @throws SQLException
      */
-    public void createUser(
+    private void createUser(
             String username,
             String fullName,
             String pronouns,
             String gitlabUsername,
             String email,
-            String hash,
-            String salt,
+            byte[] hash,
+            byte[] salt,
             int teamId) throws SQLException {
-        String call = "{call task_management.createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
+        String call = "call task_management.createUser(?, ?, ?, ?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, username);
             stmt.setString(2, fullName);
             stmt.setString(3, pronouns);
             stmt.setString(4, gitlabUsername);
             stmt.setString(5, email);
-            stmt.setString(6, hash);
-            stmt.setString(7, salt);
+            stmt.setBytes(6, hash);
+            stmt.setBytes(7, salt);
             stmt.setInt(8, teamId);
             stmt.execute();
         }
@@ -322,7 +348,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void startTicket(int ticketId) throws SQLException {
-        String call = "{call task_management.updateTicketStatus(?, ?)}";
+        String call = "call task_management.updateTicketStatus(?, ?)";
         int inProgressId = getStatusId("IN-PROGRESS");
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
@@ -339,7 +365,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void completeTicket(int ticketId) throws SQLException {
-        String call = "{call task_management.updateTicketStatus(?, ?)}";
+        String call = "call task_management.updateTicketStatus(?, ?)";
         int completedId = getStatusId("COMPLETED");
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
@@ -366,7 +392,7 @@ public class SQLManager {
             String assignee,
             Integer sprintId, // need wrapper class for null check
             String gitBranch) throws SQLException {
-        String call = "{call task_management.modifyTicket(?, ?, ?, ?, ?, ?)}";
+        String call = "call task_management.modifyTicket(?, ?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
 
@@ -411,7 +437,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void dropTicket(int ticketId) throws SQLException {
-        String call = "{call task_management.deleteTicket(?)}";
+        String call = "call task_management.deleteTicket(?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
             stmt.execute();
