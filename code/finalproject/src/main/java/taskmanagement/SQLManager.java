@@ -268,7 +268,7 @@ public class SQLManager {
             int statusId,
             int sprintId,
             String gitBranch) throws SQLException {
-        String call = "{call task_management.createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}";
+        String call = "call task_management.createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
