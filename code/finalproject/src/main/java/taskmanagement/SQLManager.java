@@ -375,25 +375,99 @@ public class SQLManager {
         }
     }
 
-    // TODO - sprint management
-    public void createSprint() throws SQLException {
-        throw new UnsupportedOperationException();
+    // sprint management functions
+    // ---------------------------
+
+    /**
+     * Creates a sprint
+     * 
+     * @param teamId Team id of the desired team of the sprint
+     * @param sprintName Name of the sprint
+     * @throws SQLException 
+     */
+    public void createSprint(int teamId, String sprintName) throws SQLException {
+        String call = "call createSprint(?, ?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, teamId);
+            statement.setString(2, sprintName);
+            statement.execute();
+        }
     }
 
-    public void startSprint() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Starts a sprint
+     * 
+     * @param sprintId Sprint to start
+     * @param duration Duration in days
+     * @throws SQLException
+     */
+    public void startSprint(int sprintId, int duration) throws SQLException {
+        String call = "call startSprint(?, ?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.setInt(2, duration);
+            statement.execute();
+        }
     }
 
-    public void completeSprintNext() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Completes a sprint and moves all uncompelted tasks to next sprint of the team
+     * 
+     * @param sprintId Sprint to complete
+     * @throws SQLException
+     */
+    public void completeSprintNext(int sprintId) throws SQLException {
+        String call = "call completeSprintNext(?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.execute();
+        }
     }
 
-    public void completeSprintNull() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Completes a sprint and moves all uncompelted tasks to sprintless
+     * 
+     * @param sprintId Sprint to complete
+     * @throws SQLException
+     */
+    public void completeSprintNull(int sprintId) throws SQLException {
+        String call = "call completeSprintNull(?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.execute();
+        }
     }
 
-    // TODO - sprint to ticket management
-    public void addTicketToSprint() throws SQLException {
-        throw new UnsupportedOperationException();
+    /**
+     * Deletes a sprint and moves all of its tickets to the backlog
+     * 
+     * @param sprintId Sprint to be deleted
+     * @throws SQLException
+     */
+    public void dropSprint(int sprintId) throws SQLException {
+        String call = "call deleteSprint(?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.execute();
+        }
+    }
+
+    // ticket sprint function
+    // ----------------------
+
+    /**
+     * Adds a ticket to a sprint
+     * 
+     * @param sprintId Sprint to add ticket to
+     * @param ticketId Ticket to add to a sprint
+     * @throws SQLException
+     */
+    public void addTicketToSprint(int sprintId, int ticketId) throws SQLException {
+        String call = "call addTicketToSprint(?, ?)";
+        try (CallableStatement statement = conn.prepareCall(call)) {
+            statement.setInt(1, sprintId);
+            statement.setInt(2, ticketId);
+            statement.execute();
+        }
     }
 }
