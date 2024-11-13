@@ -1,7 +1,10 @@
 package taskmanagement;
 
 import java.util.InputMismatchException;
+import java.sql.*;
+import java.util.Properties;
 import java.util.Scanner;
+import java.io.Console;
 
 /**
  * Hello world!
@@ -13,6 +16,27 @@ public class App
     {
         // System.out.println( "Hello World!" );
         // prompt("What is your favorite color?\n1: blue\n2: red\n", 2);
+
+        Properties props = new Properties();
+        // props.setProperty("user", "postgres");
+        // props.setProperty("password", "cs420");
+        Scanner reader = new Scanner(System.in);
+        System.out.println("Enter user: ");
+        props.setProperty("user", reader.next());
+        Console console = System.console();
+        System.out.println("Enter password: ");
+        char[] pass = console.readPassword();
+        String password = new String(pass);
+        props.setProperty("password", password);
+        reader.close();
+
+        try {
+            SQLManager manager = new SQLManager(props);
+            System.out.println(taskView(manager));
+
+        } catch (SQLException e) {
+            System.out.println(e.toString());
+        }
     }
 
     /**
@@ -42,5 +66,15 @@ public class App
         }
         reader.close();
         return value;
+    }
+
+    private static String taskView(SQLManager manager) throws SQLException {
+        ResultSet res = manager.getTickets();
+        
+        String table = "";
+        while (res.next()) {
+            table += res.getString(1);
+        }
+        return table;
     }
 }
