@@ -74,17 +74,28 @@ public class App
         return value;
     }
 
+    /**
+     * Page for viewing tasks
+     * 
+     * @param manager SQLManager object being passed around to get results
+     * @throws SQLException
+     */
     private static void viewTasks(SQLManager manager) throws SQLException {
         wipe();
         ResultSet res = manager.getTickets();
-        System.err.println("Tikets:\n");
+        System.out.println("Tikets:\n");
         printResultSet(res);
-        switch(prompt("Enter value:\n1: poopoo\n2: peepee", 2)) {
+        switch(prompt("Enter value:\n1: Go back\n2: Edit tasks", 2)) {
             case 1:
                 break;
             case 2:
+                // editTasks(manager);
                 break;
         }
+    }
+
+    private static void editTasks() {
+        
     }
 
     /**
