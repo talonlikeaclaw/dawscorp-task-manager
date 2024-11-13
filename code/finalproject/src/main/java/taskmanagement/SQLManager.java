@@ -147,6 +147,34 @@ public class SQLManager {
     }
 
     /**
+     * Sets the user's active field to TRUE
+     * 
+     * @param username - the username of the user's status to update
+     * @throws SQLException
+     */
+    public void setActive(String username) throws SQLException {
+        String call = "{call task_management.set_active(?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
+            stmt.setString(1, username);
+            stmt.execute();
+        }
+    }
+
+    /**
+     * Sets the user's active field to FALSE
+     * 
+     * @param username - the username of the user's status to update
+     * @throws SQLException
+     */
+    public void setInactive(String username) throws SQLException {
+        String call = "{call task_management.set_inactive(?)}";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
+            stmt.setString(1, username);
+            stmt.execute();
+        }
+    }
+
+    /**
      * Helper method to retrieve the salt for a user,
      * using the salt to hash the entered password
      *
