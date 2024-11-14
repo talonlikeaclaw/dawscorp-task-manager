@@ -23,16 +23,31 @@ public class App {
         Scanner reader = new Scanner(System.in);
         System.out.println("Enter user: ");
         props.setProperty("user", reader.next());
-
+        
         Console console = System.console();
-        System.out.println("Enter password: ");
+        System.out.println("\nEnter password: ");
         String password = new String(console.readPassword());
         props.setProperty("password", password);
-
         try {
             SQLManager manager = new SQLManager(props);
-            loginScreen(manager);
-            viewTasks(manager);
+            // uncomment this and run once to send hash and salt to database for your
+            // previously enter password
+            // do a select * from users to see the generate hash and salt
+            // add hash and salt to your slot on the insert statement for users on
+            // DataInsert.sql
+            // Manually remove `0x` prefix from hash, and remove each `-` from the salt for
+            // storage.
+
+            // manager.registerUser("user", "name", "pronoun", "git", "email", password, 4);
+            boolean isAdmin = login(manager);
+            if (isAdmin) {
+                // admin view
+                // user registration
+                viewTasks(manager);
+            } else {
+                viewTasks(manager);
+            }
+            logout(manager);
             manager.close();
         } catch (SQLException e) {
             System.out.println(e.toString());
@@ -41,23 +56,37 @@ public class App {
         }
     }
 
-    private static void loginScreen(SQLManager manager) throws SQLException {
+    /**
+     * Function for login into task maangement system
+     * Loops until user is authenticated.
+     * Checks if user is admin or note.
+     * 
+     * @param manager the SQL Manager object
+     * @return boolean - true if admin, flase otherwise
+     * @throws SQLException
+     */
+    private static boolean login(SQLManager manager) throws SQLException {
         boolean isAuthenticated = false;
+        int attempts = 0;
+        boolean isAdmin = false;
         Console console = System.console();
         while (!isAuthenticated) {
             wipe();
-            System.out.println("Welcome to Dawscorp's Task Management System!");
-            System.out.println("Enter username:");
-            currentUsername = reader.next();
-            System.out.println("Enter password:");
-            String password = new String(console.readPassword());
-            isAuthenticated = manager.login(currentUsername, password);
-            if (!isAuthenticated) {
-                System.out.println("Invalid username or password!");
+            System.out.println("Welcome to Dawscorp's Task Management System!\n");
+            if (attempts > 0) {
+                System.out.println("Invalid password!");
                 System.out.println("Please try again.");
             }
+            System.out.println("Enter username:");
+            currentUsername = reader.next();
+            System.out.println("\nEnter password:");
+            String password = new String(console.readPassword());
+            isAuthenticated = manager.login(currentUsername, password);
+            isAdmin = manager.authenticateAdmin(currentUsername, password);
+            attempts ++;
         }
         manager.setActive(currentUsername);
+        return isAdmin;
     }
 
     private static void logout(SQLManager manager) throws SQLException {
