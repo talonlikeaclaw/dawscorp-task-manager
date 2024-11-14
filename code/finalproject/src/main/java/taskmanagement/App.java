@@ -21,11 +21,11 @@ public class App {
         // props.setProperty("user", "postgres");
         // props.setProperty("password", "cs420");
         Scanner reader = new Scanner(System.in);
-        System.out.println("Enter user: ");
+        System.out.println("Enter postgres username: ");
         props.setProperty("user", reader.next());
 
         Console console = System.console();
-        System.out.println("\nEnter password: ");
+        System.out.println("\nEnter postgres password: ");
         String password = new String(console.readPassword());
         props.setProperty("password", password);
         try {
@@ -41,9 +41,7 @@ public class App {
             // manager.registerUser("user", "name", "pronoun", "git", "email", password, 4);
             boolean isAdmin = login(manager);
             if (isAdmin) {
-                // admin view
-                // user registration
-                viewTasks(manager);
+                adminView(manager);
             } else {
                 viewTasks(manager);
             }
@@ -102,17 +100,111 @@ public class App {
         }
         manager.setActive(currentUsername);
 
-        // pause for 2.5 seconds to show successful login
-        try {
-            Thread.sleep(2500);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        messageDelay(2500);
         return isAdmin;
     }
 
+    /**
+     * Function for logging out (setting active to false)
+     * 
+     * @param manager SQLManager object being passed to set active status
+     * @throws SQLException
+     */
     private static void logout(SQLManager manager) throws SQLException {
         manager.setInactive(currentUsername);
+        System.out.println("\nLogging out from Dawscorp's Task Management system.");
+        System.out.println("See you next time!");
+        messageDelay(2500);
+    }
+
+    /**
+     * Function for admins to register new users in database users table
+     * 
+     * @param manager SQLManager object to user database functions
+     * @throws SQLException
+     */
+    private static void registerUser(SQLManager manager) throws SQLException {
+        wipe();
+        System.out.println("\nStarting user registration process:");
+        // username
+        System.out.println("\nEnter username: ");
+        String username = reader.next();
+        // full name
+        System.out.println("\nEnter full name: ");
+        reader.nextLine();
+        String fullName = reader.nextLine();
+        // pronouns
+        System.out.println("\nEnter pronouns: ");
+        String pronouns = reader.nextLine();
+        // gitlab username
+        System.out.println("\nEnter GitLab username: ");
+        String gitlabUsername = reader.nextLine();
+        // email
+        System.out.println("\nEnter company email: ");
+        String email = reader.nextLine();
+        // password
+        Console console = System.console();
+        System.out.println("\nEnter password: ");
+        String password = new String(console.readPassword());
+        System.out.println("Confirm password: ");
+        String confirmPassword = new String(console.readPassword());
+        if (!password.equals(confirmPassword)) {
+            System.out.println("Passwords do not match. Registration cancelled.");
+            messageDelay(2500);
+            return;
+        }
+        // teamm id
+        System.out.println("Enter team ID: ");
+        int teamId = promptInt();
+
+        wipe();
+        // confirmation
+        System.out.println("\nPlease confirm the following details:");
+        System.out.println("Username: " + username);
+        System.out.println("Full Name: " + fullName);
+        System.out.println("Pronouns: " + pronouns);
+        System.out.println("GitLab Username: " + gitlabUsername);
+        System.out.println("Email: " + email);
+        System.out.println("Team ID: " + teamId);
+
+        System.out.println("\nAre these details correct? (yes/no): ");
+        String confirmation = reader.next();
+
+        if (confirmation.equalsIgnoreCase("yes")) {
+            manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
+            System.out.println("\nUser registered successfully!");
+            messageDelay(2500);
+        } else {
+            System.out.println("Registration cancelled.");
+            messageDelay(2500);
+        }
+    }
+
+    /**
+     * View for admin users (with extra options)
+     * 
+     * @param manager SQLManager object to pass to functions
+     * @throws SQLException
+     */
+    private static void adminView(SQLManager manager) throws SQLException {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            ResultSet res = manager.getUsers();
+            System.out.println("Admin view:\n");
+            printResultSet(res);
+            switch (prompt("1: Logout\n2: Register new user\n3: View tasks", 3)) {
+                case 1:
+                    inPage = false;
+                    break;
+                case 2:
+                    registerUser(manager);
+                    break;
+                case 3:
+                    viewTasks(manager);
+                    break;
+            }
+        }
     }
 
     /**
@@ -344,5 +436,18 @@ public class App {
      */
     private static void wipe() {
         System.out.print("\033[H\033[2J");
+    }
+
+    /**
+     * Lets confirmation messages hang before next screen wipe
+     * 
+     * @param milliseconds the amount of milliseconds to hang for
+     */
+    private static void messageDelay(int milliseconds) {
+        try {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
