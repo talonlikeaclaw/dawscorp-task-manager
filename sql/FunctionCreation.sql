@@ -37,8 +37,8 @@ BEGIN
         RAISE EXCEPTION 'User with username % already exists', username_in;
     END IF;
 
-    INSERT INTO task_management.users (username, full_name, pronouns, gitlab_username, email, hash, salt)
-    VALUES (username_in, full_name_in, pronouns_in, gitlab_username_in, email_in, hash_in, salt_in);
+    INSERT INTO task_management.users (username, full_name, pronouns, gitlab_username, email, active, hash, salt)
+    VALUES (username_in, full_name_in, pronouns_in, gitlab_username_in, email_in, FALSE, hash_in, salt_in);
 
     INSERT INTO task_management.user_team (username, team_id)
     VALUES (username_in, team_id_in);
