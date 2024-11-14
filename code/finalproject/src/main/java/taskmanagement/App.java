@@ -23,7 +23,7 @@ public class App {
         Scanner reader = new Scanner(System.in);
         System.out.println("Enter user: ");
         props.setProperty("user", reader.next());
-        
+
         Console console = System.console();
         System.out.println("\nEnter password: ");
         String password = new String(console.readPassword());
@@ -66,26 +66,48 @@ public class App {
      * @throws SQLException
      */
     private static boolean login(SQLManager manager) throws SQLException {
-        boolean isAuthenticated = false;
         int attempts = 0;
-        boolean isAdmin = false;
         Console console = System.console();
+        boolean isAuthenticated = false;
+        boolean isAdmin = false;
+
         while (!isAuthenticated) {
             wipe();
-            System.out.println("Welcome to Dawscorp's Task Management System!\n");
+            System.out.println("***********************************************");
+            System.out.println(" Welcome to Dawscorp's Task Management System! ");
+            System.out.println("***********************************************\n");
+
             if (attempts > 0) {
-                System.out.println("Invalid password!");
-                System.out.println("Please try again.");
+                System.out.println("Invalid username or password! Please try again.\n");
             }
+
             System.out.println("Enter username:");
             currentUsername = reader.next();
             System.out.println("\nEnter password:");
             String password = new String(console.readPassword());
             isAuthenticated = manager.login(currentUsername, password);
             isAdmin = manager.authenticateAdmin(currentUsername, password);
-            attempts ++;
+
+            if (!isAuthenticated) {
+                attempts++;
+            }
+        }
+
+        wipe();
+        if (isAdmin) {
+            System.out.println("Authenticated as admin.");
+            System.out.println("Login successful! Welcome " + currentUsername + "!\n");
+        } else {
+            System.out.println("\nLogin successful! Welcome " + currentUsername + "!\n");
         }
         manager.setActive(currentUsername);
+
+        // pause for 2.5 seconds to show successful login
+        try {
+            Thread.sleep(2500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         return isAdmin;
     }
 
