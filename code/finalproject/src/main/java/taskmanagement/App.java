@@ -177,10 +177,10 @@ public class App {
         // label
         System.out.println("\nEnter label priority: ");
         String label_in = promptLabel();
+        reader.nextLine();
         // title
         System.out.println("\nEnter title: ");
         String title_in = reader.nextLine();
-        reader.nextLine();
         // description
         System.out.println("\nEnter description: ");
         String description_in = reader.nextLine();
