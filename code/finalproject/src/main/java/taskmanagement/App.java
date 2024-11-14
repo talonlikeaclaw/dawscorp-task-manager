@@ -30,15 +30,14 @@ public class App {
         props.setProperty("password", password);
         try {
             SQLManager manager = new SQLManager(props);
-            // uncomment this and run once to send hash and salt to database for your
-            // previously enter password
-            // do a select * from users to see the generate hash and salt
-            // add hash and salt to your slot on the insert statement for users on
-            // DataInsert.sql
-            // Manually remove `0x` prefix from hash, and remove each `-` from the salt for
-            // storage.
+            // Uncomment the following code and run app to send hash and salt to database.
+            // (with your entered password)
 
             // manager.registerUser("user", "name", "pronoun", "git", "email", password, 4);
+
+            // Do a select * from users to see the generated hash and salt in the result set.
+            // Add you hash and salt to your designated slot at the end of the insert statement for Users on DataInsert.sql
+            // Manually remove the `0x` prefix from the hash, and remove each `-` from the salt for storage as hex.
             boolean isAdmin = login(manager);
             if (isAdmin) {
                 adminView(manager);
