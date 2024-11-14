@@ -245,12 +245,20 @@ public class SQLManager {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
             stmt.setString(3, label);
-            stmt.setString(4, title);
+            stmt.setString(4, title); //FIXME title not working?
             stmt.setString(5, description);
             stmt.setInt(6, typeId);
-            stmt.setInt(7, teamId);
+            if (teamId > 0) {
+                stmt.setInt(7, teamId);
+            } else {
+                stmt.setNull(7, Types.INTEGER);
+            }
             stmt.setInt(8, statusId);
-            stmt.setInt(9, sprintId);
+            if (teamId > 0) { 
+                stmt.setInt(9, sprintId);
+            } else {
+                stmt.setNull(9, Types.INTEGER);
+            }
             stmt.setString(10, gitBranch);
             stmt.execute();
         }
@@ -294,7 +302,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void startTicket(int ticketId) throws SQLException {
-        String call = "{call task_management.updateTicketStatus(?, ?)}";
+        String call = "call task_management.updateTicketStatus(?, ?)";
         int inProgressId = getStatusId("IN-PROGRESS");
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
@@ -311,7 +319,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void completeTicket(int ticketId) throws SQLException {
-        String call = "{call task_management.updateTicketStatus(?, ?)}";
+        String call = "call task_management.updateTicketStatus(?, ?)";
         int completedId = getStatusId("COMPLETED");
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
@@ -338,7 +346,7 @@ public class SQLManager {
             String assignee,
             Integer sprintId, // need wrapper class for null check
             String gitBranch) throws SQLException {
-        String call = "{call task_management.modifyTicket(?, ?, ?, ?, ?, ?)}";
+        String call = "call task_management.modifyTicket(?, ?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
 
@@ -383,7 +391,7 @@ public class SQLManager {
      * @throws SQLException
      */
     public void dropTicket(int ticketId) throws SQLException {
-        String call = "{call task_management.deleteTicket(?)}";
+        String call = "call task_management.deleteTicket(?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
             stmt.execute();

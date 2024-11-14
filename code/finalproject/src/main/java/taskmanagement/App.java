@@ -33,7 +33,7 @@ public class App {
         
         try {
             SQLManager manager = new SQLManager(props);
-            viewTasks(manager);
+            viewTickets(manager);
             
             
             manager.close();
@@ -44,13 +44,15 @@ public class App {
         }
     }
 
+    // tasks
+
     /**
      * Page for viewing tasks
      * 
      * @param manager SQLManager object being passed around to get results
      * @throws SQLException
      */
-    private static void viewTasks(SQLManager manager) throws SQLException {
+    private static void viewTickets(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while(inPage) {
             wipe();
@@ -62,20 +64,20 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
-                    editTasks(manager);
+                    editTickets(manager);
                     break;
             }
         }   
     }
 
-    private static void editTasks(SQLManager manager) throws SQLException {
+    private static void editTickets(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while(inPage) {
             wipe();
             ResultSet res = manager.getTickets();
             System.out.println("Edit Tikets:\n");
             printResultSet(res);
-            switch(prompt("1: Finish editing\n2: Add ticket\n3: Modify ticket status\n4: Modify ticket fields\n5: Delete ticket\n6: Add ticket to sprint", 2)) {
+            switch(prompt("1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint", 7)) {
                 case 1:
                     inPage = false;
                     break;
@@ -88,9 +90,17 @@ public class App {
                         System.err.println("\nTicket not added!\n");
                         System.err.println(e.getMessage());
                     }
-                    System.out.println("\nEnter to continue:");
-                    reader.nextLine();
-                    reader.nextLine();
+                    pressEnter();
+                    break;
+                case 3:
+                    try {
+                        System.out.println("\nEnter ticket id:");
+                        manager.startTicket(promptInt());
+                        System.out.println("\nTicket started!\n");
+                    } catch (SQLException e) {
+                        System.err.println("\nInvalid ticket id\n");
+                    }
+                    pressEnter();
                     break;
             }
         }
@@ -99,8 +109,10 @@ public class App {
     private static void addTicket(SQLManager manager) throws SQLException {
         // TODO check for nulls
         // assignee
+        reader.nextLine();
+
         System.out.println("\nEnter assignee username: ");
-        String assignee_in = reader.next();
+        String assignee_in = reader.nextLine().split(" ")[0];
         // label
         System.out.println("\nEnter label priority: ");
         String label_in = promptLabel();
@@ -115,20 +127,20 @@ public class App {
         System.out.println("\nEnter type: ");
         int type_in = promptType();
         // team
-        System.out.println("\nEnter team id: ");
+        System.out.println("\nEnter team id (0 for none): ");
         int team_in = promptInt(); // enter valid id function
         // status
         System.out.println("\nEnter status: ");
         int status_in = promptStatus();
         // sprint
-        System.out.println("\nEnter sprint id: ");
+        System.out.println("\nEnter sprint id (0 for none): ");
         int sprint_in = promptInt(); // enter valid id function   
         // branch
         System.out.println("\nEnter git branch: ");
-        String branch_in = reader.next();
+        String branch_in = reader.nextLine().split(" ")[0];
+        reader.nextLine();
 
         manager.createTicket(currentUsername, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, sprint_in, branch_in);
-        
     }
 
     /**
@@ -269,5 +281,20 @@ public class App {
      */
     private static void wipe() {
         System.out.print("\033[H\033[2J");
+    }
+
+    /**
+     * Promps user to enter to continue
+     */
+    private static void pressEnter() {
+        System.out.println("Press enter to continue:");
+        reader.nextLine();
+    }
+
+    /**
+     * Prints message in red
+     */
+    private static void printRed(String message) {
+        // TODO
     }
 }
