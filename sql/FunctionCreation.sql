@@ -330,7 +330,6 @@ BEGIN
 END;
 $$;
 
--- TODO for both completes, they must check that the sprint was started
 -- Function to complete a sprint, all uncompleted tasks to next sprint
 CREATE OR REPLACE PROCEDURE task_management.completeSprintNext(
     IN sprint_id_in task_management.sprints.sprint_id%type
@@ -340,6 +339,8 @@ AS
 $$
 DECLARE
     completed_status INTEGER;
+    inprogress_status INTEGER;
+    current_status INTEGER;
     next_sprint_id   task_management.sprints.sprint_id%type;
     sprint_team_id   task_management.teams.team_id%type;
     -- gets all subtasks
@@ -349,6 +350,23 @@ DECLARE
         WHERE sprint_id = sprint_id_in;
     row              RECORD;
 BEGIN
+    -- get in-progress status id
+    SELECT status_id
+    INTO inprogress_status
+    FROM task_management.status
+    WHERE status_type = 'IN-PROGRESS';
+
+    -- get current status to ensure it is in progress
+    SELECT status_id
+    INTO current_status
+    FROM task_management.sprints
+    WHERE sprint_id = sprint_id_in;
+
+    -- check ticket is in progress, if not raise exception
+    IF current_status != inprogress_status THEN
+        RAISE EXCEPTION 'Sprint must be in progress to complete.';
+    END IF;
+
     -- get completed status id
     SELECT status_id
     INTO completed_status
@@ -411,6 +429,8 @@ AS
 $$
 DECLARE
     completed_status INTEGER;
+    inprogress_status INTEGER;
+    current_status INTEGER;
     -- gets all subtasks
     my_cursor CURSOR FOR
         SELECT ticket_id, sprint_id, status_id
@@ -418,6 +438,24 @@ DECLARE
         WHERE sprint_id = sprint_id_in;
     row              RECORD;
 BEGIN
+    -- get in-progress status id
+    SELECT status_id
+    INTO inprogress_status
+    FROM task_management.status
+    WHERE status_type = 'IN-PROGRESS';
+
+    -- get current status to ensure it is IN-PROGRESS
+    SELECT status_id
+    INTO current_status
+    FROM task_management.sprints
+    WHERE sprint_id = sprint_id_in;
+
+    -- check ticket is in progress
+    IF current_status != inprogress_status THEN
+        RAISE EXCEPTION 'Sprint must be in progress to complete.';
+    END IF;
+
+    -- get complete status id
     SELECT status_id
     INTO completed_status
     FROM task_management.status
