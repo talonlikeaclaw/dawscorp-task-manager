@@ -53,7 +53,7 @@ Before you begin, ensure the following are installed:
 
 ```bash
 git clone https://gitlab.com/database8552045/taskmanagement.git
-cd taskmanagement
+cd taskmanagement/sql
 ```
 
 2. Database Setup
@@ -69,7 +69,7 @@ Execute the SQL scripts in your database client **in the following order**:
 - Navigate to the application directory:
 
 ```bash
-cd code/finalproject/src/main/java/taskmanagement/
+cd ../code/finalproject/src/main/java/taskmanagement/
 ```
 
 - Compile the mail file:
