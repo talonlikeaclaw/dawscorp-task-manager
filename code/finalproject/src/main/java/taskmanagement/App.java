@@ -350,8 +350,8 @@ public class App {
                         addTicket(manager);
                         System.out.println("\nTicket added successfully!\n");
                     } catch (SQLException e) {
-                        System.err.println("\nTicket not added!\n");
-                        System.err.println(e.getMessage());
+                        printRed("\nTicket not added!\n");
+                        printRed(e.getMessage());
                     }
                     messageDelay(WAIT_TIME);
                     break;
@@ -361,7 +361,7 @@ public class App {
                         manager.startTicket(promptInt());
                         System.out.println("\nTicket started!\n");
                     } catch (SQLException e) {
-                        System.err.println("\nInvalid ticket id\n");
+                        printRed("\nInvalid ticket id\n");
                     }
                     messageDelay(WAIT_TIME);
                     break;
@@ -371,7 +371,7 @@ public class App {
                         manager.completeTicket(promptInt());
                         System.out.println("\nTicket completed!\n");
                     } catch (SQLException e) {
-                        System.err.println("\nInvalid ticket id\n");
+                        printRed("\nInvalid ticket id\n");
                     }
                     messageDelay(WAIT_TIME);
                     break;
@@ -381,8 +381,8 @@ public class App {
                         modifyTicket(manager);
                         System.out.println("\nTicket modified successfully!\n");
                     } catch (SQLException e) {
-                        System.err.println("\nTicket not modified!\n");
-                        System.err.println(e.getMessage());
+                        printRed("\nTicket not modified!\n");
+                        printRed(e.getMessage());
                     }
                     messageDelay(WAIT_TIME);
                     break;
@@ -638,6 +638,10 @@ public class App {
 
     // TODO - create methods for printing each type of table
 
+    // private static void printUsers(SQLManager manager) {
+    //     ResultSet users = manager.getUsers();
+    // }
+
     /**
      * Wipes the console screen
      */
@@ -645,7 +649,17 @@ public class App {
         System.out.print("\033[H\033[2J");
     }
 
-    // TODO - print red method
+    /**
+     * Prints in red 
+     * 
+     * @param message String message to be printed in red
+     */
+    private static void printRed(String message) {
+        final String ANSI_RED = "\u001B[31m";
+        final String ANSI_RESET = "\u001B[0m";
+
+        System.err.println(ANSI_RED + message + ANSI_RESET);
+    }
 
     /**
      * Lets confirmation messages hang before next screen wipe

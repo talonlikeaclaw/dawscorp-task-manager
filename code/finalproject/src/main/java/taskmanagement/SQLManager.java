@@ -320,7 +320,7 @@ public class SQLManager {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
             stmt.setString(3, label);
-            stmt.setString(4, title); //FIXME title not working?
+            stmt.setString(4, title);
             stmt.setString(5, description);
             stmt.setInt(6, typeId);
             if (teamId > 0) {
