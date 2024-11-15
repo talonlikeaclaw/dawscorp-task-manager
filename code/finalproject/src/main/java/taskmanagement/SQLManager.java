@@ -147,6 +147,34 @@ public class SQLManager {
     }
 
     /**
+     * Sets the user's active field to TRUE
+     * 
+     * @param username - the username of the user's status to update
+     * @throws SQLException
+     */
+    public void setActive(String username) throws SQLException {
+        String call = "call task_management.set_active(?)";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
+            stmt.setString(1, username);
+            stmt.execute();
+        }
+    }
+
+    /**
+     * Sets the user's active field to FALSE
+     * 
+     * @param username - the username of the user's status to update
+     * @throws SQLException
+     */
+    public void setInactive(String username) throws SQLException {
+        String call = "call task_management.set_inactive(?)";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
+            stmt.setString(1, username);
+            stmt.execute();
+        }
+    }
+
+    /**
      * Helper method to retrieve the salt for a user,
      * using the salt to hash the entered password
      *
@@ -176,6 +204,51 @@ public class SQLManager {
     }
 
     /**
+     * Uses the createUser method as a helper for registering user with plain password
+     * 
+     * @param username the user's username
+     * @param fullName the user's full name
+     * @param pronouns the user's pronouns
+     * @param gitlabUsername the user's gitlab username
+     * @param email the user's commpany email
+     * @param plainPassword the users password in plain text
+     * @param teamId the user's team id
+     * @throws SQLException
+     */
+    public void registerUser(
+            String username,
+            String fullName,
+            String pronouns,
+            String gitlabUsername,
+            String email,
+            String plainPassword,
+            int teamId) throws SQLException {
+        byte[] salt = pass.generateSalt();
+        byte[] hash = pass.hashPassword(plainPassword.toCharArray(), salt);
+
+        createUser(username, fullName, pronouns, gitlabUsername, email, hash, salt, teamId);
+    }
+
+    /**
+     * Function for updating your password in the database.
+     * 
+     * @param username the user to update the password of's username
+     * @param password the password they are changing to
+     * @throws SQLException
+     */
+    public void updatePassword(String username, String password) throws SQLException {
+        byte[] salt = pass.generateSalt();
+        byte[] hash = pass.hashPassword(password.toCharArray(), salt);
+        String call = "call task_management.updatePassword(?, ?, ?)";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
+            stmt.setString(1, username);
+            stmt.setBytes(2, hash);
+            stmt.setBytes(3, salt);
+            stmt.execute();
+        }
+    }
+
+    /**
      * Function for creating a new user
      * 
      * @param username       the username of the user
@@ -188,24 +261,24 @@ public class SQLManager {
      * @param teamId         the user's team id
      * @throws SQLException
      */
-    public void createUser(
+    private void createUser(
             String username,
             String fullName,
             String pronouns,
             String gitlabUsername,
             String email,
-            String hash,
-            String salt,
+            byte[] hash,
+            byte[] salt,
             int teamId) throws SQLException {
-        String call = "{call task_management.createUser(?, ?, ?, ?, ?, ?, ?, ?)}";
+        String call = "call task_management.createUser(?, ?, ?, ?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, username);
             stmt.setString(2, fullName);
             stmt.setString(3, pronouns);
             stmt.setString(4, gitlabUsername);
             stmt.setString(5, email);
-            stmt.setString(6, hash);
-            stmt.setString(7, salt);
+            stmt.setBytes(6, hash);
+            stmt.setBytes(7, salt);
             stmt.setInt(8, teamId);
             stmt.execute();
         }

@@ -11,31 +11,40 @@ import java.util.ArrayList;
 public class App {
     private static Scanner reader;
     private static String currentUsername; // to be assigned as the current user
-    public static void main( String[] args ) {
+
+    public static void main(String[] args) {
         // TODO remove
         currentUsername = "eng";
 
         reader = new Scanner(System.in);
-        // System.out.println( "Hello World!" );
-        // prompt("What is your favorite color?\n1: blue\n2: red\n", 2);
-
         Properties props = new Properties();
         // props.setProperty("user", "postgres");
         // props.setProperty("password", "cs420");
         Scanner reader = new Scanner(System.in);
-        System.out.println("Enter user: ");
+        System.out.println("Enter postgres username: ");
         props.setProperty("user", reader.next());
-        
+
         Console console = System.console();
-        System.out.println("Enter password: ");
+        System.out.println("\nEnter postgres password: ");
         String password = new String(console.readPassword());
         props.setProperty("password", password);
-        
         try {
             SQLManager manager = new SQLManager(props);
-            viewTickets(manager);
-            
-            
+            // Uncomment the following code and run app to send hash and salt to database.
+            // (with your entered password)
+
+            // manager.registerUser("2343171", "Alessandro Chiby", "He/Him", "@alessandrochiby", "alessandro.chiby@dawscorp.qc.ca", password, 4);
+
+            // Do a select * from users to see the generated hash and salt in the result set.
+            // Add you hash and salt to your designated slot at the end of the insert statement for Users on DataInsert.sql
+            // Manually remove the `0x` prefix from the hash, and remove each `-` from the salt for storage as hex.
+            boolean isAdmin = login(manager);
+            if (isAdmin) {
+                adminView(manager);
+            } else {
+                userView(manager);
+            }
+            logout(manager);
             manager.close();
         } catch (SQLException e) {
             System.out.println(e.toString());
@@ -44,7 +53,220 @@ public class App {
         }
     }
 
-    // tasks
+    /**
+     * Function for login into task maangement system
+     * Loops until user is authenticated.
+     * Checks if user is admin or note.
+     * 
+     * @param manager the SQL Manager object
+     * @return boolean - true if admin, flase otherwise
+     * @throws SQLException
+     */
+    private static boolean login(SQLManager manager) throws SQLException {
+        int attempts = 0;
+        Console console = System.console();
+        boolean isAuthenticated = false;
+        boolean isAdmin = false;
+
+        while (!isAuthenticated) {
+            wipe();
+            System.out.println("***********************************************");
+            System.out.println(" Welcome to Dawscorp's Task Management System! ");
+            System.out.println("***********************************************\n");
+
+            if (attempts > 0) {
+                System.out.println("Invalid username or password! Please try again.\n");
+            }
+
+            System.out.println("Enter username:");
+            currentUsername = reader.next();
+            System.out.println("\nEnter password:");
+            String password = new String(console.readPassword());
+            isAuthenticated = manager.login(currentUsername, password);
+            isAdmin = manager.authenticateAdmin(currentUsername, password);
+
+            if (!isAuthenticated) {
+                attempts++;
+            }
+        }
+
+        wipe();
+        if (isAdmin) {
+            System.out.println("Authenticated as admin.");
+            System.out.println("Login successful! Welcome " + currentUsername + "!\n");
+        } else {
+            System.out.println("\nLogin successful! Welcome " + currentUsername + "!\n");
+        }
+        manager.setActive(currentUsername);
+
+        messageDelay(2000);
+        return isAdmin;
+    }
+
+    /**
+     * Function for logging out (setting active to false)
+     * 
+     * @param manager SQLManager object being passed to set active status
+     * @throws SQLException
+     */
+    private static void logout(SQLManager manager) throws SQLException {
+        manager.setInactive(currentUsername);
+        System.out.println("\nLogging out from Dawscorp's Task Management system.");
+        System.out.println("See you next time " + currentUsername + "!");
+        messageDelay(2000);
+    }
+
+    /**
+     * Function for admins to register new users in database users table
+     * 
+     * @param manager SQLManager object to user database functions
+     * @throws SQLException
+     */
+    private static void registerUser(SQLManager manager) throws SQLException {
+        wipe();
+        System.out.println("\nStarting user registration process:");
+        // username
+        System.out.println("\nEnter username: ");
+        String username = reader.next();
+        // full name
+        System.out.println("\nEnter full name: ");
+        reader.nextLine();
+        String fullName = reader.nextLine();
+        // pronouns
+        System.out.println("\nEnter pronouns: ");
+        String pronouns = reader.nextLine();
+        // gitlab username
+        System.out.println("\nEnter GitLab username: ");
+        String gitlabUsername = reader.nextLine();
+        // email
+        System.out.println("\nEnter company email: ");
+        String email = reader.nextLine();
+        // password
+        Console console = System.console();
+        System.out.println("\nEnter password: ");
+        String password = new String(console.readPassword());
+        System.out.println("Confirm password: ");
+        String confirmPassword = new String(console.readPassword());
+        if (!password.equals(confirmPassword)) {
+            System.out.println("Passwords do not match. Registration cancelled.");
+            messageDelay(2000);
+            return;
+        }
+        // teamm id
+        System.out.println("Enter team ID: ");
+        int teamId = promptInt();
+
+        wipe();
+        // confirmation
+        System.out.println("\nPlease confirm the following details:");
+        System.out.println("Username: " + username);
+        System.out.println("Full Name: " + fullName);
+        System.out.println("Pronouns: " + pronouns);
+        System.out.println("GitLab Username: " + gitlabUsername);
+        System.out.println("Email: " + email);
+        System.out.println("Team ID: " + teamId);
+
+        System.out.println("\nAre these details correct? (yes/no): ");
+        String confirmation = reader.next();
+
+        if (confirmation.equalsIgnoreCase("yes")) {
+            manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
+            System.out.println("\nUser registered successfully!");
+            messageDelay(2000);
+        } else {
+            System.out.println("Registration cancelled.");
+            messageDelay(2000);
+        }
+    }
+
+    /**
+     * Function for updating password.
+     * 
+     * @param manager the SQLManger object the facilicates the database connection
+     * @throws SQLException
+     */
+    private static void updatePassword(SQLManager manager) throws SQLException {
+        Console console = System.console();
+        System.out.println("\nEnter current password: ");
+        String originalPassword = new String(console.readPassword());
+        boolean isValid = manager.login(currentUsername, originalPassword);
+        if (isValid) {
+            System.out.println("\nEnter new password: ");
+            String newPassword = new String(console.readPassword());
+            System.out.println("Confirm password: ");
+            String confirmPassword = new String(console.readPassword());
+            if (!newPassword.equals(confirmPassword)) {
+                System.out.println("Invalid password! Going back.");
+                messageDelay(2000);
+                return;
+            }
+            manager.updatePassword(currentUsername, confirmPassword);
+            System.out.println("Password updated succesdfully!");
+            messageDelay(2000);
+        } else {
+            System.out.println("Password incorrect! Please try again.");
+            messageDelay(2000);
+        }
+    }
+
+    /**
+     * View for admin users (with extra options)
+     * 
+     * @param manager SQLManager object to pass to functions
+     * @throws SQLException
+     */
+    private static void adminView(SQLManager manager) throws SQLException {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            System.out.println("Admin view:");
+            switch (prompt("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
+                case 1:
+                    // viewSprints(manager)
+                case 2:
+                    viewTickets(manager);
+                    break;
+                case 3:
+                    registerUser(manager);
+                    break;
+                case 4:
+                    updatePassword(manager);
+                    break;
+                case 5:
+                    inPage = false;
+                    break;
+            }
+        }
+    }
+
+    /**
+     * View for users without admin privledges.
+     * 
+     * @param manager SQLManager object to pass functions
+     * @throws SQLException
+     */
+    private static void userView(SQLManager manager) throws SQLException {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            ResultSet res = manager.getUsers();
+            System.out.println("User view:\n");
+            printResultSet(res);
+            switch (prompt("1: View sprints.\n2: View tasks.\n3: Update password.\n4: Logout.", 4)) {
+                case 1:
+                    // viewSprints(manager);
+                case 2:
+                    viewTickets(manager);
+                    break;
+                case 3:
+                    updatePassword(manager);
+                    break;
+                case 4:
+                    inPage = false;
+                    break;
+            }
+        }
+    }
 
     /**
      * Page for viewing tasks
@@ -54,12 +276,12 @@ public class App {
      */
     private static void viewTickets(SQLManager manager) throws SQLException {
         boolean inPage = true;
-        while(inPage) {
+        while (inPage) {
             wipe();
             ResultSet res = manager.getTickets();
             System.out.println("Tikets:\n");
             printResultSet(res);
-            switch(prompt("1: Go back\n2: Edit tickets", 2)) {
+            switch (prompt("1: Go back\n2: Edit tickets", 2)) {
                 case 1:
                     inPage = false;
                     break;
@@ -67,17 +289,19 @@ public class App {
                     editTickets(manager);
                     break;
             }
-        }   
+        }
     }
 
     private static void editTickets(SQLManager manager) throws SQLException {
         boolean inPage = true;
-        while(inPage) {
+        while (inPage) {
             wipe();
             ResultSet res = manager.getTickets();
             System.out.println("Edit Tikets:\n");
             printResultSet(res);
-            switch(prompt("1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint", 7)) {
+            switch (prompt(
+                    "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint",
+                    7)) {
                 case 1:
                     inPage = false;
                     break;
@@ -85,12 +309,12 @@ public class App {
                     System.out.println("\nCreate Ticket:");
                     try {
                         addTicket(manager);
-                        System.out.println("\nTicket successfully added!\n");
+                        System.out.println("\nTicket added successfully!\n");
                     } catch (SQLException e) {
                         System.err.println("\nTicket not added!\n");
                         System.err.println(e.getMessage());
                     }
-                    pressEnter();
+                    messageDelay(2000);
                     break;
                 case 3:
                     try {
@@ -100,7 +324,7 @@ public class App {
                     } catch (SQLException e) {
                         System.err.println("\nInvalid ticket id\n");
                     }
-                    pressEnter();
+                    messageDelay(2000);
                     break;
             }
         }
@@ -109,17 +333,19 @@ public class App {
     private static void addTicket(SQLManager manager) throws SQLException {
         // TODO check for nulls
         // assignee
-        reader.nextLine();
-
+        ResultSet users = manager.getUsers();
+        ResultSet teams = manager.getTeams();
+        ResultSet sprints = manager.getSprints();
+        printResultSet(users);
         System.out.println("\nEnter assignee username: ");
         String assignee_in = reader.nextLine().split(" ")[0];
         // label
         System.out.println("\nEnter label priority: ");
         String label_in = promptLabel();
+        reader.nextLine();
         // title
         System.out.println("\nEnter title: ");
         String title_in = reader.nextLine();
-        reader.nextLine();
         // description
         System.out.println("\nEnter description: ");
         String description_in = reader.nextLine();
@@ -127,26 +353,27 @@ public class App {
         System.out.println("\nEnter type: ");
         int type_in = promptType();
         // team
-        System.out.println("\nEnter team id (0 for none): ");
+        System.out.println();
+        printResultSet(teams);
+        System.out.println("\nEnter team id: ");
         int team_in = promptInt(); // enter valid id function
         // status
         System.out.println("\nEnter status: ");
         int status_in = promptStatus();
-        // sprint
-        System.out.println("\nEnter sprint id (0 for none): ");
-        int sprint_in = promptInt(); // enter valid id function   
         // branch
         System.out.println("\nEnter git branch: ");
         String branch_in = reader.nextLine().split(" ")[0];
         reader.nextLine();
 
-        manager.createTicket(currentUsername, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, sprint_in, branch_in);
+        manager.createTicket(currentUsername, assignee_in, label_in, title_in, description_in, type_in, team_in,
+                status_in, branch_in);
+
     }
 
     /**
      * Ensures user response is a valid option
      * 
-     * @param question The question to be asked
+     * @param question  The question to be asked
      * @param optionCap The amount of options
      * @return Int representing option. To be handled
      */
@@ -154,6 +381,7 @@ public class App {
         int value = 0;
         boolean invalidValue = true;
         System.out.println("\n" + question);
+        System.out.print("> ");
         while (invalidValue) {
             try {
                 int pendingValue = reader.nextInt();
@@ -163,7 +391,7 @@ public class App {
                 } else {
                     System.out.println("Invalid Input!");
                 }
-            } catch(InputMismatchException e) {
+            } catch (InputMismatchException e) {
                 System.out.println("Illegal Input!");
                 reader.next();
             }
@@ -179,11 +407,11 @@ public class App {
     private static int promptInt() {
         int value = 0;
         boolean invalidValue = true;
-        while(invalidValue) {
+        while (invalidValue) {
             try {
                 value = reader.nextInt();
                 invalidValue = false;
-            } catch(InputMismatchException e) {
+            } catch (InputMismatchException e) {
                 System.out.println("Illegal Input!");
                 reader.next();
             }
@@ -197,17 +425,17 @@ public class App {
      * @return The priority string
      */
     private static String promptLabel() {
-        switch(prompt("1: Low\n2: Medium\n3: High", 3)) {
+        switch (prompt("1: Low\n2: Medium\n3: High", 3)) {
             case 1:
-            return "Low priority";
+                return "Low priority";
             case 2:
-            return "Medium priority";
+                return "Medium priority";
             case 3:
-            return "High priority";
+                return "High priority";
         }
         return null;
     }
-    
+
     /**
      * Promps the user to enter a type
      * 
@@ -237,16 +465,16 @@ public class App {
         ResultSetMetaData resData = res.getMetaData();
 
         ArrayList<String[]> table = new ArrayList<String[]>();
-        
+
         // column names
-        String[] row = new String[resData.getColumnCount()]; 
+        String[] row = new String[resData.getColumnCount()];
         for (int i = 1; i <= resData.getColumnCount(); i++) {
             row[i - 1] = resData.getColumnName(i);
         }
         table.add(row);
 
         // for each row of data
-        while(res.next()) {
+        while (res.next()) {
             row = new String[resData.getColumnCount()];
             // for each column
             for (int i = 1; i <= resData.getColumnCount(); i++) {
@@ -260,7 +488,8 @@ public class App {
         for (int i = 0; i < resData.getColumnCount(); i++) {
             for (String[] line : table) {
                 for (int j = 0; j < line.length; j++) {
-                    if (line[i] != null) maxWidths[i] = Math.max(line[i].length(), maxWidths[i]);
+                    if (line[i] != null)
+                        maxWidths[i] = Math.max(line[i].length(), maxWidths[i]);
                 }
             }
         }
@@ -284,17 +513,15 @@ public class App {
     }
 
     /**
-     * Promps user to enter to continue
+     * Lets confirmation messages hang before next screen wipe
+     * 
+     * @param milliseconds the amount of milliseconds to hang for
      */
-    private static void pressEnter() {
-        System.out.println("Press enter to continue:");
-        reader.nextLine();
-    }
-
-    /**
-     * Prints message in red
-     */
-    private static void printRed(String message) {
-        // TODO
+    private static void messageDelay(int milliseconds) {
+        try {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
