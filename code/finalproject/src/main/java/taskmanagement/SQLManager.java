@@ -439,12 +439,6 @@ public class SQLManager {
                 stmt.setNull(4, Types.VARCHAR);
             }
 
-            if (sprintId != null) {
-                stmt.setInt(5, sprintId);
-            } else {
-                stmt.setNull(5, Types.INTEGER);
-            }
-
             if (gitBranch != null) {
                 stmt.setString(6, gitBranch);
             } else {
