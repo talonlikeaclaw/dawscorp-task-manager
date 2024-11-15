@@ -1,47 +1,112 @@
 # Task Management System for Dawscorp
 
-## Created By:
+## Created By
 
 - Talon Dunbar
 - Alessandro Chiby
 
+---
+
 ## Project Overview
 
-This project is a task management system for the fictional company Dawscorp.
-The project includes Users, Teams and the ability to assign or be assigned Tasks to complete Sprints of work.
-This mirrors the functionality of Jira boards.
+This **Task Management System** is designed for the fictional company **Dawscorp** to facilitate task organization, team collaboration, and sprint management.
+This system mirrors the functionality of Jira boards by enabling users to create, assign, and manage tikcets across sprints in a collaborative environment.
 
-### Users
+Key entities in the system include:
 
-Users can be contributors or work, administrators for the application. Users can be part of many teams.
-They are also able to report or be assigned to tickets.
+- **Users**: Contributors or administrators managing the workflow.
+- **Teams**: Groups of users working together on sprints.
+- **Tickets**: Divisions of work with types such as Epics, Stories, Tasks, and Bugs.
+- **Sprints**: Time-bound collections of task managed by specific teams.
 
-### Teams
+## Core Features
 
-Teams are groups of users with a specific goal in mind that work together to complete sprints.
+- **User Management**
+  - Create user accounts.
+  - Log in and authenticate.
+  - Update password.
+- **Ticket Management**
+  - Create, modify, and delete tickets.
+  - Assign tickets to users or teams.
+  - Categorize tickets as Epics, Stories, Tasks, or Bugs.
+- **Sprint Management**
+  - Set up sprints.
+  - Set sprint duration on start.
+  - Add, remove, and modify sprint tickets.
+  - Mark sprints as completed.
+    - Choose to set unfinished tickets to next sprint or backlog.
 
-### Tickets
-
-Tickets are divisions of work. They can have types such as Epics, Stories, Tasks, and Bugs.
-
-### Sprints
-
-Sprints are sets of work to be completed over a set timeline. They are team specific, and made up of tasks.
-
-## Functionality
-
-- **User Management**: Create user accounts, log in, and authenticate admins.
-- **Ticket Management**: Create, modify, and assign tickets of various types.
-- **Sprint Management**: Set up, start, and complete sprints, move tickets between sprints.
+---
 
 ## Setup Instructions
 
-- Prerequisites: PostgreSQL, SQL client, Git.
-- Clone the repository.
-- Run the scripts in the following order:
-  - `TableCreation.sql`: Sets up the database tables.
-  - `DataInsert.sql`: Inserts initial data.
-  - `FunctionCreation.sql`: Creates necessary functions and procedures.
+Before you begin, ensure the following are installed:
+
+- **PostgreSQL**
+- **A SQL client** (pgAdmin, Datagrip)
+- **Java JDK**
+- **Git**
+
+### Steps to Setup
+
+1. Clone the repository.
+
+```bash
+git clone https://gitlab.com/database8552045/taskmanagement.git
+cd taskmanagement/sql
+```
+
+2. Database Setup
+
+Execute the SQL scripts in your database client **in the following order**:
+
+- `TableCreation.sql`: Sets up the database tables.
+- `DataInsert.sql`: Inserts initial data.
+- `FunctionCreation.sql`: Creates necessary functions and procedures.
+
+3. Compile and Run the Applicaton
+
+- Navigate to the application directory:
+
+```bash
+cd ../code/finalproject/src/main/java/taskmanagement/
+```
+
+- Compile the main application file:
+
+```bash
+javac App.java
+```
+
+- Run the applicaton:
+
+```bash
+java App
+```
+
+4. Log In
+
+- Use the following credentials to explore functionality:
+  - **Standard User**:
+    - Username: `db_kid`
+    - Password: `dawscorp`
+  - **Administrator**:
+    - Username: `himi`
+    - Pasword: `dawscorp`
+
+---
+
+## Design Choices
+
+- **Admin-Only User Management**
+  - Admins are the only users with the ability to add new users.
+- **Automatic Ticket Description**
+  - Ticket description automatically populates with ticket title.
+- **Flexible Assignment**
+  - Tickets are automatically assigned reporters.
+  - Reporter can assign assignee and team to ticket.
+
+---
 
 ## ERD Diagrams
 
