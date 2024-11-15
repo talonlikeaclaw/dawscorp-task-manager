@@ -219,9 +219,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             wipe();
-            ResultSet res = manager.getUsers();
-            System.out.println("Admin view:\n");
-            printResultSet(res);
+            System.out.println("Admin view:");
             switch (prompt("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
                 case 1:
                     // viewSprints(manager)
@@ -311,14 +309,13 @@ public class App {
                     System.out.println("\nCreate Ticket:");
                     try {
                         addTicket(manager);
-                        System.out.println("\nTicket successfully added!\n");
+                        System.out.println("\nTicket added successfully!\n");
+                        messageDelay(2000);
                     } catch (SQLException e) {
                         System.err.println("\nTicket not added!\n");
                         System.err.println(e.getMessage());
+                        messageDelay(2000);
                     }
-                    System.out.println("\nEnter to continue:");
-                    reader.nextLine();
-                    reader.nextLine();
                     break;
             }
         }
@@ -327,6 +324,10 @@ public class App {
     private static void addTicket(SQLManager manager) throws SQLException {
         // TODO check for nulls
         // assignee
+        ResultSet users = manager.getUsers();
+        ResultSet teams = manager.getTeams();
+        ResultSet sprints = manager.getSprints();
+        printResultSet(users);
         System.out.println("\nEnter assignee username: ");
         String assignee_in = reader.next();
         // label
@@ -343,12 +344,16 @@ public class App {
         System.out.println("\nEnter type: ");
         int type_in = promptType();
         // team
+        System.out.println();
+        printResultSet(teams);
         System.out.println("\nEnter team id: ");
         int team_in = promptInt(); // enter valid id function
         // status
         System.out.println("\nEnter status: ");
         int status_in = promptStatus();
         // sprint
+        System.out.println();
+        printResultSet(sprints);
         System.out.println("\nEnter sprint id: ");
         int sprint_in = promptInt(); // enter valid id function
         // branch
