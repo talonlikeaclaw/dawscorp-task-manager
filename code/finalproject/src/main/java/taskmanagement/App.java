@@ -286,7 +286,7 @@ public class App {
             printUsers(manager);
             switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
                 case 1:
-                    // viewSprints(manager);
+                    viewSprintsView(manager);
                 case 2:
                     viewTicketsView(manager);
                     break;
@@ -410,6 +410,50 @@ public class App {
                         messageDelay(WAIT_TIME * 2);
                     }
                     break;
+            }
+        }
+    }
+
+    /**
+     * View for viewing sprints
+     * 
+     * @param manager SQLManager object
+     */
+    private static void viewSprintsView(SQLManager manager) {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            printSprints(manager);
+            switch(promptOption("1: Go back.\n2: Edit sprints.\n", 2)) {
+                case 1:
+                    inPage = false;
+                    break;
+                case 2:
+                    editSprintsView(manager);
+                    break;
+            }
+        }
+    }
+
+    /**
+     * View for editing sprints
+     * 
+     * @param manager SQLManager object
+     */
+    private static void editSprintsView(SQLManager manager) {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            System.out.println("[Edit Mode]");
+            printSprints(manager);
+            switch(promptOption("1: Finish editing.\n2: Add sprint\n3: Start sprint\n4: Complete sprint\n5: Delete sprint\n", 5)) {
+                case 1:
+                    inPage = false;
+                    break;
+                case 2:
+                case 3:
+                case 4:
+                case 5:
             }
         }
     }
