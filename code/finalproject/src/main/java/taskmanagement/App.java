@@ -21,6 +21,9 @@ public class App {
 
         // user
         Scanner reader = new Scanner(System.in);
+
+        System.out.println("Database Connection\n(admin credentials needed)");
+
         System.out.println("Enter postgres username: ");
         props.setProperty("user", reader.next());
 
@@ -41,7 +44,24 @@ public class App {
             // Manually remove the `0x` prefix from the hash, and remove each `-` from the salt for storage as hex.
 
             // user login
-            boolean inPage = true;
+            loginView(manager);
+
+            manager.close();
+        } catch (SQLException e) {
+            System.out.println(e.toString());
+        } finally {
+            reader.close();
+        }
+    }
+
+    /**
+     * Screen for logging in and logging out
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void loginView(SQLManager manager) throws SQLException {
+        boolean inPage = true;
             while (inPage) {
                 boolean isAdmin = login(manager);
 
@@ -55,7 +75,7 @@ public class App {
                 // once view is over (logout option)
                 wipe();
                 System.out.println("Enter action:");
-                switch(prompt("1: Login\n2: Exit\n", 2)) {
+                switch(prompt("1: Login.\n2: Exit.\n", 2)) {
                     case 1:
                         break;
                     case 2:
@@ -63,13 +83,6 @@ public class App {
                         break;
                 }
             }
-            
-            manager.close();
-        } catch (SQLException e) {
-            System.out.println(e.toString());
-        } finally {
-            reader.close();
-        }
     }
 
     /**
@@ -271,7 +284,7 @@ public class App {
             ResultSet res = manager.getUsers();
             System.out.println("User view:\n");
             printResultSet(res);
-            switch (prompt("1: View sprints.\n2: View tasks.\n3: Update password.\n4: Logout.", 4)) {
+            switch (prompt("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4)) {
                 case 1:
                     // viewSprints(manager);
                 case 2:
