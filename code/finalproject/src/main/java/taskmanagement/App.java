@@ -42,7 +42,7 @@ public class App {
             if (isAdmin) {
                 adminView(manager);
             } else {
-                viewTasks(manager);
+                userView(manager);
             }
             logout(manager);
             manager.close();
@@ -99,7 +99,7 @@ public class App {
         }
         manager.setActive(currentUsername);
 
-        messageDelay(2500);
+        messageDelay(2000);
         return isAdmin;
     }
 
@@ -112,8 +112,8 @@ public class App {
     private static void logout(SQLManager manager) throws SQLException {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
-        System.out.println("See you next time!");
-        messageDelay(2500);
+        System.out.println("See you next time " + currentUsername + "!");
+        messageDelay(2000);
     }
 
     /**
@@ -149,7 +149,7 @@ public class App {
         String confirmPassword = new String(console.readPassword());
         if (!password.equals(confirmPassword)) {
             System.out.println("Passwords do not match. Registration cancelled.");
-            messageDelay(2500);
+            messageDelay(2000);
             return;
         }
         // teamm id
@@ -172,10 +172,40 @@ public class App {
         if (confirmation.equalsIgnoreCase("yes")) {
             manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
             System.out.println("\nUser registered successfully!");
-            messageDelay(2500);
+            messageDelay(2000);
         } else {
             System.out.println("Registration cancelled.");
-            messageDelay(2500);
+            messageDelay(2000);
+        }
+    }
+
+    /**
+     * Function for updating password.
+     * 
+     * @param manager the SQLManger object the facilicates the database connection
+     * @throws SQLException
+     */
+    private static void updatePassword(SQLManager manager) throws SQLException {
+        Console console = System.console();
+        System.out.println("\nEnter current password: ");
+        String originalPassword = new String(console.readPassword());
+        boolean isValid = manager.login(currentUsername, originalPassword);
+        if (isValid) {
+            System.out.println("\nEnter new password: ");
+            String newPassword = new String(console.readPassword());
+            System.out.println("Confirm password: ");
+            String confirmPassword = new String(console.readPassword());
+            if (!newPassword.equals(confirmPassword)) {
+                System.out.println("Invalid password! Going back.");
+                messageDelay(2000);
+                return;
+            }
+            manager.updatePassword(currentUsername, confirmPassword);
+            System.out.println("Password updated succesdfully!");
+            messageDelay(2000);
+        } else {
+            System.out.println("Password incorrect! Please try again.");
+            messageDelay(2000);
         }
     }
 
@@ -192,15 +222,49 @@ public class App {
             ResultSet res = manager.getUsers();
             System.out.println("Admin view:\n");
             printResultSet(res);
-            switch (prompt("1: Logout\n2: Register new user\n3: View tasks", 3)) {
+            switch (prompt("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
                 case 1:
-                    inPage = false;
-                    break;
+                    // viewSprints(manager)
                 case 2:
-                    registerUser(manager);
+                    viewTasks(manager);
                     break;
                 case 3:
+                    registerUser(manager);
+                    break;
+                case 4:
+                    updatePassword(manager);
+                    break;
+                case 5:
+                    inPage = false;
+                    break;
+            }
+        }
+    }
+
+    /**
+     * View for users without admin privledges.
+     * 
+     * @param manager SQLManager object to pass functions
+     * @throws SQLException
+     */
+    private static void userView(SQLManager manager) throws SQLException {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            ResultSet res = manager.getUsers();
+            System.out.println("User view:\n");
+            printResultSet(res);
+            switch (prompt("1: View sprints.\n2: View tasks.\n3: Update password.\n4: Logout.", 4)) {
+                case 1:
+                    // viewSprints(manager);
+                case 2:
                     viewTasks(manager);
+                    break;
+                case 3:
+                    updatePassword(manager);
+                    break;
+                case 4:
+                    inPage = false;
                     break;
             }
         }
@@ -307,6 +371,7 @@ public class App {
         int value = 0;
         boolean invalidValue = true;
         System.out.println("\n" + question);
+        System.out.print("> ");
         while (invalidValue) {
             try {
                 int pendingValue = reader.nextInt();
