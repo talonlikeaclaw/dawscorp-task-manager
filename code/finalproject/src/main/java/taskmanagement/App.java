@@ -76,7 +76,7 @@ public class App {
                 // once view is over (logout option)
                 wipe();
                 System.out.println("Enter action:");
-                switch(prompt("1: Login.\n2: Exit.\n", 2)) {
+                switch(promptOption("1: Login.\n2: Exit.\n", 2)) {
                     case 1:
                         break;
                     case 2:
@@ -184,6 +184,7 @@ public class App {
             return;
         }
         // teamm id
+        printTeams(manager);
         System.out.println("Enter team ID: ");
         int teamId = promptInt();
 
@@ -249,7 +250,7 @@ public class App {
         while (inPage) {
             wipe();
             System.out.println("Admin view:");
-            switch (prompt("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
+            switch (promptOption("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
                 case 1:
                     // viewSprints(manager)
                 case 2:
@@ -287,7 +288,7 @@ public class App {
         while (inPage) {
             wipe();
             printUsers(manager);
-            switch (prompt("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
+            switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
                 case 1:
                     // viewSprints(manager);
                 case 2:
@@ -314,7 +315,7 @@ public class App {
         while (inPage) {
             wipe();
             printTickets(manager);
-            switch (prompt("1: Go back.\n2: Edit tickets.\n", 2)) {
+            switch (promptOption("1: Go back.\n2: Edit tickets.\n", 2)) {
                 case 1:
                     inPage = false;
                     break;
@@ -337,7 +338,7 @@ public class App {
             wipe();
             System.out.println("[Edit Mode]");
             printTickets(manager);
-            switch (prompt(
+            switch (promptOption(
                     "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint\n",
                     7)) {
                 case 1:
@@ -522,6 +523,12 @@ public class App {
         }
     }
 
+
+    private static String prompt() {
+        System.out.print("> ");
+        return reader.nextLine();
+    }
+
     /**
      * Ensures user response is a valid option
      * 
@@ -529,7 +536,7 @@ public class App {
      * @param optionCap The amount of options
      * @return Int representing option. To be handled
      */
-    private static int prompt(String question, int optionCap) {
+    private static int promptOption(String question, int optionCap) {
         int value = 0;
         boolean invalidValue = true;
 
@@ -538,17 +545,19 @@ public class App {
         }
 
         while (invalidValue) {
-            System.out.print("> ");
+            String input = prompt();
             try {
-                int pendingValue = reader.nextInt();
-                reader.nextLine(); // bug fix
-                if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
-                    value = pendingValue;
-                    invalidValue = false;
-                } else {
-                    printRed("Invalid Input!");
+                if (!input.equals("")) {
+                    int pendingValue = Integer.parseInt(input);
+                    if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
+                        value = pendingValue;
+                        invalidValue = false;
+                    } else {
+                        printRed("Invalid Input!");
+                    }
                 }
-            } catch (InputMismatchException e) {
+                
+            } catch (NumberFormatException e) {
                 printRed("Illegal Input!");
                 reader.next(); // bug fix
             }
@@ -562,8 +571,7 @@ public class App {
      * @return User input
      */
     private static String promptString() {
-        System.out.print("> ");
-        String input = reader.nextLine();
+        String input = prompt();
         if (input == "") {
             input = null;
         }
@@ -576,7 +584,7 @@ public class App {
      * @return Boolean of user's answer. Yes: true, No: false
      */
     private static boolean promptYesNo() {
-        return (prompt("1: Yes.\n2: No.\n", 2) == 1);
+        return (promptOption("1: Yes.\n2: No.\n", 2) == 1);
     }
 
     /**
@@ -585,7 +593,7 @@ public class App {
      * @return Int
      */
     private static int promptInt() {
-        return prompt("", 0);
+        return promptOption("", 0);
     }
 
     /**
@@ -594,7 +602,7 @@ public class App {
      * @return The priority string
      */
     private static String promptLabel() {
-        switch (prompt("1: Low\n2: Medium\n3: High", 3)) {
+        switch (promptOption("1: Low\n2: Medium\n3: High", 3)) {
             case 1:
                 return "Low priority";
             case 2:
@@ -611,7 +619,7 @@ public class App {
      * @return The type ID
      */
     private static int promptType() {
-        return (prompt("1: Task\n2: Bug\n3: Story\n4: Epic", 4));
+        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic", 4));
     }
 
     /**
@@ -620,7 +628,7 @@ public class App {
      * @return The status ID
      */
     private static int promptStatus() {
-        return (prompt("1: To-do\n2: In Progress\n3: Completed", 3));
+        return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3));
     }
 
     /**
