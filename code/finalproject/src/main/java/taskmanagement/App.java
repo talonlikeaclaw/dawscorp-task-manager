@@ -562,7 +562,7 @@ public class App {
                 System.out.println("\nEnter sprint id: ");
                 int sprint_in = promptInt();
 
-        System.out.println("\nWhat woulds you like to happen to any uncompleted tickets?");
+        System.out.println("\nWhat would you like to happen to any uncompleted tickets?");
         switch(promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
             case 1:
                 manager.completeSprintNext(sprint_in);
