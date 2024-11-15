@@ -30,9 +30,11 @@ Key entities in the system include:
   - Assign tickets to users or teams.
   - Categorize tickets as Epics, Stories, Tasks, or Bugs.
 - **Sprint Management**
-  - Set up sprints with a timeline.
+  - Set up sprints.
+  - Set sprint duration on start.
   - Add, remove, and modify sprint tickets.
   - Mark sprints as completed.
+    - Choose to set unfinished tickets to next sprint or backlog.
 
 ---
 
@@ -42,8 +44,8 @@ Before you begin, ensure the following are installed:
 
 - **PostgreSQL**
 - **A SQL client** (pgAdmin, Datagrip)
-- **Git**
 - **Java JDK**
+- **Git**
 
 ### Steps to Setup
 
@@ -55,7 +57,8 @@ cd taskmanagement
 ```
 
 2. Database Setup
-   Execute the SQL scripts in your database client **in the following order**:
+
+Execute the SQL scripts in your database client **in the following order**:
 
 - `TableCreation.sql`: Sets up the database tables.
 - `DataInsert.sql`: Inserts initial data.
@@ -66,7 +69,7 @@ cd taskmanagement
 - Navigate to the application directory:
 
 ```bash
-cd src
+cd code/finalproject/src/main/java/taskmanagement/
 ```
 
 - Compile the mail file:
