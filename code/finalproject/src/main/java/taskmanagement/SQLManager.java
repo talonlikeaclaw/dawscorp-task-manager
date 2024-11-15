@@ -418,30 +418,11 @@ public class SQLManager {
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
 
-            if (title != null) {
-                stmt.setString(2, title);
-            } else {
-                stmt.setNull(2, Types.VARCHAR);
-            }
-
-            if (description != null) {
-                stmt.setString(3, description);
-            } else {
-                stmt.setNull(3, Types.VARCHAR);
-            }
-
-            if (assignee != null) {
-                stmt.setString(4, assignee);
-            } else {
-                stmt.setNull(4, Types.VARCHAR);
-            }
-
-            if (gitBranch != null) {
-                stmt.setString(5, gitBranch);
-            } else {
-                stmt.setNull(5, Types.VARCHAR);
-            }
-
+            stmt.setString(2, title);
+            stmt.setString(3, description);
+            stmt.setString(4, assignee);
+            stmt.setString(5, gitBranch);
+            
             stmt.execute();
         }
     }

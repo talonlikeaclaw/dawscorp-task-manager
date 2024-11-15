@@ -477,29 +477,30 @@ public class App {
         int ticket_in = promptInt();
         // title
         System.out.println("\nWould you like to modify the title?");
-        String title_in = null;
+        String title_in = "NULL0";
         if (promptYesNo()) {
             System.out.println("\nEnter new title: ");
             title_in = promptString();
+            System.out.println(title_in);
         }
         // desc
         System.out.println("\nWould you like to modify the description?");
-        String desc_in = null;
+        String desc_in = "NULL0";
         if (promptYesNo()) {
             System.out.println("\nEnter new description: ");
             desc_in = promptString();
         }
         // assignee
-        String assignee_in = null;
         System.out.println("\nWould you like to modify the assignee?");
+        String assignee_in = "NULL0";
         if (promptYesNo()) {
             printUsers(manager);
             System.out.println("\nEnter assignee username: ");
             assignee_in = promptString();
         }
         // branch
-        String branch_in = null;
         System.out.println("\nWould you like to modify the branch?");
+        String branch_in = "NULL0";
         if (promptYesNo()) {
             System.out.println("\nEnter git branch: ");
             branch_in = promptString();
@@ -604,11 +605,13 @@ public class App {
      */
     private static String promptString() {
         String input = prompt();
-        if (input == "") {
+        if (input.equals("")) {
             input = null;
         }
         return input;
     }
+
+    // TODO promptNonNullable
 
     // TODO promptPassword
 

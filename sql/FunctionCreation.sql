@@ -154,30 +154,46 @@ $$;
 -- Function for modifying a Ticket's attributes:
 CREATE OR REPLACE PROCEDURE task_management.modifyTicket(
     IN ticket_id_in task_management.tickets.ticket_id%type,
-    IN title_in task_management.tickets.title%type DEFAULT NULL,
-    IN description_in task_management.tickets.description%type DEFAULT NULL,
-    IN assignee_in task_management.tickets.assignee%type DEFAULT NULL,
-    IN gitbranch_in task_management.tickets.gitbranch%type DEFAULT NULL
+    IN title_in task_management.tickets.title%type,
+    IN description_in task_management.tickets.description%type,
+    IN assignee_in task_management.tickets.assignee%type,
+    IN gitbranch_in task_management.tickets.gitbranch%type
 )
     LANGUAGE plpgsql
 AS
 $$
 BEGIN
-    UPDATE task_management.tickets
-    SET title = title_in
-    WHERE ticket_id = ticket_id_in;
+    IF title_in != 'NULL0' THEN
+        UPDATE task_management.tickets
+        SET title = title_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
 
-    UPDATE task_management.tickets
-    SET description = description_in
-    WHERE ticket_id = ticket_id_in;
+    IF description_in IS NULL THEN
+        UPDATE task_management.tickets
+        SET description = description_in
+        WHERE ticket_id = ticket_id_in;
+    ELSEIF description_in != 'NULL0' THEN
+        UPDATE task_management.tickets
+        SET description = description_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
 
-    UPDATE task_management.tickets
-    SET assignee = assignee_in
-    WHERE ticket_id = ticket_id_in;
+    IF assignee_in != 'NULL0' THEN
+        UPDATE task_management.tickets
+        SET assignee = assignee_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
 
-    UPDATE task_management.tickets
-    SET gitbranch = gitbranch_in
-    WHERE ticket_id = ticket_id_in;
+    IF gitbranch_in IS NULL THEN
+        UPDATE task_management.tickets
+        SET gitbranch = gitbranch_in
+        WHERE ticket_id = ticket_id_in;
+    ELSEIF gitbranch_in != 'NULL0' THEN
+        UPDATE task_management.tickets
+        SET gitbranch = gitbranch_in
+        WHERE ticket_id = ticket_id_in;
+    END IF;
 END;
 $$;
 
