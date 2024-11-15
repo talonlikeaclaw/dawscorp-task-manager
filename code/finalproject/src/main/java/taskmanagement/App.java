@@ -325,6 +325,12 @@ public class App {
         }
     }
 
+    /**
+     * Edit tickets screen
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
     private static void editTickets(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
@@ -384,6 +390,12 @@ public class App {
         }
     }
 
+    /**
+     * Add a chosen ticket
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
     private static void addTicket(SQLManager manager) throws SQLException {
         ResultSet users = manager.getUsers();
         ResultSet teams = manager.getTeams();
@@ -428,8 +440,13 @@ public class App {
             branch_in);
     }
 
+    /**
+     * Modify a chosen ticket
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
     private static void modifyTicket(SQLManager manager) throws SQLException {
-        // TODO instead of setting to null, create function to get only one ticket's data and use that data
         ResultSet users = manager.getUsers();
         
         // ticket
@@ -627,6 +644,8 @@ public class App {
     private static void wipe() {
         System.out.print("\033[H\033[2J");
     }
+
+    // TODO - print red method
 
     /**
      * Lets confirmation messages hang before next screen wipe
