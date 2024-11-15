@@ -282,9 +282,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             wipe();
-            ResultSet res = manager.getUsers();
-            System.out.println("User view:\n");
-            printResultSet(res);
+            printUsers(manager);
             switch (prompt("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
                 case 1:
                     // viewSprints(manager);
@@ -311,9 +309,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             wipe();
-            ResultSet res = manager.getTickets();
-            System.out.println("Tikets:\n");
-            printResultSet(res);
+            printTickets(manager);
             switch (prompt("1: Go back.\n2: Edit tickets.\n", 2)) {
                 case 1:
                     inPage = false;
@@ -335,9 +331,8 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             wipe();
-            ResultSet res = manager.getTickets();
-            System.out.println("Edit Tikets:\n");
-            printResultSet(res);
+            System.out.println("[Edit Mode]");
+            printTickets(manager);
             switch (prompt(
                     "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint\n",
                     7)) {
@@ -397,11 +392,9 @@ public class App {
      * @throws SQLException
      */
     private static void addTicket(SQLManager manager) throws SQLException {
-        ResultSet users = manager.getUsers();
-        ResultSet teams = manager.getTeams();
         
         // assignee
-
+        printUsers(manager);
         System.out.println("\nEnter assignee username: ");
         String assignee_in = reader.next();
         // label
@@ -417,8 +410,7 @@ public class App {
         System.out.println("\nEnter type: ");
         int type_in = promptType();
         // team
-        System.out.println("\nTeams:\n");
-        printResultSet(teams);
+        printTeams(manager);
         System.out.println("\nEnter team id: ");
         int team_in = promptInt(); // enter valid id function
         // status
@@ -446,7 +438,6 @@ public class App {
      * @throws SQLException
      */
     private static void modifyTicket(SQLManager manager) throws SQLException {
-        ResultSet users = manager.getUsers();
         
         // ticket
         System.out.println("\nEnter ticket id: ");
@@ -469,8 +460,7 @@ public class App {
         String assignee_in = null;
         System.out.println("\nWould you like to modify the assignee?");
         if (promptYesNo()) {
-            System.out.println("\nUsers:\n");
-            printResultSet(users);
+            printUsers(manager);
             System.out.println("\nEnter assignee username: ");
             assignee_in = reader.next();
         }
@@ -634,7 +624,7 @@ public class App {
             System.out.print("\n");
         }
     }
-    
+
     /**
      * Prints User table
      * 
