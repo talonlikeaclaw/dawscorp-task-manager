@@ -22,7 +22,8 @@ public class App {
         // user
         Scanner reader = new Scanner(System.in);
 
-        System.out.println("Database Connection\n(admin credentials needed)");
+        wipe();
+        System.out.println("Database Connection [admin credentials needed!]\n");
 
         System.out.println("Enter postgres username: ");
         props.setProperty("user", reader.next());
@@ -252,7 +253,7 @@ public class App {
         while (inPage) {
             wipe();
             System.out.println("Admin view:");
-            switch (prompt("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
+            switch (prompt("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
                 case 1:
                     // viewSprints(manager)
                 case 2:
@@ -284,7 +285,7 @@ public class App {
             ResultSet res = manager.getUsers();
             System.out.println("User view:\n");
             printResultSet(res);
-            switch (prompt("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4)) {
+            switch (prompt("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
                 case 1:
                     // viewSprints(manager);
                 case 2:
@@ -313,7 +314,7 @@ public class App {
             ResultSet res = manager.getTickets();
             System.out.println("Tikets:\n");
             printResultSet(res);
-            switch (prompt("1: Go back\n2: Edit tickets", 2)) {
+            switch (prompt("1: Go back.\n2: Edit tickets.\n", 2)) {
                 case 1:
                     inPage = false;
                     break;
@@ -332,13 +333,13 @@ public class App {
             System.out.println("Edit Tikets:\n");
             printResultSet(res);
             switch (prompt(
-                    "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint",
+                    "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint\n",
                     7)) {
                 case 1:
                     inPage = false;
                     break;
                 case 2:
-                    System.out.println("\nCreate Ticket:\n");
+                    System.out.println("\nCreate Ticket:");
                     try {
                         addTicket(manager);
                         System.out.println("\nTicket added successfully!\n");
@@ -358,12 +359,30 @@ public class App {
                     }
                     messageDelay(WAIT_TIME);
                     break;
+                case 4:
+                    try {
+                        System.out.println("\nEnter ticket id:");
+                        manager.completeTicket(promptInt());
+                        System.out.println("\nTicket completed!\n");
+                    } catch (SQLException e) {
+                        System.err.println("\nInvalid ticket id\n");
+                    }
+                    messageDelay(WAIT_TIME);
+                    break;
+                case 5:
+                    System.out.println("\nModify Ticket:");
+                    try {
+                        modifyTicket(manager);
+                        System.out.println("\nTicket modified successfully!\n");
+                    } catch (SQLException e) {
+                        System.err.println("\nTicket not modified!\n");
+                        System.err.println(e.getMessage());
+                    }
             }
         }
     }
 
     private static void addTicket(SQLManager manager) throws SQLException {
-        // TODO check for nulls
         ResultSet users = manager.getUsers();
         ResultSet teams = manager.getTeams();
         
@@ -395,7 +414,6 @@ public class App {
         // branch
         System.out.println("\nEnter git branch: ");
         String branch_in = reader.nextLine();
-        reader.nextLine();
 
         manager.createTicket(
             currentUsername, 
@@ -405,6 +423,52 @@ public class App {
             description_in, 
             type_in, 
             team_in,status_in, 
+            branch_in);
+    }
+
+    private static void modifyTicket(SQLManager manager) throws SQLException {
+        // TODO instead of setting to null, create function to get only one ticket's data and use that data
+        ResultSet users = manager.getUsers();
+        
+        // ticket
+        System.out.println("\nEnter ticket id: ");
+        int ticket_in = promptInt();
+        // title
+        System.out.println("\nWould you like to modify the title?");
+        String title_in = null;
+        if (promptYesNo()) {
+            System.out.println("\nEnter new title: ");
+            title_in = reader.nextLine();
+        }
+        // desc
+        System.out.println("\nWould you like to modify the description?");
+        String desc_in = null;
+        if (promptYesNo()) {
+            System.out.println("\nEnter new description: ");
+            desc_in = reader.nextLine();
+        }
+        // assignee
+        String assignee_in = null;
+        System.out.println("\nWould you like to modify the assignee?");
+        if (promptYesNo()) {
+            System.out.println("\nUsers:\n");
+            printResultSet(users);
+            System.out.println("\nEnter assignee username: ");
+            assignee_in = reader.next();
+        }
+        // branch
+        String branch_in = null;
+        System.out.println("\nWould you like to modify the branch?");
+        if (promptYesNo()) {
+            System.out.println("\nEnter git branch: ");
+            branch_in = reader.nextLine();
+        }
+        
+        manager.modifyTicket(
+            ticket_in, 
+            title_in, 
+            desc_in, 
+            assignee_in, 
             branch_in);
     }
 
@@ -418,7 +482,7 @@ public class App {
     private static int prompt(String question, int optionCap) {
         int value = 0;
         boolean invalidValue = true;
-        System.out.println("\n" + question + "\n");
+        System.out.println("\n" + question);
         while (invalidValue) {
             System.out.print("> ");
             try {
@@ -436,6 +500,15 @@ public class App {
             }
         }
         return value;
+    }
+
+    /**
+     * Gets a yes or answer from the user
+     * 
+     * @return Boolean of user's answer. Yes: true, No: false
+     */
+    private static boolean promptYesNo() {
+        return (prompt("1: Yes.\n2: No.\n", 2) == 1);
     }
 
     /**
@@ -543,6 +616,8 @@ public class App {
             System.out.print("\n");
         }
     }
+
+    // TODO - create methods for printing each type of table
 
     /**
      * Wipes the console screen

@@ -157,7 +157,6 @@ CREATE OR REPLACE PROCEDURE task_management.modifyTicket(
     IN title_in task_management.tickets.title%type DEFAULT NULL,
     IN description_in task_management.tickets.description%type DEFAULT NULL,
     IN assignee_in task_management.tickets.assignee%type DEFAULT NULL,
-    IN sprint_id_in task_management.tickets.sprint_id%type DEFAULT NULL,
     IN gitbranch_in task_management.tickets.gitbranch%type DEFAULT NULL
 )
     LANGUAGE plpgsql
@@ -179,12 +178,6 @@ BEGIN
     IF assignee_in IS NOT NULL THEN
         UPDATE task_management.tickets
         SET assignee = assignee_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
-
-    IF sprint_id_in IS NOT NULL THEN
-        UPDATE task_management.tickets
-        SET sprint_id = sprint_id_in
         WHERE ticket_id = ticket_id_in;
     END IF;
 

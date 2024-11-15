@@ -302,7 +302,6 @@ public class SQLManager {
      * @param typeId      the id of the type (1, 2, 3, 4)
      * @param teamId      the team's id (1, 2, 3, 4)
      * @param statusId    the id of the status (1, 2, 3)
-     * @param sprintId    the id of the sprint
      * @param gitBranch   the associated git branch
      * @throws SQLException
      */
@@ -406,7 +405,6 @@ public class SQLManager {
      * @param title       the new title of the ticket
      * @param description the new ticket description
      * @param assignee    the username of the new assignee
-     * @param sprintId    the new sprintId associated
      * @param gitBranch   the new git branch
      * @throws SQLException
      */
@@ -415,9 +413,8 @@ public class SQLManager {
             String title,
             String description,
             String assignee,
-            Integer sprintId, // need wrapper class for null check
             String gitBranch) throws SQLException {
-        String call = "call task_management.modifyTicket(?, ?, ?, ?, ?, ?)";
+        String call = "call task_management.modifyTicket(?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
 
@@ -440,9 +437,9 @@ public class SQLManager {
             }
 
             if (gitBranch != null) {
-                stmt.setString(6, gitBranch);
+                stmt.setString(5, gitBranch);
             } else {
-                stmt.setNull(6, Types.VARCHAR);
+                stmt.setNull(5, Types.VARCHAR);
             }
 
             stmt.execute();
