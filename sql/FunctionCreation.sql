@@ -138,7 +138,6 @@ CREATE OR REPLACE PROCEDURE task_management.createTicket(
     IN type_in task_management.tickets.type_id%type,
     IN team_in task_management.tickets.team_id%type,
     IN status_in task_management.tickets.status_id%type,
-    IN sprint_in task_management.tickets.sprint_id%type,
     IN gitbranch_in task_management.tickets.gitbranch%type
 )
     LANGUAGE plpgsql
@@ -147,7 +146,7 @@ $$
 BEGIN
     INSERT INTO task_management.tickets (reporter, assignee, label, title, description, type_id, team_id, status_id,
                                          sprint_id, gitbranch)
-    VALUES (reporter_in, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, sprint_in,
+    VALUES (reporter_in, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, NULL,
             gitbranch_in);
 END;
 $$;
