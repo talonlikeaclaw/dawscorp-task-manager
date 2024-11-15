@@ -157,6 +157,7 @@ public class App {
      */
     private static void registerUser(SQLManager manager) throws SQLException {
         wipe();
+        
         System.out.println("\nStarting user registration process:");
         // username
         System.out.println("\nEnter username: ");
@@ -180,8 +181,9 @@ public class App {
         String password = new String(console.readPassword());
         System.out.println("Confirm password: ");
         String confirmPassword = new String(console.readPassword());
+
         if (!password.equals(confirmPassword)) {
-            System.out.println("Passwords do not match. Registration cancelled.");
+            printRed("Passwords do not match. Registration cancelled.");
             messageDelay(WAIT_TIME);
             return;
         }
@@ -199,15 +201,13 @@ public class App {
         System.out.println("Email: " + email);
         System.out.println("Team ID: " + teamId);
 
-        System.out.println("\nAre these details correct? (yes/no): ");
-        String confirmation = reader.next();
-
-        if (confirmation.equalsIgnoreCase("yes")) {
+        System.out.println("\nAre these details correct?");
+        if (promptYesNo()) {
             manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
             System.out.println("\nUser registered successfully!");
             messageDelay(WAIT_TIME);
         } else {
-            System.out.println("Registration cancelled.");
+            printRed("Registration cancelled.");
             messageDelay(WAIT_TIME);
         }
     }
@@ -237,7 +237,7 @@ public class App {
             System.out.println("Password updated succesdfully!");
             messageDelay(WAIT_TIME);
         } else {
-            System.out.println("Password incorrect! Please try again.");
+            printRed("Password incorrect! Please try again.");
             messageDelay(WAIT_TIME);
         }
     }
