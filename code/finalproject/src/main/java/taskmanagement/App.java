@@ -466,8 +466,8 @@ public class App {
                     }
                     break;
                 case 3:
+                    System.out.println("\nStart sprint:");
                     try {
-                        System.out.println("\nStart sprint:");
                         startSprint(manager);
                         printGreen("\nSprint started!\n");
                         messageDelay(WAIT_TIME);
@@ -478,8 +478,8 @@ public class App {
                     }
                     break;
                 case 4:
+                    System.out.println("\nComplete sprint:");
                     try {
-                        System.out.println("\nComplete sprint:");
                         completeSprint(manager);
                         printGreen("\nSprint completed!\n");
                         messageDelay(WAIT_TIME);
@@ -490,6 +490,17 @@ public class App {
                     }
                 break;
                 case 5:
+                    System.out.println("\nDelete sprint:");
+                    try {
+                        deleteSprint(manager);
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint could not be deleted\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    break;
+                    
             }
         }
     }
@@ -557,6 +568,21 @@ public class App {
             case 2:
                 manager.completeSprintNull(sprint_in);
                 break;
+        }
+    }
+
+    private static void deleteSprint(SQLManager manager) throws SQLException {
+
+        // sprint
+        System.out.println("\nEnter sprint id: ");
+        int sprint_in = promptInt();
+
+        System.out.println("\nAre you sure?");
+        if (promptYesNo()) {
+            manager.dropSprint(sprint_in);
+            printGreen("\nSprint deleted successfully!\n");
+        } else {
+            System.out.println("\nBacking out.\n");
         }
     }
 
