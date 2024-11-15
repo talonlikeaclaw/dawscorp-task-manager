@@ -3,20 +3,21 @@ package taskmanagement;
 import java.sql.*;
 import java.util.Properties;
 import java.util.Scanner;
+
 import java.io.Console;
 
 import java.util.ArrayList;
 
 public class App {
     private static Scanner reader;
-    private static String currentUsername; // to be assigned as the current user
+    private static String currentUsername;
     private static final int WAIT_TIME = 2000;
 
     public static void main(String[] args) {
         reader = new Scanner(System.in);
         Properties props = new Properties();
 
-        // -admin login-
+        // admin login
 
         // user
         Scanner reader = new Scanner(System.in);
@@ -248,7 +249,7 @@ public class App {
             System.out.println("Admin view:");
             switch (promptOption("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
                 case 1:
-                    // viewSprints(manager)
+                    viewSprintsView(manager);
                 case 2:
                     viewTicketsView(manager);
                     break;
@@ -286,7 +287,7 @@ public class App {
             printUsers(manager);
             switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
                 case 1:
-                    // viewSprints(manager);
+                    viewSprintsView(manager);
                 case 2:
                     viewTicketsView(manager);
                     break;
@@ -415,6 +416,179 @@ public class App {
     }
 
     /**
+     * View for viewing sprints
+     * 
+     * @param manager SQLManager object
+     */
+    private static void viewSprintsView(SQLManager manager) {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            printSprints(manager);
+            switch(promptOption("1: Go back.\n2: Edit sprints.\n3: View tickets per sprint.\n", 3)) {
+                case 1:
+                    inPage = false;
+                    break;
+                case 2:
+                    editSprintsView(manager);
+                    break;
+                case 3:
+                    // TODO tickets in each sprint
+                    break;
+
+            }
+        }
+    }
+
+    /**
+     * View for editing sprints
+     * 
+     * @param manager SQLManager object
+     */
+    private static void editSprintsView(SQLManager manager) {
+        boolean inPage = true;
+        while (inPage) {
+            wipe();
+            System.out.println("[Edit Mode]");
+            printSprints(manager);
+            switch(promptOption("1: Finish editing.\n2: Add sprint\n3: Start sprint\n4: Complete sprint\n5: Delete sprint\n", 5)) {
+                case 1:
+                    inPage = false;
+                    break;
+                case 2:
+                    System.out.println("\nCreate Sprint:");
+                    try {
+                        addSprint(manager);
+                        printGreen("\nSprint added successfully!\n");
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint not added!\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    break;
+                case 3:
+                    System.out.println("\nStart sprint:");
+                    try {
+                        startSprint(manager);
+                        printGreen("\nSprint started!\n");
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint could not be started\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    break;
+                case 4:
+                    System.out.println("\nComplete sprint:");
+                    try {
+                        completeSprint(manager);
+                        printGreen("\nSprint completed!\n");
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint could not be completed\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                break;
+                case 5:
+                    System.out.println("\nDelete sprint:");
+                    try {
+                        deleteSprint(manager);
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint could not be deleted\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    break;
+                    
+            }
+        }
+    }
+
+    /**
+     * Create a sprint
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void addSprint(SQLManager manager) throws SQLException {
+        
+        // name
+        System.out.println("\nEnter sprint name: ");
+        String name_in = promptNonNull();
+        // team
+        printTeams(manager);
+        System.out.println("\nEnter team id: ");
+        int team_in = promptInt();
+
+        manager.createSprint(
+            team_in, 
+            name_in);
+    }
+
+    /**
+     * Start a sprint
+     * Sets the start date to current date and end date to {duration} days from now
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void startSprint(SQLManager manager) throws SQLException {
+
+        // sprint
+        System.out.println("\nEnter sprint id: ");
+        int sprint_in = promptInt();
+        // duration
+        System.out.println("\nEnter duration (in days): ");
+        int duration_in = promptInt();
+
+        manager.startSprint(
+            sprint_in, 
+            duration_in);
+    }
+
+    /**
+     * Complete a chosen sprint with 2 different options: 
+     * move uncompelted children to backlog or move them to the next sprint
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void completeSprint(SQLManager manager) throws SQLException {
+
+        // sprint
+                System.out.println("\nEnter sprint id: ");
+                int sprint_in = promptInt();
+
+        System.out.println("\nWhat would you like to happen to any uncompleted tickets?");
+        switch(promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
+            case 1:
+                manager.completeSprintNext(sprint_in);
+                break;
+            case 2:
+                manager.completeSprintNull(sprint_in);
+                break;
+        }
+    }
+
+    private static void deleteSprint(SQLManager manager) throws SQLException {
+
+        // sprint
+        System.out.println("\nEnter sprint id: ");
+        int sprint_in = promptInt();
+
+        System.out.println("\nAre you sure?");
+        if (promptYesNo()) {
+            manager.dropSprint(sprint_in);
+            printGreen("\nSprint deleted successfully!\n");
+        } else {
+            System.out.println("\nBacking out.\n");
+        }
+    }
+
+    /**
      * Add a chosen ticket
      * 
      * @param manager SQLManager object
@@ -441,7 +615,7 @@ public class App {
         // team
         printTeams(manager);
         System.out.println("\nEnter team id: ");
-        int team_in = promptInt(); // enter valid id function
+        int team_in = promptInt();
         // status
         System.out.println("\nEnter status: ");
         int status_in = promptStatus();
@@ -671,7 +845,7 @@ public class App {
      * @return The priority string
      */
     private static String promptLabel() {
-        switch (promptOption("1: Low\n2: Medium\n3: High", 3)) {
+        switch (promptOption("1: Low\n2: Medium\n3: High\n", 3)) {
             case 1:
                 return "Low priority";
             case 2:
@@ -688,7 +862,7 @@ public class App {
      * @return The type ID
      */
     private static int promptType() {
-        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic", 4));
+        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic\n", 4));
     }
 
     /**
@@ -697,7 +871,7 @@ public class App {
      * @return The status ID
      */
     private static int promptStatus() {
-        return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3));
+        return (promptOption("1: To-do\n2: In Progress\n3: Completed\n", 3));
     }
 
     /**
