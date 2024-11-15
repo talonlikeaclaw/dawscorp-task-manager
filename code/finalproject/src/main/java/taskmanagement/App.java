@@ -4,22 +4,20 @@ import java.sql.*;
 import java.util.Properties;
 import java.util.Scanner;
 
-import org.postgresql.translation.messages_ja;
-
 import java.io.Console;
 
 import java.util.ArrayList;
 
 public class App {
     private static Scanner reader;
-    private static String currentUsername; // to be assigned as the current user
+    private static String currentUsername;
     private static final int WAIT_TIME = 2000;
 
     public static void main(String[] args) {
         reader = new Scanner(System.in);
         Properties props = new Properties();
 
-        // -admin login-
+        // admin login
 
         // user
         Scanner reader = new Scanner(System.in);
