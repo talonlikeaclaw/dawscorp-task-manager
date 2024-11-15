@@ -163,29 +163,21 @@ CREATE OR REPLACE PROCEDURE task_management.modifyTicket(
 AS
 $$
 BEGIN
-    IF title_in IS NOT NULL THEN
-        UPDATE task_management.tickets
-        SET title = title_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
+    UPDATE task_management.tickets
+    SET title = title_in
+    WHERE ticket_id = ticket_id_in;
 
-    IF description_in IS NOT NULL THEN
-        UPDATE task_management.tickets
-        SET description = description_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
+    UPDATE task_management.tickets
+    SET description = description_in
+    WHERE ticket_id = ticket_id_in;
 
-    IF assignee_in IS NOT NULL THEN
-        UPDATE task_management.tickets
-        SET assignee = assignee_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
+    UPDATE task_management.tickets
+    SET assignee = assignee_in
+    WHERE ticket_id = ticket_id_in;
 
-    IF gitbranch_in IS NOT NULL THEN
-        UPDATE task_management.tickets
-        SET gitbranch = gitbranch_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
+    UPDATE task_management.tickets
+    SET gitbranch = gitbranch_in
+    WHERE ticket_id = ticket_id_in;
 END;
 $$;
 

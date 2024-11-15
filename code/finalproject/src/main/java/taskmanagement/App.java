@@ -26,7 +26,7 @@ public class App {
         System.out.println("Database Connection [admin credentials needed!]\n");
 
         System.out.println("Enter postgres username: ");
-        props.setProperty("user", reader.next());
+        props.setProperty("user", promptString());
 
         // password
         Console console = System.console();
@@ -112,7 +112,7 @@ public class App {
             }
 
             System.out.println("Enter username:");
-            currentUsername = reader.next();
+            currentUsername = promptString();
             System.out.println("\nEnter password:");
             String password = new String(console.readPassword());
             isAuthenticated = manager.login(currentUsername, password);
@@ -159,20 +159,19 @@ public class App {
         System.out.println("\nStarting user registration process:");
         // username
         System.out.println("\nEnter username: ");
-        String username = reader.next();
-        reader.nextLine();
+        String username = promptString();
         // full name
         System.out.println("\nEnter full name: ");
-        String fullName = reader.nextLine();
+        String fullName = promptString();
         // pronouns
         System.out.println("\nEnter pronouns: ");
-        String pronouns = reader.nextLine();
+        String pronouns = promptString();
         // gitlab username
         System.out.println("\nEnter GitLab username: ");
-        String gitlabUsername = reader.nextLine();
+        String gitlabUsername = promptString();
         // email
         System.out.println("\nEnter company email: ");
-        String email = reader.nextLine();
+        String email = promptString();
         // password
         Console console = System.console();
         System.out.println("\nEnter password: ");
@@ -181,8 +180,7 @@ public class App {
         String confirmPassword = new String(console.readPassword());
 
         if (!password.equals(confirmPassword)) {
-            printRed("Passwords do not match. Registration cancelled.");
-            messageDelay(WAIT_TIME);
+            printRed("\nPasswords do not match. Registration cancelled.\n");
             return;
         }
         // teamm id
@@ -205,7 +203,7 @@ public class App {
             printGreen("\nUser registered successfully!");
             messageDelay(WAIT_TIME);
         } else {
-            printRed("Registration cancelled.");
+            printRed("\nRegistration cancelled.");
             messageDelay(WAIT_TIME);
         }
     }
@@ -258,7 +256,15 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
-                    registerUser(manager);
+                    try {
+                        registerUser(manager);
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nUser not created!\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    
                     break;
                 case 4:
                     updatePassword(manager);
@@ -412,16 +418,16 @@ public class App {
         // assignee
         printUsers(manager);
         System.out.println("\nEnter assignee username: ");
-        String assignee_in = reader.next();
+        String assignee_in = promptString();
         // label
         System.out.println("\nEnter label priority: ");
         String label_in = promptLabel();
         // title
         System.out.println("\nEnter title: ");
-        String title_in = reader.nextLine();
+        String title_in = promptString();
         // description
         System.out.println("\nEnter description: ");
-        String description_in = reader.nextLine();
+        String description_in = promptString();
         // type
         System.out.println("\nEnter type: ");
         int type_in = promptType();
@@ -434,7 +440,7 @@ public class App {
         int status_in = promptStatus();
         // branch
         System.out.println("\nEnter git branch: ");
-        String branch_in = reader.nextLine();
+        String branch_in = promptString();
 
         manager.createTicket(
             currentUsername, 
@@ -463,14 +469,14 @@ public class App {
         String title_in = null;
         if (promptYesNo()) {
             System.out.println("\nEnter new title: ");
-            title_in = reader.nextLine();
+            title_in = promptString();
         }
         // desc
         System.out.println("\nWould you like to modify the description?");
         String desc_in = null;
         if (promptYesNo()) {
             System.out.println("\nEnter new description: ");
-            desc_in = reader.nextLine();
+            desc_in = promptString();
         }
         // assignee
         String assignee_in = null;
@@ -478,14 +484,14 @@ public class App {
         if (promptYesNo()) {
             printUsers(manager);
             System.out.println("\nEnter assignee username: ");
-            assignee_in = reader.next();
+            assignee_in = promptString();
         }
         // branch
         String branch_in = null;
         System.out.println("\nWould you like to modify the branch?");
         if (promptYesNo()) {
             System.out.println("\nEnter git branch: ");
-            branch_in = reader.nextLine();
+            branch_in = promptString();
         }
         
         manager.modifyTicket(
@@ -535,7 +541,7 @@ public class App {
             System.out.print("> ");
             try {
                 int pendingValue = reader.nextInt();
-                reader.nextLine();
+                reader.nextLine(); // bug fix
                 if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
                     value = pendingValue;
                     invalidValue = false;
@@ -544,10 +550,24 @@ public class App {
                 }
             } catch (InputMismatchException e) {
                 printRed("Illegal Input!");
-                reader.next();
+                reader.next(); // bug fix
             }
         }
         return value;
+    }
+
+    /**
+     * Gets the user's input, null if empty
+     * 
+     * @return User input
+     */
+    private static String promptString() {
+        System.out.print("> ");
+        String input = reader.nextLine();
+        if (input == "") {
+            input = null;
+        }
+        return input;
     }
 
     /**
