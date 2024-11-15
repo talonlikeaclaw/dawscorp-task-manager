@@ -14,17 +14,17 @@ public class App {
     private static final int WAIT_TIME = 2000;
 
     public static void main(String[] args) {
-        // TODO remove
-        currentUsername = "eng";
-
         reader = new Scanner(System.in);
         Properties props = new Properties();
-        // props.setProperty("user", "postgres");
-        // props.setProperty("password", "cs420");
+
+        // -admin login-
+
+        // user
         Scanner reader = new Scanner(System.in);
         System.out.println("Enter postgres username: ");
         props.setProperty("user", reader.next());
 
+        // password
         Console console = System.console();
         System.out.println("\nEnter postgres password: ");
         String password = new String(console.readPassword());
@@ -39,12 +39,17 @@ public class App {
             // Do a select * from users to see the generated hash and salt in the result set.
             // Add you hash and salt to your designated slot at the end of the insert statement for Users on DataInsert.sql
             // Manually remove the `0x` prefix from the hash, and remove each `-` from the salt for storage as hex.
+
+            // user login
             boolean isAdmin = login(manager);
+
             if (isAdmin) {
                 adminView(manager);
             } else {
                 userView(manager);
             }
+            
+            // once view is over (logout option)
             logout(manager);
             manager.close();
         } catch (SQLException e) {

@@ -32,8 +32,12 @@ public class SQLManager {
      * @throws SQLException In case conn cannot be closed
      */
     public void close() throws SQLException {
-        this.result.close();
-        this.statement.close();
+        if (this.result != null) {
+            this.result.close();
+        }
+        if (this.statement != null) {
+            this.statement.close();
+        }
         this.conn.close();
     }
 
