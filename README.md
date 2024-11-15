@@ -36,12 +36,27 @@ Sprints are sets of work to be completed over a set timeline. They are team spec
 
 ## Setup Instructions
 
-- Prerequisites: PostgreSQL, SQL client, Git.
+- Prerequisites: PostgreSQL, SQL client, Git, Java, Java JDK.
 - Clone the repository.
-- Run the scripts in the following order:
+- Run the scripts in the following order in you DBMS software of choice:
   - `TableCreation.sql`: Sets up the database tables.
   - `DataInsert.sql`: Inserts initial data.
   - `FunctionCreation.sql`: Creates necessary functions and procedures.
+- Change directory to `App.java`.
+- Compile `App.java`.
+  - `javac App.java`.
+- Run `App.java`.
+  - `java App.java`.
+- Log in with your postgres database credentials.
+- Log in as user: `db_kid` with password: `dawscorp` to see user functions.
+- Logout.
+- Log in as user: `himi` with password `dawscorp` to see admin functionality.
+
+## Design Choices
+
+- Admins are the only users with the ability to add new users.
+- Ticket description automatically populates with ticket title.
+- Tickets can be assigned to assignees and reporters, and/or teams.
 
 ## ERD Diagrams
 
