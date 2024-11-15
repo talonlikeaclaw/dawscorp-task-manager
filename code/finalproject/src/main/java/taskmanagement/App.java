@@ -134,9 +134,9 @@ public class App {
         // username
         System.out.println("\nEnter username: ");
         String username = reader.next();
+        reader.nextLine();
         // full name
         System.out.println("\nEnter full name: ");
-        reader.nextLine();
         String fullName = reader.nextLine();
         // pronouns
         System.out.println("\nEnter pronouns: ");
@@ -312,7 +312,7 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
-                    System.out.println("\nCreate Ticket:");
+                    System.out.println("\nCreate Ticket:\n");
                     try {
                         addTicket(manager);
                         System.out.println("\nTicket added successfully!\n");
@@ -338,9 +338,11 @@ public class App {
 
     private static void addTicket(SQLManager manager) throws SQLException {
         // TODO check for nulls
-        // assignee
         ResultSet users = manager.getUsers();
         ResultSet teams = manager.getTeams();
+        
+        // assignee
+        System.out.println("\nUsers:\n");
         printResultSet(users);
         System.out.println("\nEnter assignee username: ");
         String assignee_in = reader.next();
@@ -357,7 +359,7 @@ public class App {
         System.out.println("\nEnter type: ");
         int type_in = promptType();
         // team
-        System.out.println();
+        System.out.println("\nTeams:\n");
         printResultSet(teams);
         System.out.println("\nEnter team id: ");
         int team_in = promptInt(); // enter valid id function
@@ -390,11 +392,12 @@ public class App {
     private static int prompt(String question, int optionCap) {
         int value = 0;
         boolean invalidValue = true;
-        System.out.println("\n" + question);
-        System.out.print("> ");
+        System.out.println("\n" + question + "\n");
         while (invalidValue) {
+            System.out.print("> ");
             try {
                 int pendingValue = reader.nextInt();
+                reader.nextLine(); // bug fix
                 if (pendingValue >= 1 && pendingValue <= optionCap) {
                     value = pendingValue;
                     invalidValue = false;
