@@ -1,6 +1,5 @@
 package taskmanagement;
 
-import java.util.InputMismatchException;
 import java.sql.*;
 import java.util.Properties;
 import java.util.Scanner;
@@ -26,12 +25,11 @@ public class App {
         System.out.println("Database Connection [admin credentials needed!]\n");
 
         System.out.println("Enter postgres username: ");
-        props.setProperty("user", promptString());
+        props.setProperty("user", promptNonNull());
 
         // password
-        Console console = System.console();
         System.out.println("\nEnter postgres password: ");
-        String password = new String(console.readPassword());
+        String password = promptPassword();
         props.setProperty("password", password);
         try {
             SQLManager manager = new SQLManager(props);
@@ -97,7 +95,6 @@ public class App {
      */
     private static boolean login(SQLManager manager) throws SQLException {
         int attempts = 0;
-        Console console = System.console();
         boolean isAuthenticated = false;
         boolean isAdmin = false;
 
@@ -112,9 +109,9 @@ public class App {
             }
 
             System.out.println("Enter username:");
-            currentUsername = promptString();
+            currentUsername = promptNonNull();
             System.out.println("\nEnter password:");
-            String password = new String(console.readPassword());
+            String password = promptPassword();
             isAuthenticated = manager.login(currentUsername, password);
             isAdmin = manager.authenticateAdmin(currentUsername, password);
 
@@ -159,10 +156,10 @@ public class App {
         System.out.println("\nStarting user registration process:");
         // username
         System.out.println("\nEnter username: ");
-        String username = promptString();
+        String username = promptNonNull();
         // full name
         System.out.println("\nEnter full name: ");
-        String fullName = promptString();
+        String fullName = promptNonNull();
         // pronouns
         System.out.println("\nEnter pronouns: ");
         String pronouns = promptString();
@@ -171,13 +168,12 @@ public class App {
         String gitlabUsername = promptString();
         // email
         System.out.println("\nEnter company email: ");
-        String email = promptString();
+        String email = promptNonNull();
         // password
-        Console console = System.console();
         System.out.println("\nEnter password: ");
-        String password = new String(console.readPassword());
+        String password = promptPassword();
         System.out.println("Confirm password: ");
-        String confirmPassword = new String(console.readPassword());
+        String confirmPassword = promptPassword();
 
         if (!password.equals(confirmPassword)) {
             printRed("\nPasswords do not match. Registration cancelled.\n");
@@ -429,13 +425,13 @@ public class App {
         // assignee
         printUsers(manager);
         System.out.println("\nEnter assignee username: ");
-        String assignee_in = promptString();
+        String assignee_in = promptNonNull();
         // label
         System.out.println("\nEnter label priority: ");
         String label_in = promptLabel();
         // title
         System.out.println("\nEnter title: ");
-        String title_in = promptString();
+        String title_in = promptNonNull();
         // description
         System.out.println("\nEnter description: ");
         String description_in = promptString();
@@ -480,8 +476,7 @@ public class App {
         String title_in = "NULL0";
         if (promptYesNo()) {
             System.out.println("\nEnter new title: ");
-            title_in = promptString();
-            System.out.println(title_in);
+            title_in = promptNonNull();
         }
         // desc
         System.out.println("\nWould you like to modify the description?");
@@ -496,7 +491,7 @@ public class App {
         if (promptYesNo()) {
             printUsers(manager);
             System.out.println("\nEnter assignee username: ");
-            assignee_in = promptString();
+            assignee_in = promptNonNull();
         }
         // branch
         System.out.println("\nWould you like to modify the branch?");
@@ -611,9 +606,46 @@ public class App {
         return input;
     }
 
-    // TODO promptNonNullable
+    /**
+     * Prompts the user to enter a string that cannot be null
+     * 
+     * @return
+     */
+    private static String promptNonNull() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptString();
+            // cannot be null or keyword NULL0 (used in database to signify ignore)
+            if (input != null && !input.equals("NULL0")) {
+                invalid = false;
+            } else {
+                printRed("Field cannot be null!");
+            }
+        }
+        return input;
+    }
 
-    // TODO promptPassword
+    private static String promptPassword() {
+        Console console = System.console();
+        String password = null;
+
+        boolean invalid = true;
+        while (invalid) {
+            System.out.print("> ");
+            password = new String(console.readPassword());
+
+            // password requirements here
+
+            // length > 3
+            if (password.length() >= 3) {
+                invalid = false;
+            } else {
+                printRed("Password must be atleast 3 characters!");
+            }
+        }
+        return password;
+    }
 
     /**
      * Gets a yes or answer from the user
