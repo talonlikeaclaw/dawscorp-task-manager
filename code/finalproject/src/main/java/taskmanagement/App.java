@@ -41,16 +41,29 @@ public class App {
             // Manually remove the `0x` prefix from the hash, and remove each `-` from the salt for storage as hex.
 
             // user login
-            boolean isAdmin = login(manager);
+            boolean inPage = true;
+            while (inPage) {
+                boolean isAdmin = login(manager);
 
-            if (isAdmin) {
-                adminView(manager);
-            } else {
-                userView(manager);
+                if (isAdmin) {
+                    adminView(manager);
+                } else {
+                    userView(manager);
+                }
+                logout(manager);
+                
+                // once view is over (logout option)
+                wipe();
+                System.out.println("Enter action:");
+                switch(prompt("1: Login\n2: Exit\n", 2)) {
+                    case 1:
+                        break;
+                    case 2:
+                        inPage = false;
+                        break;
+                }
             }
             
-            // once view is over (logout option)
-            logout(manager);
             manager.close();
         } catch (SQLException e) {
             System.out.println(e.toString());
@@ -81,7 +94,7 @@ public class App {
             System.out.println("***********************************************\n");
 
             if (attempts > 0) {
-                System.out.println("Invalid username or password! Please try again.\n");
+                System.out.println("Invalid username or password! Please try again. (attempts: " + attempts + ")\n");
             }
 
             System.out.println("Enter username:");
