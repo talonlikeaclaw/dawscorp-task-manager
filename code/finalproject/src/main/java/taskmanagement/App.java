@@ -378,6 +378,8 @@ public class App {
                         System.err.println("\nTicket not modified!\n");
                         System.err.println(e.getMessage());
                     }
+                    messageDelay(WAIT_TIME);
+                    break;
             }
         }
     }
