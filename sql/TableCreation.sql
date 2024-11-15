@@ -129,6 +129,7 @@ SELECT t.ticket_id    AS id,
        ty.ticket_type AS type,
        tm.team_name,
        st.status_type AS status,
+       t.gitbranch,
        sp.sprint_name
 FROM task_management.tickets t
          JOIN task_management.users r ON t.reporter = r.username

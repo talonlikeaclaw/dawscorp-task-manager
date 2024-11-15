@@ -154,34 +154,42 @@ $$;
 -- Function for modifying a Ticket's attributes:
 CREATE OR REPLACE PROCEDURE task_management.modifyTicket(
     IN ticket_id_in task_management.tickets.ticket_id%type,
-    IN title_in task_management.tickets.title%type DEFAULT NULL,
-    IN description_in task_management.tickets.description%type DEFAULT NULL,
-    IN assignee_in task_management.tickets.assignee%type DEFAULT NULL,
-    IN gitbranch_in task_management.tickets.gitbranch%type DEFAULT NULL
+    IN title_in task_management.tickets.title%type,
+    IN description_in task_management.tickets.description%type,
+    IN assignee_in task_management.tickets.assignee%type,
+    IN gitbranch_in task_management.tickets.gitbranch%type
 )
     LANGUAGE plpgsql
 AS
 $$
 BEGIN
-    IF title_in IS NOT NULL THEN
+    IF title_in != 'NULL0' THEN
         UPDATE task_management.tickets
         SET title = title_in
         WHERE ticket_id = ticket_id_in;
     END IF;
 
-    IF description_in IS NOT NULL THEN
+    IF description_in IS NULL THEN
+        UPDATE task_management.tickets
+        SET description = description_in
+        WHERE ticket_id = ticket_id_in;
+    ELSEIF description_in != 'NULL0' THEN
         UPDATE task_management.tickets
         SET description = description_in
         WHERE ticket_id = ticket_id_in;
     END IF;
 
-    IF assignee_in IS NOT NULL THEN
+    IF assignee_in != 'NULL0' THEN
         UPDATE task_management.tickets
         SET assignee = assignee_in
         WHERE ticket_id = ticket_id_in;
     END IF;
 
-    IF gitbranch_in IS NOT NULL THEN
+    IF gitbranch_in IS NULL THEN
+        UPDATE task_management.tickets
+        SET gitbranch = gitbranch_in
+        WHERE ticket_id = ticket_id_in;
+    ELSEIF gitbranch_in != 'NULL0' THEN
         UPDATE task_management.tickets
         SET gitbranch = gitbranch_in
         WHERE ticket_id = ticket_id_in;
@@ -214,7 +222,7 @@ BEGIN
         FROM task_management.status
         WHERE status_type = 'IN-PROGRESS';
 
-        SELECT DISTINCT status_id, gitbranch, assignee
+        SELECT DISTINCT gitbranch, assignee
         INTO ticket_gitbranch, ticket_assignee
         FROM task_management.tickets
         WHERE ticket_id = ticket_in;
@@ -245,9 +253,13 @@ CREATE OR REPLACE PROCEDURE task_management.deleteTicket(
 AS
 $$
 BEGIN
-    DELETE
-    FROM task_management.tickets
-    WHERE ticket_id = ticket_id_in;
+    IF ticket_id_in IN (SELECT ticket_id FROM task_management.tickets) THEN
+        DELETE
+        FROM task_management.tickets
+        WHERE ticket_id = ticket_id_in;
+    ELSE
+        RAISE EXCEPTION 'Ticket not found!';
+    END IF;
 END;
 $$;
 
