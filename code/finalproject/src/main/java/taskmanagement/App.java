@@ -157,7 +157,7 @@ public class App {
      */
     private static void registerUser(SQLManager manager) throws SQLException {
         wipe();
-        
+
         System.out.println("\nStarting user registration process:");
         // username
         System.out.println("\nEnter username: ");
@@ -401,8 +401,7 @@ public class App {
         ResultSet teams = manager.getTeams();
         
         // assignee
-        System.out.println("\nUsers:\n");
-        printResultSet(users);
+
         System.out.println("\nEnter assignee username: ");
         String assignee_in = reader.next();
         // label
@@ -635,12 +634,70 @@ public class App {
             System.out.print("\n");
         }
     }
+    
+    /**
+     * Prints User table
+     * 
+     * @param manager SQLManager object
+     */
+    private static void printUsers(SQLManager manager) {
+        try {
+            ResultSet users = manager.getUsers();
+            System.out.println("\nUsers:\n");
+            printResultSet(users);
+        } catch (SQLException e) {
+            printRed("User table failed to load!");
+            printRed(e.getMessage());
+        }
+    }
 
-    // TODO - create methods for printing each type of table
-
-    // private static void printUsers(SQLManager manager) {
-    //     ResultSet users = manager.getUsers();
-    // }
+    /**
+     * Prints Tickets table
+     * 
+     * @param manager SQLManager object
+     */
+    private static void printTickets(SQLManager manager) {
+        try {
+            ResultSet tickets = manager.getTickets();
+            System.out.println("\nTickets:\n");
+            printResultSet(tickets);
+        } catch (SQLException e) {
+            printRed("Tickets table failed to load!");
+            printRed(e.getMessage());
+        }
+    }
+    
+    /**
+     * Prints Sprints table
+     * 
+     * @param manager SQLManager object
+     */
+    private static void printSprints(SQLManager manager) {
+        try {
+            ResultSet sprints = manager.getSprints();
+            System.out.println("\nSprints:\n");
+            printResultSet(sprints);
+        } catch (SQLException e) {
+            printRed("Sprints table failed to load!");
+            printRed(e.getMessage());
+        }
+    }
+    
+    /**
+     * Prints Teams table
+     * 
+     * @param manager SQLManager object
+     */
+    private static void printTeams(SQLManager manager) {
+        try {
+            ResultSet teams = manager.getTeams();
+            System.out.println("\nTeams:\n");
+            printResultSet(teams);
+        } catch (SQLException e) {
+            printRed("Teams table failed to load!");
+            printRed(e.getMessage());
+        }
+    }
 
     /**
      * Wipes the console screen
