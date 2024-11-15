@@ -251,7 +251,7 @@ public class App {
             System.out.println("Admin view:");
             switch (promptOption("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
                 case 1:
-                    // viewSprints(manager)
+                    viewSprintsView(manager);
                 case 2:
                     viewTicketsView(manager);
                     break;
@@ -427,13 +427,17 @@ public class App {
         while (inPage) {
             wipe();
             printSprints(manager);
-            switch(promptOption("1: Go back.\n2: Edit sprints.\n", 2)) {
+            switch(promptOption("1: Go back.\n2: Edit sprints.\n3: View tickets per sprint.\n", 3)) {
                 case 1:
                     inPage = false;
                     break;
                 case 2:
                     editSprintsView(manager);
                     break;
+                case 3:
+                    // TODO tickets in each sprint
+                    break;
+
             }
         }
     }
@@ -561,7 +565,7 @@ public class App {
                 int sprint_in = promptInt();
 
         System.out.println("\nWhat woulds you like to happen to any uncompleted tickets?");
-        switch(promptOption("1: Move to next sprint for this team.\n2: Move to backlog", 2)) {
+        switch(promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
             case 1:
                 manager.completeSprintNext(sprint_in);
                 break;
@@ -843,7 +847,7 @@ public class App {
      * @return The priority string
      */
     private static String promptLabel() {
-        switch (promptOption("1: Low\n2: Medium\n3: High", 3)) {
+        switch (promptOption("1: Low\n2: Medium\n3: High\n", 3)) {
             case 1:
                 return "Low priority";
             case 2:
@@ -860,7 +864,7 @@ public class App {
      * @return The type ID
      */
     private static int promptType() {
-        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic", 4));
+        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic\n", 4));
     }
 
     /**
@@ -869,7 +873,7 @@ public class App {
      * @return The status ID
      */
     private static int promptStatus() {
-        return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3));
+        return (promptOption("1: To-do\n2: In Progress\n3: Completed\n", 3));
     }
 
     /**

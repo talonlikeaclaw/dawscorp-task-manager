@@ -330,6 +330,7 @@ BEGIN
 END;
 $$;
 
+-- TODO for both completes, they must check that the sprint was started
 -- Function to complete a sprint, all uncompleted tasks to next sprint
 CREATE OR REPLACE PROCEDURE task_management.completeSprintNext(
     IN sprint_id_in task_management.sprints.sprint_id%type
