@@ -138,7 +138,6 @@ CREATE OR REPLACE PROCEDURE task_management.createTicket(
     IN type_in task_management.tickets.type_id%type,
     IN team_in task_management.tickets.team_id%type,
     IN status_in task_management.tickets.status_id%type,
-    IN sprint_in task_management.tickets.sprint_id%type,
     IN gitbranch_in task_management.tickets.gitbranch%type
 )
     LANGUAGE plpgsql
@@ -147,7 +146,7 @@ $$
 BEGIN
     INSERT INTO task_management.tickets (reporter, assignee, label, title, description, type_id, team_id, status_id,
                                          sprint_id, gitbranch)
-    VALUES (reporter_in, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, sprint_in,
+    VALUES (reporter_in, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, NULL,
             gitbranch_in);
 END;
 $$;
@@ -158,7 +157,6 @@ CREATE OR REPLACE PROCEDURE task_management.modifyTicket(
     IN title_in task_management.tickets.title%type DEFAULT NULL,
     IN description_in task_management.tickets.description%type DEFAULT NULL,
     IN assignee_in task_management.tickets.assignee%type DEFAULT NULL,
-    IN sprint_id_in task_management.tickets.sprint_id%type DEFAULT NULL,
     IN gitbranch_in task_management.tickets.gitbranch%type DEFAULT NULL
 )
     LANGUAGE plpgsql
@@ -180,12 +178,6 @@ BEGIN
     IF assignee_in IS NOT NULL THEN
         UPDATE task_management.tickets
         SET assignee = assignee_in
-        WHERE ticket_id = ticket_id_in;
-    END IF;
-
-    IF sprint_id_in IS NOT NULL THEN
-        UPDATE task_management.tickets
-        SET sprint_id = sprint_id_in
         WHERE ticket_id = ticket_id_in;
     END IF;
 

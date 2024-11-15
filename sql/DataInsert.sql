@@ -35,9 +35,9 @@ VALUES ('db_kid', 'Alice Thompson', 'She/They', '@dbkid1928', 'db_kid@dawscorp.q
        ('2131651', 'Talon Dunbar', 'He/Him', '@talonlikeaclaw', 'talonlikeaclaw@dawscorp.qc.ca', FALSE, decode(
                'BD22C6EE7848E2133EC9D8427FFFE3656256676BE04CEF14C07BB91B68C78DAFF4A82106B63FAF928A4E7E41471038C4C0F9F0FD1280A0A169B44F4D7BE8198F',
                'hex'), decode('8645115091f320c20bd7744a83d3731a', 'hex')),
-       ('2343171', 'Alessandro Chiby', 'He/Him', '@alessandrochiby ', 'alessandro.chiby@dawscorp.qc.ca', FALSE, decode(
-               '',
-               'hex'), decode('', 'hex'));
+       ('2343171', 'Alessandro Chiby', 'He/Him', '@alessandrochiby', 'alessandro.chiby@dawscorp.qc.ca', FALSE, decode(
+               '7127D334C10483C96922921F0E4353C6FC5E919D2EAB0E98245F2DF9FBA8FBC389E75BB591429CC9ECA6DF3870BC10DDE24EEAFB85E44C742C438C07250EEEBB',
+               'hex'), decode('6bd44631b6f78a89bc0864beb75e271d', 'hex'));
 
 INSERT INTO task_management.teams(team_name)
 VALUES ('Infrastructure'),
@@ -74,18 +74,18 @@ VALUES (2, 3, 'SW 1', '2024-10-01', '2024-10-08'),
 
 INSERT INTO task_management.tickets(reporter, assignee, label, title, description, type_id, team_id, status_id,
                                     sprint_id)
-VALUES ('cparenteau', 'db_kid', 'High priority', 'Set up apache server', '', 1, 1, 3, 6),
-       ('db_kid', 'cparenteau', 'Medium priority', 'assess possible server side tools', '', 1, 1, 3, 6),
-       ('cparenteau', 'db_kid', 'Medium priority', 'Set up flash for backend', '', 1, 1, 3, 7),
-       ('cparenteau', 'db_kid', 'Low priority', 'Update apache server', '', 1, 1, 1, 10),
-       ('cparenteau', 'db_kid', 'Medium priority', 'Add load balancer', '', 1, 1, 1, 10),
-       ('db_kid', 'adeoyeF', 'High priority', 'Set up remote postgres server', '', 1, 1, 2, 9),
-       ('cparenteau', 'adeoyeF', 'High priority', 'Add roles and set up permissions', '', 1, 1, 2, 9),
-       ('adeoyeF', 'cparenteau', 'Medium priority', 'Set up Virtual Hosts for handling languages', '', 1, 1, 3, 9),
-       ('db_kid', 'cparenteau', 'Medium priority', 'Create RPC interface', '', 1, 1, 1, 10),
-       ('daksha', 'wiz_of_oz', 'High priority', 'Develop migration plan to cloud based infra', '', 1, 1, 2, NULL),
-       ('binary_ben', 'gll', 'High priority', 'Fix front end bug that causes 404', '', 2, 2, 2, 4),
-       ('gll', 'binary_ben', 'Medium priority', 'Write basic CRUD API', '', 1, 2, 2, 4),
-       ('gll', 'binary_ben', 'Medium priority', 'Write database connection manager', '', 1, 2, 2, 4),
-       ('gll', 'himi', 'High priority', 'Setup Gabriella''s laptop', '', 1, 4, 1, NULL),
-       ('daksha', 'himi', 'High priority', 'Assess system security', '', 1, 4, 2, NULL);
+VALUES ('cparenteau', 'db_kid', 'High priority', 'Set up apache server', 'Set up apache server', 1, 1, 3, 6),
+       ('db_kid', 'cparenteau', 'Medium priority', 'assess possible server side tools', 'assess possible server side tools', 1, 1, 3, 6),
+       ('cparenteau', 'db_kid', 'Medium priority', 'Set up flash for backend', 'Set up flash for backend', 1, 1, 3, 7),
+       ('cparenteau', 'db_kid', 'Low priority', 'Update apache server', 'Update apache server', 1, 1, 1, 10),
+       ('cparenteau', 'db_kid', 'Medium priority', 'Add load balancer', 'Add load balancer', 1, 1, 1, 10),
+       ('db_kid', 'adeoyeF', 'High priority', 'Set up remote postgres server', 'Set up remote postgres server', 1, 1, 2, 9),
+       ('cparenteau', 'adeoyeF', 'High priority', 'Add roles and set up permissions', 'Add roles and set up permissions', 1, 1, 2, 9),
+       ('adeoyeF', 'cparenteau', 'Medium priority', 'Set up Virtual Hosts for handling languages', 'Set up Virtual Hosts for handling languages', 1, 1, 3, 9),
+       ('db_kid', 'cparenteau', 'Medium priority', 'Create RPC interface', 'Create RPC interface', 1, 1, 1, 10),
+       ('daksha', 'wiz_of_oz', 'High priority', 'Develop migration plan to cloud based infra', 'Develop migration plan to cloud based infra', 1, 1, 2, NULL),
+       ('binary_ben', 'gll', 'High priority', 'Fix front end bug that causes 404', 'Fix front end bug that causes 404', 2, 2, 2, 4),
+       ('gll', 'binary_ben', 'Medium priority', 'Write basic CRUD API', 'Write basic CRUD API', 1, 2, 2, 4),
+       ('gll', 'binary_ben', 'Medium priority', 'Write database connection manager', 'Write database connection manager', 1, 2, 2, 4),
+       ('gll', 'himi', 'High priority', 'Setup Gabriella''s laptop', 'Setup Gabriella''s laptop', 1, 4, 1, NULL),
+       ('daksha', 'himi', 'High priority', 'Assess system security', 'Assess system security', 1, 4, 2, NULL);

@@ -32,8 +32,12 @@ public class SQLManager {
      * @throws SQLException In case conn cannot be closed
      */
     public void close() throws SQLException {
-        this.result.close();
-        this.statement.close();
+        if (this.result != null) {
+            this.result.close();
+        }
+        if (this.statement != null) {
+            this.statement.close();
+        }
         this.conn.close();
     }
 
@@ -298,7 +302,6 @@ public class SQLManager {
      * @param typeId      the id of the type (1, 2, 3, 4)
      * @param teamId      the team's id (1, 2, 3, 4)
      * @param statusId    the id of the status (1, 2, 3)
-     * @param sprintId    the id of the sprint
      * @param gitBranch   the associated git branch
      * @throws SQLException
      */
@@ -311,20 +314,22 @@ public class SQLManager {
             int typeId,
             int teamId,
             int statusId,
-            int sprintId,
             String gitBranch) throws SQLException {
-        String call = "call task_management.createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String call = "call task_management.createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
             stmt.setString(3, label);
-            stmt.setString(4, title);
+            stmt.setString(4, title); //FIXME title not working?
             stmt.setString(5, description);
             stmt.setInt(6, typeId);
-            stmt.setInt(7, teamId);
+            if (teamId > 0) {
+                stmt.setInt(7, teamId);
+            } else {
+                stmt.setNull(7, Types.INTEGER);
+            }
             stmt.setInt(8, statusId);
-            stmt.setInt(9, sprintId);
-            stmt.setString(10, gitBranch);
+            stmt.setString(9, gitBranch);
             stmt.execute();
         }
     }
@@ -400,7 +405,6 @@ public class SQLManager {
      * @param title       the new title of the ticket
      * @param description the new ticket description
      * @param assignee    the username of the new assignee
-     * @param sprintId    the new sprintId associated
      * @param gitBranch   the new git branch
      * @throws SQLException
      */
@@ -409,9 +413,8 @@ public class SQLManager {
             String title,
             String description,
             String assignee,
-            Integer sprintId, // need wrapper class for null check
             String gitBranch) throws SQLException {
-        String call = "call task_management.modifyTicket(?, ?, ?, ?, ?, ?)";
+        String call = "call task_management.modifyTicket(?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setInt(1, ticketId);
 
@@ -433,16 +436,10 @@ public class SQLManager {
                 stmt.setNull(4, Types.VARCHAR);
             }
 
-            if (sprintId != null) {
-                stmt.setInt(5, sprintId);
-            } else {
-                stmt.setNull(5, Types.INTEGER);
-            }
-
             if (gitBranch != null) {
-                stmt.setString(6, gitBranch);
+                stmt.setString(5, gitBranch);
             } else {
-                stmt.setNull(6, Types.VARCHAR);
+                stmt.setNull(5, Types.VARCHAR);
             }
 
             stmt.execute();

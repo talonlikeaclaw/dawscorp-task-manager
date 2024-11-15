@@ -122,15 +122,14 @@ DROP VIEW IF EXISTS task_management.ticket_view;
 CREATE VIEW task_management.ticket_view AS
 SELECT t.ticket_id    AS id,
        t.title        AS ticket_title,
+       t.description  AS description,
        r.full_name    AS reporter_name,
        a.full_name    AS assignee_name,
        t.label,
        ty.ticket_type AS type,
        tm.team_name,
        st.status_type AS status,
-       sp.sprint_name,
-       sp.start_date  AS sprint_start_date,
-       sp.end_date    AS sprint_end_date
+       sp.sprint_name
 FROM task_management.tickets t
          JOIN task_management.users r ON t.reporter = r.username
          LEFT JOIN task_management.users a ON t.assignee = a.username
