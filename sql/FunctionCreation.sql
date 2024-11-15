@@ -214,7 +214,7 @@ BEGIN
         FROM task_management.status
         WHERE status_type = 'IN-PROGRESS';
 
-        SELECT DISTINCT status_id, gitbranch, assignee
+        SELECT DISTINCT gitbranch, assignee
         INTO ticket_gitbranch, ticket_assignee
         FROM task_management.tickets
         WHERE ticket_id = ticket_in;
@@ -245,9 +245,13 @@ CREATE OR REPLACE PROCEDURE task_management.deleteTicket(
 AS
 $$
 BEGIN
-    DELETE
-    FROM task_management.tickets
-    WHERE ticket_id = ticket_id_in;
+    IF ticket_id_in IN (SELECT ticket_id FROM task_management.tickets) THEN
+        DELETE
+        FROM task_management.tickets
+        WHERE ticket_id = ticket_id_in;
+    ELSE
+        RAISE EXCEPTION 'Ticket not found!';
+    END IF;
 END;
 $$;
 

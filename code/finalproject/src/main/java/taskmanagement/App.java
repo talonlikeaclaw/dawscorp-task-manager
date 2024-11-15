@@ -108,7 +108,7 @@ public class App {
             System.out.println("***********************************************\n");
 
             if (attempts > 0) {
-                System.out.println("Invalid username or password! Please try again. (attempts: " + attempts + ")\n");
+                printRed("Invalid username or password! Please try again. (attempts: " + attempts + ")\n");
             }
 
             System.out.println("Enter username:");
@@ -125,11 +125,9 @@ public class App {
 
         wipe();
         if (isAdmin) {
-            System.out.println("Authenticated as admin.");
-            System.out.println("Login successful! Welcome " + currentUsername + "!\n");
-        } else {
-            System.out.println("\nLogin successful! Welcome " + currentUsername + "!\n");
+            System.out.println("Authenticated as admin.\n");
         }
+        printGreen("Login successful! Welcome " + currentUsername + "!\n");
         manager.setActive(currentUsername);
 
         messageDelay(WAIT_TIME);
@@ -204,7 +202,7 @@ public class App {
         System.out.println("\nAre these details correct?");
         if (promptYesNo()) {
             manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
-            System.out.println("\nUser registered successfully!");
+            printGreen("\nUser registered successfully!");
             messageDelay(WAIT_TIME);
         } else {
             printRed("Registration cancelled.");
@@ -229,12 +227,12 @@ public class App {
             System.out.println("Confirm password: ");
             String confirmPassword = new String(console.readPassword());
             if (!newPassword.equals(confirmPassword)) {
-                System.out.println("Invalid password! Going back.");
+                printRed("Invalid password! Going back.");
                 messageDelay(WAIT_TIME);
                 return;
             }
             manager.updatePassword(currentUsername, confirmPassword);
-            System.out.println("Password updated succesdfully!");
+            printGreen("Password updated succesdfully!");
             messageDelay(WAIT_TIME);
         } else {
             printRed("Password incorrect! Please try again.");
@@ -257,7 +255,7 @@ public class App {
                 case 1:
                     // viewSprints(manager)
                 case 2:
-                    viewTickets(manager);
+                    viewTicketsView(manager);
                     break;
                 case 3:
                     registerUser(manager);
@@ -287,7 +285,7 @@ public class App {
                 case 1:
                     // viewSprints(manager);
                 case 2:
-                    viewTickets(manager);
+                    viewTicketsView(manager);
                     break;
                 case 3:
                     updatePassword(manager);
@@ -305,7 +303,7 @@ public class App {
      * @param manager SQLManager object being passed around to get results
      * @throws SQLException
      */
-    private static void viewTickets(SQLManager manager) throws SQLException {
+    private static void viewTicketsView(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
             wipe();
@@ -315,7 +313,7 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
-                    editTickets(manager);
+                    editTicketsView(manager);
                     break;
             }
         }
@@ -327,7 +325,7 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void editTickets(SQLManager manager) throws SQLException {
+    private static void editTicketsView(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
             wipe();
@@ -343,43 +341,61 @@ public class App {
                     System.out.println("\nCreate Ticket:");
                     try {
                         addTicket(manager);
-                        System.out.println("\nTicket added successfully!\n");
+                        printGreen("\nTicket added successfully!\n");
+                        messageDelay(WAIT_TIME);
                     } catch (SQLException e) {
                         printRed("\nTicket not added!\n");
                         printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
                     }
-                    messageDelay(WAIT_TIME);
                     break;
                 case 3:
                     try {
                         System.out.println("\nEnter ticket id:");
                         manager.startTicket(promptInt());
-                        System.out.println("\nTicket started!\n");
+                        printGreen("\nTicket started!\n");
+                        messageDelay(WAIT_TIME);
                     } catch (SQLException e) {
                         printRed("\nInvalid ticket id\n");
+                        messageDelay(WAIT_TIME * 2);
                     }
-                    messageDelay(WAIT_TIME);
                     break;
                 case 4:
                     try {
                         System.out.println("\nEnter ticket id:");
                         manager.completeTicket(promptInt());
-                        System.out.println("\nTicket completed!\n");
+                        printGreen("\nTicket completed!\n");
+                        messageDelay(WAIT_TIME);
                     } catch (SQLException e) {
                         printRed("\nInvalid ticket id\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
                     }
-                    messageDelay(WAIT_TIME);
                     break;
                 case 5:
-                    System.out.println("\nModify Ticket:");
+                    System.out.println("\nModify ticket:");
                     try {
                         modifyTicket(manager);
-                        System.out.println("\nTicket modified successfully!\n");
+                        printGreen("\nTicket modified successfully!\n");
+                        messageDelay(WAIT_TIME);
                     } catch (SQLException e) {
                         printRed("\nTicket not modified!\n");
                         printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
                     }
-                    messageDelay(WAIT_TIME);
+                    break;
+                case 6:
+                    System.out.println("\nDelete ticket:");
+                    try {
+                        deleteTicket(manager);
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nInvalid ticket id\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    break;
+                case 7:
                     break;
             }
         }
@@ -481,6 +497,26 @@ public class App {
     }
 
     /**
+     * Deletes a chosen ticket
+     * 
+     * @param manager
+     * @throws SQLException
+     */
+    private static void deleteTicket(SQLManager manager) throws SQLException {
+        // ticket
+        System.out.println("\nEnter ticket id: ");
+        int ticket_in = promptInt();
+
+        System.out.println("\nAre you sure?");
+        if (promptYesNo()) {
+            manager.dropTicket(ticket_in);
+            printGreen("\nTicket deleted successfully!\n");
+        } else {
+            System.out.println("\nBacking out.\n");
+        }
+    }
+
+    /**
      * Ensures user response is a valid option
      * 
      * @param question  The question to be asked
@@ -490,20 +526,24 @@ public class App {
     private static int prompt(String question, int optionCap) {
         int value = 0;
         boolean invalidValue = true;
-        System.out.println("\n" + question);
+
+        if (!question.equals("")) {
+            System.out.println("\n" + question);
+        }
+
         while (invalidValue) {
             System.out.print("> ");
             try {
                 int pendingValue = reader.nextInt();
-                reader.nextLine(); // bug fix
-                if (pendingValue >= 1 && pendingValue <= optionCap) {
+                reader.nextLine();
+                if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
                     value = pendingValue;
                     invalidValue = false;
                 } else {
-                    System.out.println("Invalid Input!");
+                    printRed("Invalid Input!");
                 }
             } catch (InputMismatchException e) {
-                System.out.println("Illegal Input!");
+                printRed("Illegal Input!");
                 reader.next();
             }
         }
@@ -525,18 +565,7 @@ public class App {
      * @return Int
      */
     private static int promptInt() {
-        int value = 0;
-        boolean invalidValue = true;
-        while (invalidValue) {
-            try {
-                value = reader.nextInt();
-                invalidValue = false;
-            } catch (InputMismatchException e) {
-                System.out.println("Illegal Input!");
-                reader.next();
-            }
-        }
-        return value;
+        return prompt("", 0);
     }
 
     /**
@@ -689,11 +718,24 @@ public class App {
         }
     }
 
+    
     /**
      * Wipes the console screen
      */
     private static void wipe() {
         System.out.print("\033[H\033[2J");
+    }
+
+    /**
+     * Prints message in color
+     * 
+     * @param color Color of message
+     * @param message Message to be printed
+     */
+    private static void printColor(String color, String message) {
+        final String ANSI_RESET = "\u001B[0m";
+
+        System.out.println(color + message + ANSI_RESET);
     }
 
     /**
@@ -703,9 +745,17 @@ public class App {
      */
     private static void printRed(String message) {
         final String ANSI_RED = "\u001B[31m";
-        final String ANSI_RESET = "\u001B[0m";
+        printColor(ANSI_RED, message);
+    }
 
-        System.err.println(ANSI_RED + message + ANSI_RESET);
+    /**
+     * Prints in greem
+     * 
+     * @param message String message to be printed in red
+     */
+    private static void printGreen(String message) {
+        final String ANSI_GREEN = "\u001B[32m";
+        printColor(ANSI_GREEN, message);
     }
 
     /**
