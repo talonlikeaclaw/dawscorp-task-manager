@@ -59,6 +59,22 @@ BEGIN
 END;
 $$;
 
+-- Function for updating user's hash and salt
+CREATE OR REPLACE PROCEDURE task_management.updatePassword(
+    username_in task_management.users.username%type,
+    hash_in task_management.users.hash%type,
+    salt_in task_management.users.salt%type
+)
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    UPDATE task_management.users
+    SET hash = hash_in, salt = salt_in
+    WHERE username = username_in;
+END;
+$$;
+
 -- Function for authenticating admins:
 -- Checks to see if User is part of IT Admin team.
 CREATE OR REPLACE FUNCTION task_management.authenticate_admin(

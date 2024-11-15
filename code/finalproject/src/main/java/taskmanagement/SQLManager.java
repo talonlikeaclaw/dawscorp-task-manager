@@ -230,6 +230,25 @@ public class SQLManager {
     }
 
     /**
+     * Function for updating your password in the database.
+     * 
+     * @param username the user to update the password of's username
+     * @param password the password they are changing to
+     * @throws SQLException
+     */
+    public void updatePassword(String username, String password) throws SQLException {
+        byte[] salt = pass.generateSalt();
+        byte[] hash = pass.hashPassword(password.toCharArray(), salt);
+        String call = "call task_management.updatePassword(?, ?, ?)";
+        try (CallableStatement stmt = this.conn.prepareCall(call)) {
+            stmt.setString(1, username);
+            stmt.setBytes(2, hash);
+            stmt.setBytes(3, salt);
+            stmt.execute();
+        }
+    }
+
+    /**
      * Function for creating a new user
      * 
      * @param username       the username of the user
