@@ -103,7 +103,8 @@ java App
 - **Automatic Ticket Description**
   - Ticket description automatically populates with ticket title.
 - **Flexible Assignment**
-  - Tickets can be assigned to assignees and reporters, and/or teams.
+  - Tickets are automatically assigned reporters.
+  - Reporter can assign assignee and team to ticket.
 
 ---
 
