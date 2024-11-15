@@ -72,7 +72,7 @@ Execute the SQL scripts in your database client **in the following order**:
 cd ../code/finalproject/src/main/java/taskmanagement/
 ```
 
-- Compile the mail file:
+- Compile the main application file:
 
 ```bash
 javac App.java
