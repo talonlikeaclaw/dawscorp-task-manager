@@ -3,6 +3,9 @@ package taskmanagement;
 import java.sql.*;
 import java.util.Properties;
 import java.util.Scanner;
+
+import org.postgresql.translation.messages_ja;
+
 import java.io.Console;
 
 import java.util.ArrayList;
@@ -451,10 +454,109 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
+                    System.out.println("\nCreate Sprint:");
+                    try {
+                        addSprint(manager);
+                        printGreen("\nSprint added successfully!\n");
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint not added!\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    break;
                 case 3:
+                    try {
+                        System.out.println("\nStart sprint:");
+                        startSprint(manager);
+                        printGreen("\nSprint started!\n");
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint could not be started\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                    break;
                 case 4:
+                    try {
+                        System.out.println("\nComplete sprint:");
+                        completeSprint(manager);
+                        printGreen("\nSprint completed!\n");
+                        messageDelay(WAIT_TIME);
+                    } catch (SQLException e) {
+                        printRed("\nSprint could not be completed\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
+                break;
                 case 5:
             }
+        }
+    }
+
+    /**
+     * Create a sprint
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void addSprint(SQLManager manager) throws SQLException {
+        
+        // name
+        System.out.println("\nEnter sprint name: ");
+        String name_in = promptNonNull();
+        // team
+        printTeams(manager);
+        System.out.println("\nEnter team id: ");
+        int team_in = promptInt();
+
+        manager.createSprint(
+            team_in, 
+            name_in);
+    }
+
+    /**
+     * Start a sprint
+     * Sets the start date to current date and end date to {duration} days from now
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void startSprint(SQLManager manager) throws SQLException {
+
+        // sprint
+        System.out.println("\nEnter sprint id: ");
+        int sprint_in = promptInt();
+        // duration
+        System.out.println("\nEnter duration (in days): ");
+        int duration_in = promptInt();
+
+        manager.startSprint(
+            sprint_in, 
+            duration_in);
+    }
+
+    /**
+     * Complete a chosen sprint with 2 different options: 
+     * move uncompelted children to backlog or move them to the next sprint
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void completeSprint(SQLManager manager) throws SQLException {
+
+        // sprint
+                System.out.println("\nEnter sprint id: ");
+                int sprint_in = promptInt();
+
+        System.out.println("\nWhat woulds you like to happen to any uncompleted tickets?");
+        switch(promptOption("1: Move to next sprint for this team.\n2: Move to backlog", 2)) {
+            case 1:
+                manager.completeSprintNext(sprint_in);
+                break;
+            case 2:
+                manager.completeSprintNull(sprint_in);
+                break;
         }
     }
 
@@ -485,7 +587,7 @@ public class App {
         // team
         printTeams(manager);
         System.out.println("\nEnter team id: ");
-        int team_in = promptInt(); // enter valid id function
+        int team_in = promptInt();
         // status
         System.out.println("\nEnter status: ");
         int status_in = promptStatus();
