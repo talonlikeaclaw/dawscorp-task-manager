@@ -403,6 +403,16 @@ public class App {
                     }
                     break;
                 case 7:
+                    System.out.println("\nAdd ticket to sprint:");
+                    try {
+                        addTicketToSprint(manager);
+                        messageDelay(WAIT_TIME);
+                        printGreen("\nTicket added to sprint successfully!\n");
+                    } catch (SQLException e) {
+                        printRed("\nTicket could not be added!\n");
+                        printRed(e.getMessage());
+                        messageDelay(WAIT_TIME * 2);
+                    }
                     break;
             }
         }
@@ -523,7 +533,30 @@ public class App {
         }
     }
 
+    /**
+     * Adds ticket to sprint
+     * 
+     * @param manager SQLManager object
+     * @throws SQLException
+     */
+    private static void addTicketToSprint(SQLManager manager) throws SQLException {
+        // ticket
+        System.out.println("\nEnter ticket id: ");
+        int ticket_in = promptInt();
 
+        // sprint
+        printSprints(manager);
+        System.out.println("\nEnter sprint id: ");
+        int sprint_in = promptInt();
+
+        manager.addTicketToSprint(sprint_in, ticket_in);
+    }
+
+    /**
+     * General prompt to get user input
+     * 
+     * @return String of user input
+     */
     private static String prompt() {
         System.out.print("> ");
         return reader.nextLine();
@@ -559,7 +592,6 @@ public class App {
                 
             } catch (NumberFormatException e) {
                 printRed("Illegal Input!");
-                reader.next(); // bug fix
             }
         }
         return value;
@@ -577,6 +609,8 @@ public class App {
         }
         return input;
     }
+
+    // TODO promptPassword
 
     /**
      * Gets a yes or answer from the user
