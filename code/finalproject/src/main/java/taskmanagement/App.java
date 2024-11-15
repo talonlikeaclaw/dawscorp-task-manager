@@ -11,7 +11,7 @@ import java.util.ArrayList;
 public class App {
     private static Scanner reader;
     private static String currentUsername; // to be assigned as the current user
-    private static final int WAIT_TIME = WAIT_TIME;
+    private static final int WAIT_TIME = 2000;
 
     public static void main(String[] args) {
         // TODO remove
@@ -336,14 +336,12 @@ public class App {
         // assignee
         ResultSet users = manager.getUsers();
         ResultSet teams = manager.getTeams();
-        ResultSet sprints = manager.getSprints();
         printResultSet(users);
         System.out.println("\nEnter assignee username: ");
-        String assignee_in = reader.nextLine().split(" ")[0];
+        String assignee_in = reader.next();
         // label
         System.out.println("\nEnter label priority: ");
         String label_in = promptLabel();
-        reader.nextLine();
         // title
         System.out.println("\nEnter title: ");
         String title_in = reader.nextLine();
@@ -363,12 +361,18 @@ public class App {
         int status_in = promptStatus();
         // branch
         System.out.println("\nEnter git branch: ");
-        String branch_in = reader.nextLine().split(" ")[0];
+        String branch_in = reader.nextLine();
         reader.nextLine();
 
-        manager.createTicket(currentUsername, assignee_in, label_in, title_in, description_in, type_in, team_in,
-                status_in, branch_in);
-
+        manager.createTicket(
+            currentUsername, 
+            assignee_in, 
+            label_in, 
+            title_in, 
+            description_in, 
+            type_in, 
+            team_in,status_in, 
+            branch_in);
     }
 
     /**
