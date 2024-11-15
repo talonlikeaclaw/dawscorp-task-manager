@@ -11,6 +11,7 @@ import java.util.ArrayList;
 public class App {
     private static Scanner reader;
     private static String currentUsername; // to be assigned as the current user
+    private static final int WAIT_TIME = WAIT_TIME;
 
     public static void main(String[] args) {
         // TODO remove
@@ -99,7 +100,7 @@ public class App {
         }
         manager.setActive(currentUsername);
 
-        messageDelay(2000);
+        messageDelay(WAIT_TIME);
         return isAdmin;
     }
 
@@ -113,7 +114,7 @@ public class App {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
         System.out.println("See you next time " + currentUsername + "!");
-        messageDelay(2000);
+        messageDelay(WAIT_TIME);
     }
 
     /**
@@ -149,7 +150,7 @@ public class App {
         String confirmPassword = new String(console.readPassword());
         if (!password.equals(confirmPassword)) {
             System.out.println("Passwords do not match. Registration cancelled.");
-            messageDelay(2000);
+            messageDelay(WAIT_TIME);
             return;
         }
         // teamm id
@@ -172,10 +173,10 @@ public class App {
         if (confirmation.equalsIgnoreCase("yes")) {
             manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
             System.out.println("\nUser registered successfully!");
-            messageDelay(2000);
+            messageDelay(WAIT_TIME);
         } else {
             System.out.println("Registration cancelled.");
-            messageDelay(2000);
+            messageDelay(WAIT_TIME);
         }
     }
 
@@ -197,15 +198,15 @@ public class App {
             String confirmPassword = new String(console.readPassword());
             if (!newPassword.equals(confirmPassword)) {
                 System.out.println("Invalid password! Going back.");
-                messageDelay(2000);
+                messageDelay(WAIT_TIME);
                 return;
             }
             manager.updatePassword(currentUsername, confirmPassword);
             System.out.println("Password updated succesdfully!");
-            messageDelay(2000);
+            messageDelay(WAIT_TIME);
         } else {
             System.out.println("Password incorrect! Please try again.");
-            messageDelay(2000);
+            messageDelay(WAIT_TIME);
         }
     }
 
@@ -314,7 +315,7 @@ public class App {
                         System.err.println("\nTicket not added!\n");
                         System.err.println(e.getMessage());
                     }
-                    messageDelay(2000);
+                    messageDelay(WAIT_TIME);
                     break;
                 case 3:
                     try {
@@ -324,7 +325,7 @@ public class App {
                     } catch (SQLException e) {
                         System.err.println("\nInvalid ticket id\n");
                     }
-                    messageDelay(2000);
+                    messageDelay(WAIT_TIME);
                     break;
             }
         }
