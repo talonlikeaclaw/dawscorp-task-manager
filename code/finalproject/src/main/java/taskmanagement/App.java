@@ -304,12 +304,18 @@ public class App {
         while (inPage) {
             wipe();
             printTickets(manager);
-            switch (promptOption("1: Go back.\n2: Edit tickets.\n", 2)) {
+            switch (promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4)) {
                 case 1:
                     inPage = false;
                     break;
                 case 2:
                     editTicketsView(manager);
+                    break;
+                case 3:
+                    viewTicketsForSprint(manager);
+                    break;
+                case 4:
+                    viewTicketsWithoutSprint(manager);
                     break;
             }
         }
