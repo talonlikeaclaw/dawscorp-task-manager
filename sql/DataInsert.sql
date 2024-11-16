@@ -88,4 +88,32 @@ VALUES ('cparenteau', 'db_kid', 'High priority', 'Set up apache server', 'Set up
        ('gll', 'binary_ben', 'Medium priority', 'Write basic CRUD API', 'Write basic CRUD API', 1, 2, 2, 4, NULL),
        ('gll', 'binary_ben', 'Medium priority', 'Write database connection manager', 'Write database connection manager', 1, 2, 2, 4, 'dev/postgres'),
        ('gll', 'himi', 'High priority', 'Setup Gabriella''s laptop', 'Setup Gabriella''s laptop', 1, 4, 1, NULL, 'dotfiles'),
-       ('daksha', 'himi', 'High priority', 'Assess system security', 'Assess system security', 1, 4, 2, NULL);
+       ('daksha', 'himi', 'High priority', 'Assess system security', 'Assess system security', 1, 4, 2, NULL, NULL);
+
+-- Index creation:
+-- UsersTeams table indices:
+DROP INDEX IF EXISTS user_team_username_index;
+CREATE INDEX user_team_username_index
+ON task_management.user_team (username);
+
+DROP INDEX IF EXISTS user_team_team_id_index;
+CREATE INDEX user_team_team_id_index
+ON task_management.user_team (team_id);
+
+-- Sprints table indices:
+DROP INDEX IF EXISTS sprints_team_id_index;
+CREATE INDEX sprints_team_id_index
+ON task_management.sprints (team_id);
+
+DROP INDEX IF EXISTS sprints_status_id_index;
+CREATE INDEX sprints_status_id_index
+ON task_management.sprints (status_id);
+
+-- Tickets table indices:
+DROP INDEX IF EXISTS tickets_sprint_id_index;
+CREATE INDEX tickets_sprint_id_index
+ON task_management.tickets (sprint_id);
+
+DROP INDEX IF EXISTS tickets_type_id_index;
+CREATE INDEX tickets_type_id_index
+ON task_management.tickets (type_id);
