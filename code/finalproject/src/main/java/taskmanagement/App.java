@@ -445,15 +445,15 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsForSprint(SQLManager manager) {
-        System.out.println("\nEnter sprint ID:");
+        System.out.println("\nEnter sprint id:");
         int sprintId = promptInt();
         try (ResultSet rs = manager.getTicketsBySprint(sprintId)) {
             if (!rs.isBeforeFirst()) {
-                printRed("\nNo tickets found for sprint ID: " + sprintId);
+                printRed("\nNo tickets found for sprint id: " + sprintId);
                 messageDelay(WAIT_TIME);
             } else {
                 wipe();
-                printGreen("\nTickets for sprint ID: " + sprintId + "\n");
+                printGreen("Tickets for sprint id: " + sprintId + "\n");
                 printResultSet(rs);
                 waitForEnter("\nPress Enter to close.");
                 rs.close();
@@ -472,11 +472,11 @@ public class App {
     private static void viewTicketsWithoutSprint(SQLManager manager) {
         try (ResultSet rs = manager.getTicketsWithoutSprint()) {
             if (!rs.isBeforeFirst()) {
-                printRed("\nNo tickets found without sprint ID");
+                printRed("\nNo tickets found without sprint id");
                 messageDelay(WAIT_TIME);
             } else {
                 wipe();
-                printGreen("\nTickets without sprint ID:\n");
+                printGreen("Tickets without sprint id:\n");
                 printResultSet(rs);
                 waitForEnter("\nPress Enter to close.");
                 rs.close();
