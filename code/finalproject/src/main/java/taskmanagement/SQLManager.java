@@ -8,6 +8,7 @@ import java.util.Properties;
  * Access through set functions
  */
 public class SQLManager {
+    // private static final String URL ="jdbc:postgresql://192.168.0.140:5432/dawscorp";
     private static final String URL = "jdbc:postgresql://cspostgres.dawsoncollege.qc.ca/task-management";
     private Connection conn;
     private PasswordManager pass;
@@ -208,15 +209,16 @@ public class SQLManager {
     }
 
     /**
-     * Uses the createUser method as a helper for registering user with plain password
+     * Uses the createUser method as a helper for registering user with plain
+     * password
      * 
-     * @param username the user's username
-     * @param fullName the user's full name
-     * @param pronouns the user's pronouns
+     * @param username       the user's username
+     * @param fullName       the user's full name
+     * @param pronouns       the user's pronouns
      * @param gitlabUsername the user's gitlab username
-     * @param email the user's commpany email
-     * @param plainPassword the users password in plain text
-     * @param teamId the user's team id
+     * @param email          the user's commpany email
+     * @param plainPassword  the users password in plain text
+     * @param teamId         the user's team id
      * @throws SQLException
      */
     public void registerUser(
@@ -365,6 +367,32 @@ public class SQLManager {
     }
 
     /**
+     * Retrieves all tickets associated with a specific sprint
+     * 
+     * @param sprintId the ID of the sprint
+     * @return a ResultSet containing the tickets for the given sprint
+     * @throws SQLException
+     */
+    public ResultSet getTicketsBySprint(int sprintId) throws SQLException {
+        String query = "select * from task_management.ticket_view where sprint_id = ? order by(id)";
+        PreparedStatement stmt = conn.prepareStatement(query);
+        stmt.setInt(1, sprintId);
+        return stmt.executeQuery();
+    }
+
+    /**
+     * Retrieves all tickets associated without a sprint
+     * 
+     * @return a ResultSet containing the tickets without a sprint
+     * @throws SQLException
+     */
+    public ResultSet getTicketsWithoutSprint() throws SQLException {
+        String query = "select * from task_management.ticket_view where sprint_id is null order by(id)";
+        PreparedStatement stmt = conn.prepareStatement(query);
+        return stmt.executeQuery();
+    }
+
+    /**
      * Function for starting a Ticket
      * Sets the status to IN-PROGRESS
      * 
@@ -422,7 +450,7 @@ public class SQLManager {
             stmt.setString(3, description);
             stmt.setString(4, assignee);
             stmt.setString(5, gitBranch);
-            
+
             stmt.execute();
         }
     }
