@@ -444,7 +444,7 @@ public class App {
         try (ResultSet rs = manager.getTicketsBySprint(sprintId)) {
             if (!rs.isBeforeFirst()) {
                 printRed("\nNo tickets found for sprint ID: " + sprintId);
-                messageDelay(WAIT_TIME * 2);
+                messageDelay(WAIT_TIME);
             } else {
                 wipe();
                 printGreen("\nTickets for sprint ID: " + sprintId + "\n");
@@ -467,7 +467,7 @@ public class App {
         try (ResultSet rs = manager.getTicketsWithoutSprint()) {
             if (!rs.isBeforeFirst()) {
                 printRed("\nNo tickets found without sprint ID");
-                messageDelay(WAIT_TIME * 2);
+                messageDelay(WAIT_TIME);
             } else {
                 wipe();
                 printGreen("\nTickets without sprint ID:\n");
