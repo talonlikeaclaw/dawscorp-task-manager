@@ -34,15 +34,6 @@ public class App {
         props.setProperty("password", password);
         try {
             SQLManager manager = new SQLManager(props);
-            // Uncomment the following code and run app to send hash and salt to database.
-            // (with your entered password)
-
-            // manager.registerUser("2343171", "Alessandro Chiby", "He/Him", "@alessandrochiby", "alessandro.chiby@dawscorp.qc.ca", password, 4);
-
-            // Do a select * from users to see the generated hash and salt in the result set.
-            // Add you hash and salt to your designated slot at the end of the insert statement for Users on DataInsert.sql
-            // Manually remove the `0x` prefix from the hash, and remove each `-` from the salt for storage as hex.
-
             // user login
             loginView(manager);
 
@@ -62,27 +53,27 @@ public class App {
      */
     private static void loginView(SQLManager manager) throws SQLException {
         boolean inPage = true;
-            while (inPage) {
-                boolean isAdmin = login(manager);
+        while (inPage) {
+            boolean isAdmin = login(manager);
 
-                if (isAdmin) {
-                    adminView(manager);
-                } else {
-                    userView(manager);
-                }
-                logout(manager);
-                
-                // once view is over (logout option)
-                wipe();
-                System.out.println("Enter action:");
-                switch(promptOption("1: Login.\n2: Exit.\n", 2)) {
-                    case 1:
-                        break;
-                    case 2:
-                        inPage = false;
-                        break;
-                }
+            if (isAdmin) {
+                adminView(manager);
+            } else {
+                userView(manager);
             }
+            logout(manager);
+
+            // once view is over (logout option)
+            wipe();
+            System.out.println("Enter action:");
+            switch (promptOption("1: Login.\n2: Exit.\n", 2)) {
+                case 1:
+                    break;
+                case 2:
+                    inPage = false;
+                    break;
+            }
+        }
     }
 
     /**
@@ -231,7 +222,7 @@ public class App {
             printGreen("Password updated succesdfully!");
             messageDelay(WAIT_TIME);
         } else {
-            printRed("Password incorrect! Please try again.");
+            printRed("Password incorrect! Password update cancelled.");
             messageDelay(WAIT_TIME);
         }
     }
@@ -247,9 +238,11 @@ public class App {
         while (inPage) {
             wipe();
             System.out.println("Admin view:");
-            switch (promptOption("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
+            switch (promptOption(
+                    "1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
                 case 1:
                     viewSprintsView(manager);
+                    break;
                 case 2:
                     viewTicketsView(manager);
                     break;
@@ -262,7 +255,7 @@ public class App {
                         printRed(e.getMessage());
                         messageDelay(WAIT_TIME * 2);
                     }
-                    
+
                     break;
                 case 4:
                     updatePassword(manager);
@@ -284,10 +277,10 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             wipe();
-            printUsers(manager);
-            switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
+            switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4)) {
                 case 1:
                     viewSprintsView(manager);
+                    break;
                 case 2:
                     viewTicketsView(manager);
                     break;
@@ -312,7 +305,7 @@ public class App {
         while (inPage) {
             wipe();
             printTickets(manager);
-            switch (promptOption("1: Go back.\n2: Edit tickets.\n", 2)) {
+            switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
                     break;
@@ -336,7 +329,7 @@ public class App {
             System.out.println("[Edit Mode]");
             printTickets(manager);
             switch (promptOption(
-                    "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint\n",
+                    "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint",
                     7)) {
                 case 1:
                     inPage = false;
@@ -420,12 +413,13 @@ public class App {
      * 
      * @param manager SQLManager object
      */
-    private static void viewSprintsView(SQLManager manager) {
+    private static void viewSprintsView(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
             wipe();
             printSprints(manager);
-            switch(promptOption("1: Go back.\n2: Edit sprints.\n3: View tickets per sprint.\n", 3)) {
+            switch (promptOption(
+                    "1: Go back.\n2: Edit sprints.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4)) {
                 case 1:
                     inPage = false;
                     break;
@@ -433,9 +427,58 @@ public class App {
                     editSprintsView(manager);
                     break;
                 case 3:
-                    // TODO tickets in each sprint
+                    viewTicketsForSprint(manager);
                     break;
+                case 4:
+                    viewTicketsWithoutSprint(manager);
+                    break;
+            }
+        }
+    }
 
+    /**
+     * View all tickets within a specified sprint
+     * 
+     * @param manager the SQLManager object to use functions
+     */
+    private static void viewTicketsForSprint(SQLManager manager) throws SQLException {
+        boolean inPage = true;
+        while (inPage) {
+            System.out.println("\nEnter sprint ID:");
+            int sprintId = promptInt();
+            printTicketsBySprint(manager, sprintId);
+            switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+                case 1:
+                    inPage = false;
+                    break;
+                case 2:
+                    editTicketsView(manager);
+                    break;
+            }
+        }
+    }
+
+    /**
+     * Retrieves and prints all tikcets without a sprint id
+     * 
+     * @param manager the SQLManager object to use functions
+     */
+    /**
+     * Retrieves and displays all tickets without a sprint ID.
+     *
+     * @param manager the SQLManager object to use functions
+     */
+    private static void viewTicketsWithoutSprint(SQLManager manager) throws SQLException {
+        boolean inPage = true;
+        while (inPage) {
+            printTicketsNoSprint(manager);
+            switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+                case 1:
+                    inPage = false;
+                    break;
+                case 2:
+                    editTicketsView(manager);
+                    break;
             }
         }
     }
@@ -451,7 +494,8 @@ public class App {
             wipe();
             System.out.println("[Edit Mode]");
             printSprints(manager);
-            switch(promptOption("1: Finish editing.\n2: Add sprint\n3: Start sprint\n4: Complete sprint\n5: Delete sprint\n", 5)) {
+            switch (promptOption(
+                    "1: Finish editing.\n2: Add sprint\n3: Start sprint\n4: Complete sprint\n5: Delete sprint", 5)) {
                 case 1:
                     inPage = false;
                     break;
@@ -490,7 +534,7 @@ public class App {
                         printRed(e.getMessage());
                         messageDelay(WAIT_TIME * 2);
                     }
-                break;
+                    break;
                 case 5:
                     System.out.println("\nDelete sprint:");
                     try {
@@ -502,7 +546,7 @@ public class App {
                         messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                    
+
             }
         }
     }
@@ -514,7 +558,7 @@ public class App {
      * @throws SQLException
      */
     private static void addSprint(SQLManager manager) throws SQLException {
-        
+
         // name
         System.out.println("\nEnter sprint name: ");
         String name_in = promptNonNull();
@@ -523,9 +567,7 @@ public class App {
         System.out.println("\nEnter team id: ");
         int team_in = promptInt();
 
-        manager.createSprint(
-            team_in, 
-            name_in);
+        manager.createSprint(team_in, name_in);
     }
 
     /**
@@ -545,12 +587,12 @@ public class App {
         int duration_in = promptInt();
 
         manager.startSprint(
-            sprint_in, 
-            duration_in);
+                sprint_in,
+                duration_in);
     }
 
     /**
-     * Complete a chosen sprint with 2 different options: 
+     * Complete a chosen sprint with 2 different options:
      * move uncompelted children to backlog or move them to the next sprint
      * 
      * @param manager SQLManager object
@@ -559,11 +601,11 @@ public class App {
     private static void completeSprint(SQLManager manager) throws SQLException {
 
         // sprint
-                System.out.println("\nEnter sprint id: ");
-                int sprint_in = promptInt();
+        System.out.println("\nEnter sprint id: ");
+        int sprint_in = promptInt();
 
         System.out.println("\nWhat would you like to happen to any uncompleted tickets?");
-        switch(promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
+        switch (promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
             case 1:
                 manager.completeSprintNext(sprint_in);
                 break;
@@ -595,7 +637,7 @@ public class App {
      * @throws SQLException
      */
     private static void addTicket(SQLManager manager) throws SQLException {
-        
+
         // assignee
         printUsers(manager);
         System.out.println("\nEnter assignee username: ");
@@ -624,14 +666,14 @@ public class App {
         String branch_in = promptString();
 
         manager.createTicket(
-            currentUsername, 
-            assignee_in, 
-            label_in, 
-            title_in, 
-            description_in, 
-            type_in, 
-            team_in,status_in, 
-            branch_in);
+                currentUsername,
+                assignee_in,
+                label_in,
+                title_in,
+                description_in,
+                type_in,
+                team_in, status_in,
+                branch_in);
     }
 
     /**
@@ -641,7 +683,7 @@ public class App {
      * @throws SQLException
      */
     private static void modifyTicket(SQLManager manager) throws SQLException {
-        
+
         // ticket
         System.out.println("\nEnter ticket id: ");
         int ticket_in = promptInt();
@@ -674,13 +716,13 @@ public class App {
             System.out.println("\nEnter git branch: ");
             branch_in = promptString();
         }
-        
+
         manager.modifyTicket(
-            ticket_in, 
-            title_in, 
-            desc_in, 
-            assignee_in, 
-            branch_in);
+                ticket_in,
+                title_in,
+                desc_in,
+                assignee_in,
+                branch_in);
     }
 
     /**
@@ -759,7 +801,7 @@ public class App {
                         printRed("Invalid Input!");
                     }
                 }
-                
+
             } catch (NumberFormatException e) {
                 printRed("Illegal Input!");
             }
@@ -926,6 +968,51 @@ public class App {
     }
 
     /**
+     * Helper method for printing tickets by sprint id
+     * 
+     * @param manager   the SQLManager object to pass functions
+     * @param sprint_id the sprint id of the tickets associated
+     */
+    private static void printTicketsBySprint(SQLManager manager, int sprintId) {
+        wipe();
+        try (ResultSet tickets = manager.getTicketsBySprint(sprintId)) {
+            if (!tickets.isBeforeFirst()) {
+                printRed("\nNo tickets found for sprint ID: " + sprintId);
+                messageDelay(sprintId);
+                return;
+            }
+            printGreen("\nTickets for sprint ID: " + sprintId + "\n");
+            printResultSet(tickets);
+        } catch (SQLException e) {
+            printRed("\nError loading tickets for sprint ID: " + sprintId);
+            printRed(e.getMessage());
+            messageDelay(WAIT_TIME * 2);
+        }
+    }
+
+    /**
+     * Prints tickets that are not assigned to any sprint.
+     *
+     * @param manager the SQLManager object to fetch tickets
+     */
+    private static void printTicketsNoSprint(SQLManager manager) {
+        wipe();
+        try (ResultSet tickets = manager.getTicketsWithoutSprint()) {
+            if (!tickets.isBeforeFirst()) {
+                printRed("\nNo tickets found without a sprint ID.");
+                messageDelay(WAIT_TIME);
+                return;
+            }
+            printGreen("\nTickets without sprint ID:\n");
+            printResultSet(tickets);
+        } catch (SQLException e) {
+            printRed("\nError loading tickets without sprint ID.");
+            printRed(e.getMessage());
+            messageDelay(WAIT_TIME * 2);
+        }
+    }
+
+    /**
      * Prints User table
      * 
      * @param manager SQLManager object
@@ -956,7 +1043,7 @@ public class App {
             printRed(e.getMessage());
         }
     }
-    
+
     /**
      * Prints Sprints table
      * 
@@ -972,7 +1059,7 @@ public class App {
             printRed(e.getMessage());
         }
     }
-    
+
     /**
      * Prints Teams table
      * 
@@ -989,7 +1076,6 @@ public class App {
         }
     }
 
-    
     /**
      * Wipes the console screen
      */
@@ -1000,7 +1086,7 @@ public class App {
     /**
      * Prints message in color
      * 
-     * @param color Color of message
+     * @param color   Color of message
      * @param message Message to be printed
      */
     private static void printColor(String color, String message) {
@@ -1010,7 +1096,7 @@ public class App {
     }
 
     /**
-     * Prints in red 
+     * Prints in red
      * 
      * @param message String message to be printed in red
      */
@@ -1041,4 +1127,5 @@ public class App {
             Thread.currentThread().interrupt();
         }
     }
+
 }
