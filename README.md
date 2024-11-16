@@ -105,6 +105,8 @@ java App
 - **Flexible Assignment**
   - Tickets are automatically assigned reporters.
   - Reporter can assign assignee and team to ticket.
+- **Sprint Deletion Behaviour**
+  - Deleting a sprint automatically unassigns all its tickets and moves them to the backlog.
 
 ---
 
