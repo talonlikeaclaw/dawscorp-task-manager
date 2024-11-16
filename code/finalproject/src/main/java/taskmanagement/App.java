@@ -974,6 +974,7 @@ public class App {
      * @param sprint_id the sprint id of the tickets associated
      */
     private static void printTicketsBySprint(SQLManager manager, int sprintId) {
+        wipe();
         try (ResultSet tickets = manager.getTicketsBySprint(sprintId)) {
             if (!tickets.isBeforeFirst()) {
                 printRed("\nNo tickets found for sprint ID: " + sprintId);
@@ -995,6 +996,7 @@ public class App {
      * @param manager the SQLManager object to fetch tickets
      */
     private static void printTicketsNoSprint(SQLManager manager) {
+        wipe();
         try (ResultSet tickets = manager.getTicketsWithoutSprint()) {
             if (!tickets.isBeforeFirst()) {
                 printRed("\nNo tickets found without a sprint ID.");
