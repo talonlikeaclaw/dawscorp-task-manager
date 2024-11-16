@@ -241,6 +241,7 @@ public class App {
             switch (promptOption("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
                 case 1:
                     viewSprintsView(manager);
+                    break;
                 case 2:
                     viewTicketsView(manager);
                     break;
