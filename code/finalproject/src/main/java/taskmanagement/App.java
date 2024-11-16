@@ -222,7 +222,7 @@ public class App {
             printGreen("Password updated succesdfully!");
             messageDelay(WAIT_TIME);
         } else {
-            printRed("Password incorrect! Please try again.");
+            printRed("Password incorrect! Password update cancelled.");
             messageDelay(WAIT_TIME);
         }
     }
@@ -238,7 +238,7 @@ public class App {
         while (inPage) {
             wipe();
             System.out.println("Admin view:");
-            switch (promptOption("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.\n", 5)) {
+            switch (promptOption("1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
                 case 1:
                     viewSprintsView(manager);
                     break;
@@ -276,10 +276,10 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             wipe();
-            printUsers(manager);
-            switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.\n", 4)) {
+            switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4)) {
                 case 1:
                     viewSprintsView(manager);
+                    break;
                 case 2:
                     viewTicketsView(manager);
                     break;
@@ -304,18 +304,12 @@ public class App {
         while (inPage) {
             wipe();
             printTickets(manager);
-            switch (promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4)) {
+            switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
                     break;
                 case 2:
                     editTicketsView(manager);
-                    break;
-                case 3:
-                    viewTicketsForSprint(manager);
-                    break;
-                case 4:
-                    viewTicketsWithoutSprint(manager);
                     break;
             }
         }
@@ -445,22 +439,32 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsForSprint(SQLManager manager) {
-        System.out.println("\nEnter sprint id:");
-        int sprintId = promptInt();
-        try (ResultSet rs = manager.getTicketsBySprint(sprintId)) {
-            if (!rs.isBeforeFirst()) {
-                printRed("\nNo tickets found for sprint id: " + sprintId);
-                messageDelay(WAIT_TIME);
-            } else {
-                wipe();
-                printGreen("Tickets for sprint id: " + sprintId + "\n");
-                printResultSet(rs);
-                waitForEnter("\nPress Enter to close.");
-                rs.close();
+        boolean inPage = true;
+        while (inPage) {
+            System.out.println("\nEnter sprint id:");
+            int sprintId = promptInt();
+            try (ResultSet rs = manager.getTicketsBySprint(sprintId)) {
+                if (!rs.isBeforeFirst()) {
+                    printRed("\nNo tickets found for sprint id: " + sprintId);
+                    messageDelay(WAIT_TIME);
+                } else {
+                    wipe();
+                    printGreen("Tickets for sprint id: " + sprintId + "\n");
+                    printResultSet(rs);
+                    switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+                        case 1:
+                            inPage = false;
+                            break;
+                        case 2:
+                            editTicketsView(manager);
+                            break;
+                    }
+                    rs.close();
+                }
+            } catch (SQLException e) {
+                printRed("\nError retrieving tickets: " + e.getMessage());
+                messageDelay(WAIT_TIME * 2);
             }
-        } catch (SQLException e) {
-            printRed("\nError retrieving tickets: " + e.getMessage());
-            messageDelay(WAIT_TIME * 2);
         }
     }
 
@@ -470,20 +474,29 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsWithoutSprint(SQLManager manager) {
-        try (ResultSet rs = manager.getTicketsWithoutSprint()) {
-            if (!rs.isBeforeFirst()) {
-                printRed("\nNo tickets found without sprint id");
-                messageDelay(WAIT_TIME);
-            } else {
-                wipe();
-                printGreen("Tickets without sprint id:\n");
-                printResultSet(rs);
-                waitForEnter("\nPress Enter to close.");
-                rs.close();
+        boolean inPage = true;
+        while (inPage) {
+            try (ResultSet rs = manager.getTicketsWithoutSprint()) {
+                if (!rs.isBeforeFirst()) {
+                    printRed("\nNo tickets found without sprint id");
+                    messageDelay(WAIT_TIME);
+                } else {
+                    wipe();
+                    printGreen("Tickets without sprint id:\n");
+                    printResultSet(rs);
+                    switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+                        case 1:
+                            inPage = false;
+                            break;
+                        case 2:
+                            editTicketsView(manager);
+                            break;
+                    }
+                }
+            } catch (SQLException e) {
+                printRed("Error retrieving tickets: " + e.getMessage());
+                messageDelay(WAIT_TIME * 2);
             }
-        } catch (SQLException e) {
-            printRed("Error retrieving tickets: " + e.getMessage());
-            messageDelay(WAIT_TIME * 2);
         }
     }
 
@@ -1086,14 +1099,4 @@ public class App {
         }
     }
 
-    /**
-     * Prompts the user with a message and waits for them to press Enter
-     * 
-     * @param message the message to display to the user
-     */
-    private static void waitForEnter(String message) {
-        System.out.println(message);
-        System.out.print("> ");
-        reader.nextLine();
-    }
 }
