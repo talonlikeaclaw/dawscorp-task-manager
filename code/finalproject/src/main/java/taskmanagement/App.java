@@ -19,7 +19,7 @@ public class App {
         System.out.println("Database Connection [admin credentials needed!]\n");
 
         System.out.println("Enter postgres username: ");
-        props.setProperty("user", prompter.promptNonNull());
+        props.setProperty("user", prompter.promptNonNullSpace());
 
         // password
         System.out.println("\nEnter postgres password: ");
@@ -149,7 +149,7 @@ public class App {
         System.out.println("\nStarting user registration process:");
         // username
         System.out.println("\nEnter username: ");
-        String username = prompter.promptNonNull();
+        String username = prompter.promptNonNullSpace();
         // full name
         System.out.println("\nEnter full name: ");
         String fullName = prompter.promptNonNull();
@@ -158,10 +158,10 @@ public class App {
         String pronouns = prompter.promptString();
         // gitlab username
         System.out.println("\nEnter GitLab username: ");
-        String gitlabUsername = prompter.promptString();
+        String gitlabUsername = prompter.promptStringSpace();
         // email
         System.out.println("\nEnter company email: ");
-        String email = prompter.promptNonNull();
+        String email = prompter.promptNonNullSpace();
         // password
         System.out.println("\nEnter password: ");
         String password = prompter.promptPassword();
@@ -620,7 +620,7 @@ public class App {
         // assignee
         TablePrinter.printUsers(manager);
         System.out.println("\nEnter assignee username (not required): ");
-        String assignee_in = prompter.promptString();
+        String assignee_in = prompter.promptStringSpace();
         // label
         System.out.println("\nEnter label priority (required): ");
         String label_in = prompter.promptLabel();
@@ -642,8 +642,7 @@ public class App {
         int status_in = prompter.promptStatus();
         // branch
         System.out.println("\nEnter git branch (not required): ");
-        String branch_in = prompter.promptString();
-
+        String branch_in = prompter.promptStringSpace();
         try {
             manager.createTicket(
                     currentUsername,
@@ -697,14 +696,14 @@ public class App {
         if (prompter.promptYesNo()) {
             TablePrinter.printUsers(manager);
             System.out.println("\nEnter assignee username: ");
-            assignee_in = prompter.promptNonNull();
+            assignee_in = prompter.promptNonNullSpace();
         }
         // branch
         System.out.println("\nWould you like to modify the branch?");
         String branch_in = "NULL0";
         if (prompter.promptYesNo()) {
             System.out.println("\nEnter git branch: ");
-            branch_in = prompter.promptString();
+            branch_in = prompter.promptStringSpace();
         }
 
         try {
