@@ -520,16 +520,7 @@ public class App {
                     addSprint(manager);
                     break;
                 case 3:
-                    System.out.println("\nStart sprint:");
-                    try {
-                        startSprint(manager);
-                        PrettyUtils.printGreen("\nSprint started!\n");
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint could not be started\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        prompter.promptEnter();
-                    }
+                    startSprint(manager);
                     break;
                 case 4:
                     System.out.println("\nComplete sprint:");
@@ -596,7 +587,8 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void startSprint(SQLManager manager) throws SQLException {
+    private static void startSprint(SQLManager manager) {
+        System.out.println("\nStart Sprint:");
 
         // sprint
         System.out.println("\nEnter sprint id: ");
@@ -605,9 +597,17 @@ public class App {
         System.out.println("\nEnter duration (in days): ");
         int duration_in = prompter.promptInt();
 
-        manager.startSprint(
-                sprint_in,
-                duration_in);
+        try {
+            manager.startSprint(sprint_in, duration_in);
+            // success
+            PrettyUtils.printGreen("\nSprint started!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nSprint could not be started\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
     /**
@@ -704,7 +704,7 @@ public class App {
             PrettyUtils.printRed(e.getMessage());
             prompter.promptEnter();
         }
-        
+
     }
 
     /**
