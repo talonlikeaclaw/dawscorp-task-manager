@@ -136,7 +136,7 @@ FROM task_management.tickets t
          JOIN task_management.users r ON t.reporter = r.username
          LEFT JOIN task_management.users a ON t.assignee = a.username
          JOIN task_management.types ty ON t.type_id = ty.type_id
-         JOIN task_management.teams tm ON t.team_id = tm.team_id
+         LEFT JOIN task_management.teams tm ON t.team_id = tm.team_id
          JOIN task_management.status st ON t.status_id = st.status_id
          LEFT JOIN task_management.sprints sp ON t.sprint_id = sp.sprint_id
 ORDER BY t.sprint_id;
