@@ -151,6 +151,9 @@ public class App {
         // username
         System.out.println("\nEnter username: ");
         String username = prompter.promptNonNull();
+        if (username.equals("cancel")) {
+            throw new SQLException("Username cannot be cancel! [keyword]");
+        }
         // full name
         System.out.println("\nEnter full name: ");
         String fullName = prompter.promptNonNull();
