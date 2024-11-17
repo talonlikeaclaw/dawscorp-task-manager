@@ -174,7 +174,7 @@ public class App {
             return;
         }
         // teamm id
-        printTeams(manager);
+        TablePrinter.printTeams(manager);
         System.out.println("Enter team ID: ");
         int teamId = promptInt();
 
@@ -306,7 +306,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            printTickets(manager);
+            TablePrinter.printTickets(manager);
             switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
@@ -329,7 +329,7 @@ public class App {
         while (inPage) {
             PrettyUtils.wipe();
             System.out.println("[Edit Mode]");
-            printTickets(manager);
+            TablePrinter.printTickets(manager);
             switch (promptOption(
                     "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint",
                     7)) {
@@ -419,7 +419,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            printSprints(manager);
+            TablePrinter.printSprints(manager);
             switch (promptOption(
                     "1: Go back.\n2: Edit sprints.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4)) {
                 case 1:
@@ -448,7 +448,7 @@ public class App {
         while (inPage) {
             System.out.println("\nEnter sprint ID:");
             int sprintId = promptInt();
-            printTicketsBySprint(manager, sprintId);
+            TablePrinter.printTicketsBySprint(manager, sprintId);
             switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
@@ -473,7 +473,7 @@ public class App {
     private static void viewTicketsWithoutSprint(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
-            printTicketsNoSprint(manager);
+            TablePrinter.printTicketsNoSprint(manager);
             switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
@@ -495,7 +495,7 @@ public class App {
         while (inPage) {
             PrettyUtils.wipe();
             System.out.println("[Edit Mode]");
-            printSprints(manager);
+            TablePrinter.printSprints(manager);
             switch (promptOption(
                     "1: Finish editing.\n2: Add sprint\n3: Start sprint\n4: Complete sprint\n5: Delete sprint", 5)) {
                 case 1:
@@ -565,7 +565,7 @@ public class App {
         System.out.println("\nEnter sprint name: ");
         String name_in = promptNonNull();
         // team
-        printTeams(manager);
+        TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
         int team_in = promptInt();
 
@@ -641,7 +641,7 @@ public class App {
     private static void addTicket(SQLManager manager) throws SQLException {
 
         // assignee
-        printUsers(manager);
+        TablePrinter.printUsers(manager);
         System.out.println("\nEnter assignee username: ");
         String assignee_in = promptNonNull();
         // label
@@ -657,7 +657,7 @@ public class App {
         System.out.println("\nEnter type: ");
         int type_in = promptType();
         // team
-        printTeams(manager);
+        TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
         int team_in = promptInt();
         // status
@@ -707,7 +707,7 @@ public class App {
         System.out.println("\nWould you like to modify the assignee?");
         String assignee_in = "NULL0";
         if (promptYesNo()) {
-            printUsers(manager);
+            TablePrinter.printUsers(manager);
             System.out.println("\nEnter assignee username: ");
             assignee_in = promptNonNull();
         }
@@ -759,7 +759,7 @@ public class App {
         int ticket_in = promptInt();
 
         // sprint
-        printSprints(manager);
+        TablePrinter.printSprints(manager);
         System.out.println("\nEnter sprint id: ");
         int sprint_in = promptInt();
 
@@ -916,166 +916,6 @@ public class App {
      */
     private static int promptStatus() {
         return (promptOption("1: To-do\n2: In Progress\n3: Completed\n", 3));
-    }
-
-    /**
-     * Prints a resultset into a formatted table
-     * Cannot be repeated with same resultset
-     * 
-     * @param res Resultset to turn into a table
-     * @throws SQLException
-     */
-    private static void printResultSet(ResultSet res) throws SQLException {
-        ResultSetMetaData resData = res.getMetaData();
-
-        ArrayList<String[]> table = new ArrayList<String[]>();
-
-        // column names
-        String[] row = new String[resData.getColumnCount()];
-        for (int i = 1; i <= resData.getColumnCount(); i++) {
-            row[i - 1] = resData.getColumnName(i);
-        }
-        table.add(row);
-
-        // for each row of data
-        while (res.next()) {
-            row = new String[resData.getColumnCount()];
-            // for each column
-            for (int i = 1; i <= resData.getColumnCount(); i++) {
-                row[i - 1] = res.getString(resData.getColumnName(i));
-            }
-            table.add(row);
-        }
-
-        // max width for each column
-        int[] maxWidths = new int[resData.getColumnCount()];
-        for (int i = 0; i < resData.getColumnCount(); i++) {
-            for (String[] line : table) {
-                for (int j = 0; j < line.length; j++) {
-                    if (line[i] != null)
-                        maxWidths[i] = Math.max(line[i].length(), maxWidths[i]);
-                }
-            }
-        }
-
-        // print the table using printf
-        for (String[] line : table) {
-            System.out.print("| ");
-            for (int i = 0; i < resData.getColumnCount(); i++) {
-                System.out.printf("%-" + (maxWidths[i] + 1) + "s", line[i]);
-                System.out.print("| ");
-            }
-            System.out.print("\n");
-        }
-    }
-
-    /**
-     * Helper method for printing tickets by sprint id
-     * 
-     * @param manager   the SQLManager object to pass functions
-     * @param sprint_id the sprint id of the tickets associated
-     */
-    private static void printTicketsBySprint(SQLManager manager, int sprintId) {
-        PrettyUtils.wipe();
-        try (ResultSet tickets = manager.getTicketsBySprint(sprintId)) {
-            if (!tickets.isBeforeFirst()) {
-                PrettyUtils.printRed("\nNo tickets found for sprint ID: " + sprintId);
-                PrettyUtils.messageDelay(sprintId);
-                return;
-            }
-            PrettyUtils.printGreen("\nTickets for sprint ID: " + sprintId + "\n");
-            printResultSet(tickets);
-        } catch (SQLException e) {
-            PrettyUtils.printRed("\nError loading tickets for sprint ID: " + sprintId);
-            PrettyUtils.printRed(e.getMessage());
-            PrettyUtils.messageDelay(WAIT_TIME * 2);
-        }
-    }
-
-    /**
-     * Prints tickets that are not assigned to any sprint.
-     *
-     * @param manager the SQLManager object to fetch tickets
-     */
-    private static void printTicketsNoSprint(SQLManager manager) {
-        PrettyUtils.wipe();
-        try (ResultSet tickets = manager.getTicketsWithoutSprint()) {
-            if (!tickets.isBeforeFirst()) {
-                PrettyUtils.printRed("\nNo tickets found without a sprint ID.");
-                PrettyUtils.messageDelay(WAIT_TIME);
-                return;
-            }
-            PrettyUtils.printGreen("\nTickets without sprint ID:\n");
-            printResultSet(tickets);
-        } catch (SQLException e) {
-            PrettyUtils.printRed("\nError loading tickets without sprint ID.");
-            PrettyUtils.printRed(e.getMessage());
-            PrettyUtils.messageDelay(WAIT_TIME * 2);
-        }
-    }
-
-    /**
-     * Prints User table
-     * 
-     * @param manager SQLManager object
-     */
-    private static void printUsers(SQLManager manager) {
-        try {
-            ResultSet users = manager.getUsers();
-            System.out.println("\nUsers:\n");
-            printResultSet(users);
-        } catch (SQLException e) {
-            PrettyUtils.printRed("User table failed to load!");
-            PrettyUtils.printRed(e.getMessage());
-        }
-    }
-
-    /**
-     * Prints Tickets table
-     * 
-     * @param manager SQLManager object
-     */
-    private static void printTickets(SQLManager manager) {
-        try {
-            ResultSet tickets = manager.getTickets();
-            System.out.println("\nTickets:\n");
-            printResultSet(tickets);
-        } catch (SQLException e) {
-            PrettyUtils.printRed("Tickets table failed to load!");
-            PrettyUtils.printRed(e.getMessage());
-        }
-    }
-
-    /**
-     * Prints Sprints table
-     * 
-     * @param manager SQLManager object
-     */
-    private static void printSprints(SQLManager manager) {
-        try {
-            ResultSet sprints = manager.getSprints();
-            System.out.println("\nSprints:\n");
-            printResultSet(sprints);
-        } catch (SQLException e) {
-            PrettyUtils.printRed("Sprints table failed to load!");
-            PrettyUtils.printRed(e.getMessage());
-        }
-    }
-
-    /**
-     * Prints Teams table
-     * 
-     * @param manager SQLManager object
-     */
-    private static void printTeams(SQLManager manager) {
-        try {
-            ResultSet teams = manager.getTeams();
-            System.out.println("\nTeams:\n");
-            printResultSet(teams);
-        } catch (SQLException e) {
-            PrettyUtils.printRed("Teams table failed to load!");
-            PrettyUtils.printRed(e.getMessage());
-        }
     }
 
 }
