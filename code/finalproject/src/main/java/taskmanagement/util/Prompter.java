@@ -1,7 +1,173 @@
 package taskmanagement.util;
 
+import java.io.Console;
+import java.util.Scanner;
+
 public class Prompter {
+    private Scanner reader;
+
+    public Prompter() {
+        this.reader = new Scanner(System.in);
+    }
+
+    /**
+     * Closes the reader
+     * To be used at end of program
+     */
+    public void close() {
+        this.reader.close();
+    }
     
-    
+    /**
+     * General prompt to get user input
+     * 
+     * @return String of user input
+     */
+    private String prompt() {
+        System.out.print("> ");
+        return reader.nextLine();
+    }
+
+    /**
+     * Ensures user response is a valid option
+     * 
+     * @param question  The question to be asked
+     * @param optionCap The amount of options
+     * @return Int representing option. To be handled
+     */
+    public int promptOption(String question, int optionCap) {
+        int value = 0;
+        boolean invalidValue = true;
+
+        if (!question.equals("")) {
+            System.out.println("\n" + question);
+        }
+
+        while (invalidValue) {
+            String input = prompt();
+            try {
+                if (!input.equals("")) {
+                    int pendingValue = Integer.parseInt(input);
+                    if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
+                        value = pendingValue;
+                        invalidValue = false;
+                    } else {
+                        PrettyUtils.printRed("Invalid Input!");
+                    }
+                }
+
+            } catch (NumberFormatException e) {
+                PrettyUtils.printRed("Illegal Input!");
+            }
+        }
+        return value;
+    }
+
+    /**
+     * Gets the user's input, null if empty
+     * 
+     * @return User input
+     */
+    public String promptString() {
+        String input = prompt();
+        if (input.equals("")) {
+            input = null;
+        }
+        return input;
+    }
+
+    /**
+     * Prompts the user to enter a string that cannot be null
+     * 
+     * @return
+     */
+    public String promptNonNull() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptString();
+            // cannot be null or keyword NULL0 (used in database to signify ignore)
+            if (input != null && !input.equals("NULL0")) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Field cannot be null!");
+            }
+        }
+        return input;
+    }
+
+    public String promptPassword() {
+        Console console = System.console();
+        String password = null;
+
+        boolean invalid = true;
+        while (invalid) {
+            System.out.print("> ");
+            password = new String(console.readPassword());
+
+            // password requirements here
+
+            // length > 3
+            if (password.length() >= 3) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Password must be atleast 3 characters!");
+            }
+        }
+        return password;
+    }
+
+    /**
+     * Gets a yes or answer from the user
+     * 
+     * @return Boolean of user's answer. Yes: true, No: false
+     */
+    public boolean promptYesNo() {
+        return (promptOption("1: Yes.\n2: No.\n", 2) == 1);
+    }
+
+    /**
+     * Gets an int and only an int from the user
+     * 
+     * @return Int
+     */
+    public int promptInt() {
+        return promptOption("", 0);
+    }
+
+    /**
+     * Promps the user to enter a priority
+     * 
+     * @return The priority string
+     */
+    public String promptLabel() {
+        switch (promptOption("1: Low\n2: Medium\n3: High\n", 3)) {
+            case 1:
+                return "Low priority";
+            case 2:
+                return "Medium priority";
+            case 3:
+                return "High priority";
+        }
+        return null;
+    }
+
+    /**
+     * Promps the user to enter a type
+     * 
+     * @return The type ID
+     */
+    public int promptType() {
+        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic\n", 4));
+    }
+
+    /**
+     * Promps the user to enter a status
+     * 
+     * @return The status ID
+     */
+    public int promptStatus() {
+        return (promptOption("1: To-do\n2: In Progress\n3: Completed\n", 3));
+    }
 
 }

@@ -4,35 +4,28 @@ import taskmanagement.util.*;
 
 import java.sql.*;
 import java.util.Properties;
-import java.util.Scanner;
 
 import java.io.Console;
 
-import java.util.ArrayList;
-
 public class App {
-    private static Scanner reader;
+    private static Prompter prompter;
     private static String currentUsername;
     private static final int WAIT_TIME = 2000;
 
     public static void main(String[] args) {
-        reader = new Scanner(System.in);
+        prompter = new Prompter();
         Properties props = new Properties();
 
         // admin login
-
-        // user
-        Scanner reader = new Scanner(System.in);
-
         PrettyUtils.wipe();
         System.out.println("Database Connection [admin credentials needed!]\n");
 
         System.out.println("Enter postgres username: ");
-        props.setProperty("user", promptNonNull());
+        props.setProperty("user", prompter.promptNonNull());
 
         // password
         System.out.println("\nEnter postgres password: ");
-        String password = promptPassword();
+        String password = prompter.promptPassword();
         props.setProperty("password", password);
         try {
             SQLManager manager = new SQLManager(props);
@@ -43,7 +36,7 @@ public class App {
         } catch (SQLException e) {
             System.out.println(e.toString());
         } finally {
-            reader.close();
+            prompter.close();
         }
     }
 
@@ -68,7 +61,7 @@ public class App {
             // once view is over (logout option)
             PrettyUtils.wipe();
             System.out.println("Enter action:");
-            switch (promptOption("1: Login.\n2: Exit.\n", 2)) {
+            switch (prompter.promptOption("1: Login.\n2: Exit.\n", 2)) {
                 case 1:
                     break;
                 case 2:
@@ -103,9 +96,9 @@ public class App {
             }
 
             System.out.println("Enter username:");
-            currentUsername = promptNonNull();
+            currentUsername = prompter.promptNonNull();
             System.out.println("\nEnter password:");
-            String password = promptPassword();
+            String password = prompter.promptPassword();
             isAuthenticated = manager.login(currentUsername, password);
             isAdmin = manager.authenticateAdmin(currentUsername, password);
 
@@ -150,24 +143,24 @@ public class App {
         System.out.println("\nStarting user registration process:");
         // username
         System.out.println("\nEnter username: ");
-        String username = promptNonNull();
+        String username = prompter.promptNonNull();
         // full name
         System.out.println("\nEnter full name: ");
-        String fullName = promptNonNull();
+        String fullName = prompter.promptNonNull();
         // pronouns
         System.out.println("\nEnter pronouns: ");
-        String pronouns = promptString();
+        String pronouns = prompter.promptString();
         // gitlab username
         System.out.println("\nEnter GitLab username: ");
-        String gitlabUsername = promptString();
+        String gitlabUsername = prompter.promptString();
         // email
         System.out.println("\nEnter company email: ");
-        String email = promptNonNull();
+        String email = prompter.promptNonNull();
         // password
         System.out.println("\nEnter password: ");
-        String password = promptPassword();
+        String password = prompter.promptPassword();
         System.out.println("Confirm password: ");
-        String confirmPassword = promptPassword();
+        String confirmPassword = prompter.promptPassword();
 
         if (!password.equals(confirmPassword)) {
             PrettyUtils.printRed("\nPasswords do not match. Registration cancelled.\n");
@@ -176,7 +169,7 @@ public class App {
         // teamm id
         TablePrinter.printTeams(manager);
         System.out.println("Enter team ID: ");
-        int teamId = promptInt();
+        int teamId = prompter.promptInt();
 
         PrettyUtils.wipe();
         // confirmation
@@ -189,7 +182,7 @@ public class App {
         System.out.println("Team ID: " + teamId);
 
         System.out.println("\nAre these details correct?");
-        if (promptYesNo()) {
+        if (prompter.promptYesNo()) {
             manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
             PrettyUtils.printGreen("\nUser registered successfully!");
             PrettyUtils.messageDelay(WAIT_TIME);
@@ -240,7 +233,7 @@ public class App {
         while (inPage) {
             PrettyUtils.wipe();
             System.out.println("Admin view:");
-            switch (promptOption(
+            switch (prompter.promptOption(
                     "1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
                 case 1:
                     viewSprintsView(manager);
@@ -279,7 +272,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            switch (promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4)) {
+            switch (prompter.promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4)) {
                 case 1:
                     viewSprintsView(manager);
                     break;
@@ -307,7 +300,7 @@ public class App {
         while (inPage) {
             PrettyUtils.wipe();
             TablePrinter.printTickets(manager);
-            switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
                     break;
@@ -330,7 +323,7 @@ public class App {
             PrettyUtils.wipe();
             System.out.println("[Edit Mode]");
             TablePrinter.printTickets(manager);
-            switch (promptOption(
+            switch (prompter.promptOption(
                     "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint",
                     7)) {
                 case 1:
@@ -351,7 +344,7 @@ public class App {
                 case 3:
                     try {
                         System.out.println("\nEnter ticket id:");
-                        manager.startTicket(promptInt());
+                        manager.startTicket(prompter.promptInt());
                         PrettyUtils.printGreen("\nTicket started!\n");
                         PrettyUtils.messageDelay(WAIT_TIME);
                     } catch (SQLException e) {
@@ -362,7 +355,7 @@ public class App {
                 case 4:
                     try {
                         System.out.println("\nEnter ticket id:");
-                        manager.completeTicket(promptInt());
+                        manager.completeTicket(prompter.promptInt());
                         PrettyUtils.printGreen("\nTicket completed!\n");
                         PrettyUtils.messageDelay(WAIT_TIME);
                     } catch (SQLException e) {
@@ -420,7 +413,7 @@ public class App {
         while (inPage) {
             PrettyUtils.wipe();
             TablePrinter.printSprints(manager);
-            switch (promptOption(
+            switch (prompter.promptOption(
                     "1: Go back.\n2: Edit sprints.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4)) {
                 case 1:
                     inPage = false;
@@ -447,9 +440,9 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             System.out.println("\nEnter sprint ID:");
-            int sprintId = promptInt();
+            int sprintId = prompter.promptInt();
             TablePrinter.printTicketsBySprint(manager, sprintId);
-            switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
                     break;
@@ -474,7 +467,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             TablePrinter.printTicketsNoSprint(manager);
-            switch (promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
                 case 1:
                     inPage = false;
                     break;
@@ -496,7 +489,7 @@ public class App {
             PrettyUtils.wipe();
             System.out.println("[Edit Mode]");
             TablePrinter.printSprints(manager);
-            switch (promptOption(
+            switch (prompter.promptOption(
                     "1: Finish editing.\n2: Add sprint\n3: Start sprint\n4: Complete sprint\n5: Delete sprint", 5)) {
                 case 1:
                     inPage = false;
@@ -563,11 +556,11 @@ public class App {
 
         // name
         System.out.println("\nEnter sprint name: ");
-        String name_in = promptNonNull();
+        String name_in = prompter.promptNonNull();
         // team
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
-        int team_in = promptInt();
+        int team_in = prompter.promptInt();
 
         manager.createSprint(team_in, name_in);
     }
@@ -583,10 +576,10 @@ public class App {
 
         // sprint
         System.out.println("\nEnter sprint id: ");
-        int sprint_in = promptInt();
+        int sprint_in = prompter.promptInt();
         // duration
         System.out.println("\nEnter duration (in days): ");
-        int duration_in = promptInt();
+        int duration_in = prompter.promptInt();
 
         manager.startSprint(
                 sprint_in,
@@ -604,10 +597,10 @@ public class App {
 
         // sprint
         System.out.println("\nEnter sprint id: ");
-        int sprint_in = promptInt();
+        int sprint_in = prompter.promptInt();
 
         System.out.println("\nWhat would you like to happen to any uncompleted tickets?");
-        switch (promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
+        switch (prompter.promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
             case 1:
                 manager.completeSprintNext(sprint_in);
                 break;
@@ -621,10 +614,10 @@ public class App {
 
         // sprint
         System.out.println("\nEnter sprint id: ");
-        int sprint_in = promptInt();
+        int sprint_in = prompter.promptInt();
 
         System.out.println("\nAre you sure?");
-        if (promptYesNo()) {
+        if (prompter.promptYesNo()) {
             manager.dropSprint(sprint_in);
             PrettyUtils.printGreen("\nSprint deleted successfully!\n");
         } else {
@@ -643,29 +636,29 @@ public class App {
         // assignee
         TablePrinter.printUsers(manager);
         System.out.println("\nEnter assignee username: ");
-        String assignee_in = promptNonNull();
+        String assignee_in = prompter.promptNonNull();
         // label
         System.out.println("\nEnter label priority: ");
-        String label_in = promptLabel();
+        String label_in = prompter.promptLabel();
         // title
         System.out.println("\nEnter title: ");
-        String title_in = promptNonNull();
+        String title_in = prompter.promptNonNull();
         // description
         System.out.println("\nEnter description: ");
-        String description_in = promptString();
+        String description_in = prompter.promptString();
         // type
         System.out.println("\nEnter type: ");
-        int type_in = promptType();
+        int type_in = prompter.promptType();
         // team
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
-        int team_in = promptInt();
+        int team_in = prompter.promptInt();
         // status
         System.out.println("\nEnter status: ");
-        int status_in = promptStatus();
+        int status_in = prompter.promptStatus();
         // branch
         System.out.println("\nEnter git branch: ");
-        String branch_in = promptString();
+        String branch_in = prompter.promptString();
 
         manager.createTicket(
                 currentUsername,
@@ -688,35 +681,35 @@ public class App {
 
         // ticket
         System.out.println("\nEnter ticket id: ");
-        int ticket_in = promptInt();
+        int ticket_in = prompter.promptInt();
         // title
         System.out.println("\nWould you like to modify the title?");
         String title_in = "NULL0";
-        if (promptYesNo()) {
+        if (prompter.promptYesNo()) {
             System.out.println("\nEnter new title: ");
-            title_in = promptNonNull();
+            title_in = prompter.promptNonNull();
         }
         // desc
         System.out.println("\nWould you like to modify the description?");
         String desc_in = "NULL0";
-        if (promptYesNo()) {
+        if (prompter.promptYesNo()) {
             System.out.println("\nEnter new description: ");
-            desc_in = promptString();
+            desc_in = prompter.promptString();
         }
         // assignee
         System.out.println("\nWould you like to modify the assignee?");
         String assignee_in = "NULL0";
-        if (promptYesNo()) {
+        if (prompter.promptYesNo()) {
             TablePrinter.printUsers(manager);
             System.out.println("\nEnter assignee username: ");
-            assignee_in = promptNonNull();
+            assignee_in = prompter.promptNonNull();
         }
         // branch
         System.out.println("\nWould you like to modify the branch?");
         String branch_in = "NULL0";
-        if (promptYesNo()) {
+        if (prompter.promptYesNo()) {
             System.out.println("\nEnter git branch: ");
-            branch_in = promptString();
+            branch_in = prompter.promptString();
         }
 
         manager.modifyTicket(
@@ -736,10 +729,10 @@ public class App {
     private static void deleteTicket(SQLManager manager) throws SQLException {
         // ticket
         System.out.println("\nEnter ticket id: ");
-        int ticket_in = promptInt();
+        int ticket_in = prompter.promptInt();
 
         System.out.println("\nAre you sure?");
-        if (promptYesNo()) {
+        if (prompter.promptYesNo()) {
             manager.dropTicket(ticket_in);
             PrettyUtils.printGreen("\nTicket deleted successfully!\n");
         } else {
@@ -756,166 +749,14 @@ public class App {
     private static void addTicketToSprint(SQLManager manager) throws SQLException {
         // ticket
         System.out.println("\nEnter ticket id: ");
-        int ticket_in = promptInt();
+        int ticket_in = prompter.promptInt();
 
         // sprint
         TablePrinter.printSprints(manager);
         System.out.println("\nEnter sprint id: ");
-        int sprint_in = promptInt();
+        int sprint_in = prompter.promptInt();
 
         manager.addTicketToSprint(sprint_in, ticket_in);
-    }
-
-    /**
-     * General prompt to get user input
-     * 
-     * @return String of user input
-     */
-    private static String prompt() {
-        System.out.print("> ");
-        return reader.nextLine();
-    }
-
-    /**
-     * Ensures user response is a valid option
-     * 
-     * @param question  The question to be asked
-     * @param optionCap The amount of options
-     * @return Int representing option. To be handled
-     */
-    private static int promptOption(String question, int optionCap) {
-        int value = 0;
-        boolean invalidValue = true;
-
-        if (!question.equals("")) {
-            System.out.println("\n" + question);
-        }
-
-        while (invalidValue) {
-            String input = prompt();
-            try {
-                if (!input.equals("")) {
-                    int pendingValue = Integer.parseInt(input);
-                    if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
-                        value = pendingValue;
-                        invalidValue = false;
-                    } else {
-                        PrettyUtils.printRed("Invalid Input!");
-                    }
-                }
-
-            } catch (NumberFormatException e) {
-                PrettyUtils.printRed("Illegal Input!");
-            }
-        }
-        return value;
-    }
-
-    /**
-     * Gets the user's input, null if empty
-     * 
-     * @return User input
-     */
-    private static String promptString() {
-        String input = prompt();
-        if (input.equals("")) {
-            input = null;
-        }
-        return input;
-    }
-
-    /**
-     * Prompts the user to enter a string that cannot be null
-     * 
-     * @return
-     */
-    private static String promptNonNull() {
-        boolean invalid = true;
-        String input = null;
-        while (invalid) {
-            input = promptString();
-            // cannot be null or keyword NULL0 (used in database to signify ignore)
-            if (input != null && !input.equals("NULL0")) {
-                invalid = false;
-            } else {
-                PrettyUtils.printRed("Field cannot be null!");
-            }
-        }
-        return input;
-    }
-
-    private static String promptPassword() {
-        Console console = System.console();
-        String password = null;
-
-        boolean invalid = true;
-        while (invalid) {
-            System.out.print("> ");
-            password = new String(console.readPassword());
-
-            // password requirements here
-
-            // length > 3
-            if (password.length() >= 3) {
-                invalid = false;
-            } else {
-                PrettyUtils.printRed("Password must be atleast 3 characters!");
-            }
-        }
-        return password;
-    }
-
-    /**
-     * Gets a yes or answer from the user
-     * 
-     * @return Boolean of user's answer. Yes: true, No: false
-     */
-    private static boolean promptYesNo() {
-        return (promptOption("1: Yes.\n2: No.\n", 2) == 1);
-    }
-
-    /**
-     * Gets an int and only an int from the user
-     * 
-     * @return Int
-     */
-    private static int promptInt() {
-        return promptOption("", 0);
-    }
-
-    /**
-     * Promps the user to enter a priority
-     * 
-     * @return The priority string
-     */
-    private static String promptLabel() {
-        switch (promptOption("1: Low\n2: Medium\n3: High\n", 3)) {
-            case 1:
-                return "Low priority";
-            case 2:
-                return "Medium priority";
-            case 3:
-                return "High priority";
-        }
-        return null;
-    }
-
-    /**
-     * Promps the user to enter a type
-     * 
-     * @return The type ID
-     */
-    private static int promptType() {
-        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic\n", 4));
-    }
-
-    /**
-     * Promps the user to enter a status
-     * 
-     * @return The status ID
-     */
-    private static int promptStatus() {
-        return (promptOption("1: To-do\n2: In Progress\n3: Completed\n", 3));
     }
 
 }
