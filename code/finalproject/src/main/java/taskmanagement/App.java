@@ -360,17 +360,7 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
-                    System.out.println("\nCreate Ticket:");
-                    try {
-                        // TODO
-                        addTicket(manager);
-                        PrettyUtils.printGreen("\nTicket added successfully!\n");
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nTicket not added!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
-                    }
+                    addTicket(manager);
                     break;
                 case 3:
                     try {
@@ -380,7 +370,7 @@ public class App {
                         prompter.promptEnter();
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nInvalid ticket id\n");
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
                 case 4:
@@ -392,7 +382,7 @@ public class App {
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nInvalid ticket id\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
                 case 5:
@@ -404,7 +394,7 @@ public class App {
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nTicket not modified!\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
                 case 6:
@@ -415,7 +405,7 @@ public class App {
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nInvalid ticket id\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
                 case 7:
@@ -427,7 +417,7 @@ public class App {
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nTicket could not be added!\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
             }
@@ -527,16 +517,7 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
-                    System.out.println("\nCreate Sprint:");
-                    try {
-                        addSprint(manager);
-                        PrettyUtils.printGreen("\nSprint added successfully!\n");
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint not added!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
-                    }
+                    addSprint(manager);
                     break;
                 case 3:
                     System.out.println("\nStart sprint:");
@@ -547,7 +528,7 @@ public class App {
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nSprint could not be started\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
                 case 4:
@@ -559,7 +540,7 @@ public class App {
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nSprint could not be completed\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
                 case 5:
@@ -570,7 +551,7 @@ public class App {
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nSprint could not be deleted\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
+                        prompter.promptEnter();
                     }
                     break;
 
@@ -578,15 +559,14 @@ public class App {
         }
     }
 
-    // TODO
-
     /**
      * Create a sprint
      * 
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void addSprint(SQLManager manager) throws SQLException {
+    private static void addSprint(SQLManager manager) {
+        System.out.println("\nCreate Sprint:");
 
         // name
         System.out.println("\nEnter sprint name: ");
@@ -595,8 +575,18 @@ public class App {
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
         int team_in = prompter.promptInt();
-
-        manager.createSprint(team_in, name_in);
+                    
+        try {
+            manager.createSprint(team_in, name_in);
+            // success
+            PrettyUtils.printGreen("\nSprint added successfully!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nSprint not added!\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
     /**
@@ -665,7 +655,8 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void addTicket(SQLManager manager) throws SQLException {
+    private static void addTicket(SQLManager manager) {
+        System.out.println("\nCreate Ticket:");
 
         // assignee
         TablePrinter.printUsers(manager);
@@ -694,7 +685,8 @@ public class App {
         System.out.println("\nEnter git branch: ");
         String branch_in = prompter.promptString();
 
-        manager.createTicket(
+        try {
+            manager.createTicket(
                 currentUsername,
                 assignee_in,
                 label_in,
@@ -703,6 +695,16 @@ public class App {
                 type_in,
                 team_in, status_in,
                 branch_in);
+            // success
+            PrettyUtils.printGreen("\nTicket added successfully!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nTicket not added!\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
+        
     }
 
     /**
