@@ -327,10 +327,10 @@ public class App {
         while (inPage) {
             switch (prompter.promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by status.", 3)) {
                 case 1:
-                inPage = false;
-                break;
+                    inPage = false;
+                    break;
                 case 2:
-                editTicketsView(manager);
+                    editTicketsView(manager);
                     PrettyUtils.wipe();
                     TablePrinter.printTickets(manager);
                     break;
@@ -362,6 +362,7 @@ public class App {
                 case 2:
                     System.out.println("\nCreate Ticket:");
                     try {
+                        // TODO
                         addTicket(manager);
                         PrettyUtils.printGreen("\nTicket added successfully!\n");
                         prompter.promptEnter();
@@ -576,6 +577,8 @@ public class App {
             }
         }
     }
+
+    // TODO
 
     /**
      * Create a sprint
