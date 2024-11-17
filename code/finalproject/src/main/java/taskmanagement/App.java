@@ -90,7 +90,7 @@ public class App {
                 System.out.println("Enter username:");
             }
 
-            currentUsername = prompter.promptNonNull();
+            currentUsername = prompter.promptCancellable();
             if (!currentUsername.equals("cancel")) {
                 System.out.println("\nEnter password:");
                 String password = prompter.promptPassword();
@@ -151,9 +151,6 @@ public class App {
         // username
         System.out.println("\nEnter username: ");
         String username = prompter.promptNonNull();
-        if (username.equals("cancel")) {
-            throw new SQLException("Username cannot be cancel! [keyword]");
-        }
         // full name
         System.out.println("\nEnter full name: ");
         String fullName = prompter.promptNonNull();

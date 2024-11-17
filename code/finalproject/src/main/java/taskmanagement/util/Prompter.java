@@ -82,9 +82,29 @@ public class Prompter {
     /**
      * Prompts the user to enter a string that cannot be null
      * 
-     * @return
+     * @return User input
      */
     public String promptNonNull() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptString();
+            // cannot be null or keyword NULL0 (used in database to signify ignore) or cancel
+            if (input != null && !input.equals("NULL0") && !input.equals("cancel")) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Field cannot be null or keyword!");
+            }
+        }
+        return input;
+    }
+
+    /**
+     * Same as promptNonNull but allows for cancel
+     * 
+     * @return User input
+     */
+    public String promptCancellable() {
         boolean invalid = true;
         String input = null;
         while (invalid) {
