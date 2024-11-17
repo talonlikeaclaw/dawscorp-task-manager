@@ -70,7 +70,8 @@ AS
 $$
 BEGIN
     UPDATE task_management.users
-    SET hash = hash_in, salt = salt_in
+    SET hash = hash_in,
+        salt = salt_in
     WHERE username = username_in;
 END;
 $$;
@@ -293,12 +294,27 @@ CREATE OR REPLACE PROCEDURE task_management.startSprint(
 AS
 $$
 DECLARE
-    current_start_date DATE;
-    in_progress_status INTEGER;
-    ticket_count       INTEGER;
+    sprint_team_id         INTEGER;
+    sprints_in_progress    INTEGER;
+    current_start_date     DATE;
+    in_progress_status     INTEGER;
+    ticket_count           INTEGER;
 BEGIN
     IF duration_in <= 0 THEN
         RAISE EXCEPTION 'Duration must be a positive integer.';
+    END IF;
+
+    -- Get sprint team id
+    SELECT team_id
+    INTO sprint_team_id
+    FROM task_management.sprints
+    WHERE sprint_id = sprint_id_in;
+
+    -- See how many sprints are in progress for this team
+    SELECT COUNT(sprint_id) INTO sprints_in_progress FROM task_management.sprints
+    WHERE team_id = sprint_team_id AND status_id = 2;
+    IF sprints_in_progress > 0 THEN
+        RAISE EXCEPTION 'Only one sprint per team can be active at a time';
     END IF;
 
     SELECT COUNT(*) INTO ticket_count FROM task_management.tickets WHERE sprint_id = sprint_id_in;
@@ -338,17 +354,17 @@ CREATE OR REPLACE PROCEDURE task_management.completeSprintNext(
 AS
 $$
 DECLARE
-    completed_status INTEGER;
+    completed_status  INTEGER;
     inprogress_status INTEGER;
-    current_status INTEGER;
-    next_sprint_id   task_management.sprints.sprint_id%type;
-    sprint_team_id   task_management.teams.team_id%type;
+    current_status    INTEGER;
+    next_sprint_id    task_management.sprints.sprint_id%type;
+    sprint_team_id    task_management.teams.team_id%type;
     -- gets all subtasks
     my_cursor CURSOR FOR
         SELECT ticket_id, status_id
         FROM task_management.tickets
         WHERE sprint_id = sprint_id_in;
-    row              RECORD;
+    row               RECORD;
 BEGIN
     -- get in-progress status id
     SELECT status_id
@@ -428,15 +444,15 @@ CREATE OR REPLACE PROCEDURE task_management.completeSprintNull(
 AS
 $$
 DECLARE
-    completed_status INTEGER;
+    completed_status  INTEGER;
     inprogress_status INTEGER;
-    current_status INTEGER;
+    current_status    INTEGER;
     -- gets all subtasks
     my_cursor CURSOR FOR
         SELECT ticket_id, sprint_id, status_id
         FROM task_management.tickets
         WHERE sprint_id = sprint_id_in;
-    row              RECORD;
+    row               RECORD;
 BEGIN
     -- get in-progress status id
     SELECT status_id
