@@ -467,11 +467,6 @@ public class App {
     }
 
     /**
-     * Retrieves and prints all tikcets without a sprint id
-     * 
-     * @param manager the SQLManager object to use functions
-     */
-    /**
      * Retrieves and displays all tickets without a sprint ID.
      *
      * @param manager the SQLManager object to use functions
@@ -528,7 +523,6 @@ public class App {
      * Create a sprint
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
     private static void addSprint(SQLManager manager) {
         System.out.println("\nCreate Sprint:");
@@ -559,7 +553,6 @@ public class App {
      * Sets the start date to current date and end date to {duration} days from now
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
     private static void startSprint(SQLManager manager) {
         System.out.println("\nStart Sprint:");
@@ -589,7 +582,6 @@ public class App {
      * move uncompelted children to backlog or move them to the next sprint
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
     private static void completeSprint(SQLManager manager) {
         System.out.println("\nComplete Sprint:");
@@ -620,6 +612,11 @@ public class App {
         }
     }
 
+    /**
+     * Deletes a chosen sprint
+     * 
+     * @param manager SQLManager object
+     */
     private static void deleteSprint(SQLManager manager) {
         System.out.println("\nDelete Sprint:");
 
@@ -642,6 +639,7 @@ public class App {
             }
         } else {
             System.out.println("\nBacking out.\n");
+            PrettyUtils.messageDelay(1);
         }
     }
 
@@ -649,7 +647,6 @@ public class App {
      * Add a chosen ticket
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
     private static void addTicket(SQLManager manager) {
         System.out.println("\nCreate Ticket:");
@@ -707,7 +704,6 @@ public class App {
      * Modify a chosen ticket
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
     private static void modifyTicket(SQLManager manager) {
         System.out.println("\nModify Ticket:");
@@ -767,19 +763,30 @@ public class App {
      * Deletes a chosen ticket
      * 
      * @param manager
-     * @throws SQLException
      */
-    private static void deleteTicket(SQLManager manager) throws SQLException {
+    private static void deleteTicket(SQLManager manager) {
+        System.out.println("\nDelete Ticket:");
+
         // ticket
         System.out.println("\nEnter ticket id: ");
         int ticket_in = prompter.promptInt();
 
         System.out.println("\nAre you sure?");
         if (prompter.promptYesNo()) {
-            manager.dropTicket(ticket_in);
-            PrettyUtils.printGreen("\nTicket deleted successfully!\n");
+            try {
+                manager.dropTicket(ticket_in);
+                // success
+                PrettyUtils.printGreen("\nTicket deleted successfully!\n");
+                PrettyUtils.messageDelay(1);
+            } catch (SQLException e) {
+                // failure
+                PrettyUtils.printRed("\nTicket could not be deleted\n");
+                PrettyUtils.printRed(e.getMessage());
+                prompter.promptEnter();
+            }
         } else {
             System.out.println("\nBacking out.\n");
+            PrettyUtils.messageDelay(1);
         }
     }
 
