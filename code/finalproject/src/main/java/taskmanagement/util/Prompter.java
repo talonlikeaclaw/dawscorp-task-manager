@@ -119,6 +119,11 @@ public class Prompter {
         return input;
     }
 
+    /**
+     * Promts the user for a password (hidden)
+     * 
+     * @return Password string
+     */
     public String promptPassword() {
         Console console = System.console();
         String password = null;
@@ -191,6 +196,14 @@ public class Prompter {
      */
     public int promptStatus() {
         return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3));
+    }
+
+    /**
+     * Makes the user press Enter to continue
+     */
+    public void promptEnter() {
+        System.out.println("\nPress ENTER to continue:");
+        reader.nextLine();
     }
 
 }

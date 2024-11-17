@@ -8,7 +8,6 @@ import java.util.Properties;
 public class App {
     private static Prompter prompter;
     private static String currentUsername;
-    private static final int WAIT_TIME = 1500;
 
     public static void main(String[] args) {
         prompter = new Prompter();
@@ -29,7 +28,7 @@ public class App {
         try {
             SQLManager manager = new SQLManager(props);
             // user login
-            loginView(manager);
+            loginChoiceView(manager);
 
             manager.close();
         } catch (SQLException e) {
@@ -45,10 +44,10 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void loginView(SQLManager manager) throws SQLException {
+    private static void loginChoiceView(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
-            login(manager);
+            loginView(manager);
 
             // once view is over (logout option)
             PrettyUtils.wipe();
@@ -71,7 +70,7 @@ public class App {
      * @param manager the SQL Manager object
      * @throws SQLException
      */
-    private static void login(SQLManager manager) throws SQLException {
+    private static void loginView(SQLManager manager) throws SQLException {
         int attempts = 0;
         boolean inPage = true;
         boolean isAuthenticated = false;
@@ -115,7 +114,7 @@ public class App {
             }
             PrettyUtils.printGreen("Login successful! Welcome " + currentUsername + "!\n");
             manager.setActive(currentUsername);
-            PrettyUtils.messageDelay(WAIT_TIME);
+            PrettyUtils.messageDelay(1);
             if (isAdmin) {
                 adminView(manager);
             } else {
@@ -135,7 +134,7 @@ public class App {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
         System.out.println("See you next time " + currentUsername + "!");
-        PrettyUtils.messageDelay(WAIT_TIME);
+        prompter.promptEnter();
     }
 
     /**
@@ -144,7 +143,7 @@ public class App {
      * @param manager SQLManager object to user database functions
      * @throws SQLException
      */
-    private static void registerUser(SQLManager manager) throws SQLException {
+    private static void registerUser(SQLManager manager) {
         PrettyUtils.wipe();
 
         System.out.println("\nStarting user registration process:");
@@ -171,6 +170,7 @@ public class App {
 
         if (!password.equals(confirmPassword)) {
             PrettyUtils.printRed("\nPasswords do not match. Registration cancelled.\n");
+            prompter.promptEnter();
             return;
         }
         // teamm id
@@ -190,12 +190,25 @@ public class App {
 
         System.out.println("\nAre these details correct?");
         if (prompter.promptYesNo()) {
-            manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
-            PrettyUtils.printGreen("\nUser registered successfully!");
-            PrettyUtils.messageDelay(WAIT_TIME);
+            // correct details
+            // registration action
+
+            try {
+                manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
+                // success
+                PrettyUtils.printGreen("\nUser registered successfully!");
+                PrettyUtils.messageDelay(1);
+            } catch (SQLException e) {
+                // failure
+                PrettyUtils.printRed("\nUser could not be created!\n");
+                PrettyUtils.printRed(e.getMessage());
+                prompter.promptEnter();
+            }
+            
         } else {
+            // incorrect details / backout
             PrettyUtils.printRed("\nRegistration cancelled.");
-            PrettyUtils.messageDelay(WAIT_TIME);
+            prompter.promptEnter();
         }
     }
 
@@ -203,28 +216,42 @@ public class App {
      * Function for updating password.
      * 
      * @param manager the SQLManger object the facilicates the database connection
-     * @throws SQLException
      */
-    private static void updatePassword(SQLManager manager) throws SQLException {
+    private static void updatePassword(SQLManager manager) {
         System.out.println("\nEnter current password: ");
         String originalPassword = prompter.promptPassword();
-        boolean isValid = manager.login(currentUsername, originalPassword);
-        if (isValid) {
-            System.out.println("\nEnter new password: ");
-            String newPassword = prompter.promptPassword();
-            System.out.println("Confirm password: ");
-            String confirmPassword = prompter.promptPassword();
-            if (!newPassword.equals(confirmPassword)) {
-                PrettyUtils.printRed("Invalid password! Going back.");
-                PrettyUtils.messageDelay(WAIT_TIME);
-                return;
+        try {
+            boolean isValid = manager.login(currentUsername, originalPassword);
+            if (isValid) {
+                System.out.println("\nEnter new password: ");
+                String newPassword = prompter.promptPassword();
+                System.out.println("Confirm password: ");
+                String confirmPassword = prompter.promptPassword();
+                if (!newPassword.equals(confirmPassword)) {
+                    PrettyUtils.printRed("Invalid password! Going back.");
+                    prompter.promptEnter();
+                    return;
+                }
+    
+                try {
+                    manager.updatePassword(currentUsername, confirmPassword);
+                    // success
+                    PrettyUtils.printGreen("Password updated succesdfully!");
+                    PrettyUtils.messageDelay(1);
+                } catch (SQLException e) {
+                    // failure
+                    PrettyUtils.printRed("Password could not be updated!");
+                    PrettyUtils.printRed(e.getMessage());
+                    prompter.promptEnter();
+                }
+            } else {
+                PrettyUtils.printRed("Password incorrect! Password update cancelled.");
+                prompter.promptEnter();
             }
-            manager.updatePassword(currentUsername, confirmPassword);
-            PrettyUtils.printGreen("Password updated succesdfully!");
-            PrettyUtils.messageDelay(WAIT_TIME);
-        } else {
-            PrettyUtils.printRed("Password incorrect! Password update cancelled.");
-            PrettyUtils.messageDelay(WAIT_TIME);
+        } catch (SQLException e) {
+            PrettyUtils.printRed("Something went wrong when trying to compare passwords!");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
         }
     }
 
@@ -232,9 +259,8 @@ public class App {
      * View for admin users (with extra options)
      * 
      * @param manager SQLManager object to pass to functions
-     * @throws SQLException
      */
-    private static void adminView(SQLManager manager) throws SQLException {
+    private static void adminView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -248,14 +274,7 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
-                    try {
-                        registerUser(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nUser not created!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    registerUser(manager);
                     break;
                 case 4:
                     updatePassword(manager);
@@ -271,9 +290,8 @@ public class App {
      * View for users without admin privledges.
      * 
      * @param manager SQLManager object to pass functions
-     * @throws SQLException
      */
-    private static void userView(SQLManager manager) throws SQLException {
+    private static void userView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -298,7 +316,6 @@ public class App {
      * Page for viewing tasks
      * 
      * @param manager SQLManager object being passed around to get results
-     * @throws SQLException
      */
     private static void viewTicketsView(SQLManager manager) {
         boolean inPage = true;
@@ -307,10 +324,10 @@ public class App {
         while (inPage) {
             switch (prompter.promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by status.", 3)) {
                 case 1:
-                inPage = false;
-                break;
+                    inPage = false;
+                    break;
                 case 2:
-                editTicketsView(manager);
+                    editTicketsView(manager);
                     PrettyUtils.wipe();
                     TablePrinter.printTickets(manager);
                     break;
@@ -325,7 +342,6 @@ public class App {
      * Edit tickets screen
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
     private static void editTicketsView(SQLManager manager) {
         boolean inPage = true;
@@ -340,74 +356,22 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
-                    System.out.println("\nCreate Ticket:");
-                    try {
-                        addTicket(manager);
-                        PrettyUtils.printGreen("\nTicket added successfully!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nTicket not added!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    addTicket(manager);
                     break;
                 case 3:
-                    try {
-                        System.out.println("\nEnter ticket id:");
-                        manager.startTicket(prompter.promptInt());
-                        PrettyUtils.printGreen("\nTicket started!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nInvalid ticket id\n");
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    startTicket(manager);
                     break;
                 case 4:
-                    try {
-                        System.out.println("\nEnter ticket id:");
-                        manager.completeTicket(prompter.promptInt());
-                        PrettyUtils.printGreen("\nTicket completed!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nInvalid ticket id\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    completeTicket(manager);
                     break;
                 case 5:
-                    System.out.println("\nModify ticket:");
-                    try {
-                        modifyTicket(manager);
-                        PrettyUtils.printGreen("\nTicket modified successfully!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nTicket not modified!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    modifyTicket(manager);
                     break;
                 case 6:
-                    System.out.println("\nDelete ticket:");
-                    try {
-                        deleteTicket(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nInvalid ticket id\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    deleteTicket(manager);
                     break;
                 case 7:
-                    System.out.println("\nAdd ticket to sprint:");
-                    try {
-                        addTicketToSprint(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                        PrettyUtils.printGreen("\nTicket added to sprint successfully!\n");
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nTicket could not be added!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    addTicketToSprint(manager);
                     break;
             }
         }
@@ -465,11 +429,6 @@ public class App {
     }
 
     /**
-     * Retrieves and prints all tikcets without a sprint id
-     * 
-     * @param manager the SQLManager object to use functions
-     */
-    /**
      * Retrieves and displays all tickets without a sprint ID.
      *
      * @param manager the SQLManager object to use functions
@@ -506,51 +465,16 @@ public class App {
                     inPage = false;
                     break;
                 case 2:
-                    System.out.println("\nCreate Sprint:");
-                    try {
-                        addSprint(manager);
-                        PrettyUtils.printGreen("\nSprint added successfully!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint not added!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    addSprint(manager);
                     break;
                 case 3:
-                    System.out.println("\nStart sprint:");
-                    try {
-                        startSprint(manager);
-                        PrettyUtils.printGreen("\nSprint started!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint could not be started\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    startSprint(manager);
                     break;
                 case 4:
-                    System.out.println("\nComplete sprint:");
-                    try {
-                        completeSprint(manager);
-                        PrettyUtils.printGreen("\nSprint completed!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint could not be completed\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    completeSprint(manager);
                     break;
                 case 5:
-                    System.out.println("\nDelete sprint:");
-                    try {
-                        deleteSprint(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint could not be deleted\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
-                    }
+                    deleteSprint(manager);
                     break;
 
             }
@@ -561,9 +485,9 @@ public class App {
      * Create a sprint
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
-    private static void addSprint(SQLManager manager) throws SQLException {
+    private static void addSprint(SQLManager manager) {
+        System.out.println("\nCreate Sprint:");
 
         // name
         System.out.println("\nEnter sprint name: ");
@@ -572,8 +496,18 @@ public class App {
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
         int team_in = prompter.promptInt();
-
-        manager.createSprint(team_in, name_in);
+                    
+        try {
+            manager.createSprint(team_in, name_in);
+            // success
+            PrettyUtils.printGreen("\nSprint added successfully!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nSprint not added!\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
     /**
@@ -581,9 +515,9 @@ public class App {
      * Sets the start date to current date and end date to {duration} days from now
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
-    private static void startSprint(SQLManager manager) throws SQLException {
+    private static void startSprint(SQLManager manager) {
+        System.out.println("\nStart Sprint:");
 
         // sprint
         System.out.println("\nEnter sprint id: ");
@@ -592,9 +526,17 @@ public class App {
         System.out.println("\nEnter duration (in days): ");
         int duration_in = prompter.promptInt();
 
-        manager.startSprint(
-                sprint_in,
-                duration_in);
+        try {
+            manager.startSprint(sprint_in, duration_in);
+            // success
+            PrettyUtils.printGreen("\nSprint started!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nSprint could not be started\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
     /**
@@ -602,26 +544,43 @@ public class App {
      * move uncompelted children to backlog or move them to the next sprint
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
-    private static void completeSprint(SQLManager manager) throws SQLException {
+    private static void completeSprint(SQLManager manager) {
+        System.out.println("\nComplete Sprint:");
 
         // sprint
         System.out.println("\nEnter sprint id: ");
         int sprint_in = prompter.promptInt();
 
         System.out.println("\nWhat would you like to happen to any uncompleted tickets?");
-        switch (prompter.promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
-            case 1:
+        
+        try {
+            switch (prompter.promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
+                case 1:
                 manager.completeSprintNext(sprint_in);
                 break;
-            case 2:
+                case 2:
                 manager.completeSprintNull(sprint_in);
                 break;
+            }
+            // success
+            PrettyUtils.printGreen("\nSprint completed!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nSprint could not be completed\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
         }
     }
 
-    private static void deleteSprint(SQLManager manager) throws SQLException {
+    /**
+     * Deletes a chosen sprint
+     * 
+     * @param manager SQLManager object
+     */
+    private static void deleteSprint(SQLManager manager) {
+        System.out.println("\nDelete Sprint:");
 
         // sprint
         System.out.println("\nEnter sprint id: ");
@@ -629,10 +588,20 @@ public class App {
 
         System.out.println("\nAre you sure?");
         if (prompter.promptYesNo()) {
-            manager.dropSprint(sprint_in);
-            PrettyUtils.printGreen("\nSprint deleted successfully!\n");
+            try {
+                manager.dropSprint(sprint_in);
+                // success
+                PrettyUtils.printGreen("\nSprint deleted successfully!\n");
+                PrettyUtils.messageDelay(1);
+            } catch (SQLException e) {
+                // failure
+                PrettyUtils.printRed("\nSprint could not be deleted\n");
+                PrettyUtils.printRed(e.getMessage());
+                prompter.promptEnter();
+            }
         } else {
             System.out.println("\nBacking out.\n");
+            PrettyUtils.messageDelay(1);
         }
     }
 
@@ -640,9 +609,9 @@ public class App {
      * Add a chosen ticket
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
-    private static void addTicket(SQLManager manager) throws SQLException {
+    private static void addTicket(SQLManager manager) {
+        System.out.println("\nCreate Ticket:");
 
         // assignee
         TablePrinter.printUsers(manager);
@@ -671,7 +640,8 @@ public class App {
         System.out.println("\nEnter git branch: ");
         String branch_in = prompter.promptString();
 
-        manager.createTicket(
+        try {
+            manager.createTicket(
                 currentUsername,
                 assignee_in,
                 label_in,
@@ -680,15 +650,25 @@ public class App {
                 type_in,
                 team_in, status_in,
                 branch_in);
+            // success
+            PrettyUtils.printGreen("\nTicket added successfully!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nTicket not added!\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
+
     }
 
     /**
      * Modify a chosen ticket
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
-    private static void modifyTicket(SQLManager manager) throws SQLException {
+    private static void modifyTicket(SQLManager manager) {
+        System.out.println("\nModify Ticket:");
 
         // ticket
         System.out.println("\nEnter ticket id: ");
@@ -723,31 +703,91 @@ public class App {
             branch_in = prompter.promptString();
         }
 
-        manager.modifyTicket(
+        try {
+            manager.modifyTicket(
                 ticket_in,
                 title_in,
                 desc_in,
                 assignee_in,
                 branch_in);
+            // success
+            PrettyUtils.printGreen("\nTicket modified successfully!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nTicket not modified!\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
+    }
+
+    /**
+     * Starts a chosen ticket
+     * 
+     * @param manager SQLManager object
+     */
+    private static void startTicket(SQLManager manager) {
+        System.out.println("\nStart Ticket:");
+
+        System.out.println("\nEnter ticket id:");
+        try {
+            manager.startTicket(prompter.promptInt());
+            PrettyUtils.printGreen("\nTicket started!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            PrettyUtils.printRed("\nInvalid ticket id\n");
+            prompter.promptEnter();
+        }
+    }
+
+    /**
+     * Completes a chosen ticket
+     * 
+     * @param manager SQLManager object
+     */
+    private static void completeTicket(SQLManager manager) {
+        System.out.println("\nComplete Ticket:");
+
+        System.out.println("\nEnter ticket id:");
+        try {
+            manager.completeTicket(prompter.promptInt());
+            PrettyUtils.printGreen("\nTicket completed!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            PrettyUtils.printRed("\nInvalid ticket id\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
     /**
      * Deletes a chosen ticket
      * 
      * @param manager
-     * @throws SQLException
      */
-    private static void deleteTicket(SQLManager manager) throws SQLException {
+    private static void deleteTicket(SQLManager manager) {
+        System.out.println("\nDelete Ticket:");
+
         // ticket
         System.out.println("\nEnter ticket id: ");
         int ticket_in = prompter.promptInt();
 
         System.out.println("\nAre you sure?");
         if (prompter.promptYesNo()) {
-            manager.dropTicket(ticket_in);
-            PrettyUtils.printGreen("\nTicket deleted successfully!\n");
+            try {
+                manager.dropTicket(ticket_in);
+                // success
+                PrettyUtils.printGreen("\nTicket deleted successfully!\n");
+                PrettyUtils.messageDelay(1);
+            } catch (SQLException e) {
+                // failure
+                PrettyUtils.printRed("\nTicket could not be deleted\n");
+                PrettyUtils.printRed(e.getMessage());
+                prompter.promptEnter();
+            }
         } else {
             System.out.println("\nBacking out.\n");
+            PrettyUtils.messageDelay(1);
         }
     }
 
@@ -755,9 +795,10 @@ public class App {
      * Adds ticket to sprint
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
-    private static void addTicketToSprint(SQLManager manager) throws SQLException {
+    private static void addTicketToSprint(SQLManager manager) {
+        System.out.println("\nAdd Ticket to Sprint:");
+
         // ticket
         System.out.println("\nEnter ticket id: ");
         int ticket_in = prompter.promptInt();
@@ -767,7 +808,17 @@ public class App {
         System.out.println("\nEnter sprint id: ");
         int sprint_in = prompter.promptInt();
 
-        manager.addTicketToSprint(sprint_in, ticket_in);
+        try {
+            manager.addTicketToSprint(sprint_in, ticket_in);
+            // success
+            PrettyUtils.printGreen("\nTicket added to sprint!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nTicket could not be added to sprint\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
 }

@@ -11,7 +11,6 @@ import taskmanagement.SQLManager;
  * Prints tables
  */
 public class TablePrinter {
-    private static final int WAIT_TIME = 1500;
     
     /**
      * Prints a resultset into a formatted table
@@ -74,7 +73,7 @@ public class TablePrinter {
         try (ResultSet tickets = manager.getTicketsBySprint(sprintId)) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found for sprint ID: " + sprintId);
-                PrettyUtils.messageDelay(WAIT_TIME * 2);
+                PrettyUtils.messageDelay(2);
                 return;
             }
             System.out.println("\nTickets for sprint ID: " + sprintId + "\n");
@@ -82,7 +81,7 @@ public class TablePrinter {
         } catch (SQLException e) {
             PrettyUtils.printRed("\nError loading tickets for sprint ID: " + sprintId);
             PrettyUtils.printRed(e.getMessage());
-            PrettyUtils.messageDelay(WAIT_TIME * 2);
+            PrettyUtils.messageDelay(2);
         }
     }
 
@@ -95,7 +94,7 @@ public class TablePrinter {
         try (ResultSet tickets = manager.getTicketsWithoutSprint()) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found without a sprint ID.");
-                PrettyUtils.messageDelay(WAIT_TIME);
+                PrettyUtils.messageDelay(1);
                 return;
             }
             System.out.println("\nTickets without sprint ID:\n");
@@ -103,7 +102,7 @@ public class TablePrinter {
         } catch (SQLException e) {
             PrettyUtils.printRed("\nError loading tickets without sprint ID.");
             PrettyUtils.printRed(e.getMessage());
-            PrettyUtils.messageDelay(WAIT_TIME * 2);
+            PrettyUtils.messageDelay(2);
         }
     }
 
@@ -114,10 +113,10 @@ public class TablePrinter {
      * @param statusId Status id
      */
     public static void printTicketByStatus(SQLManager manager, int statusId) {
-        try (ResultSet tickets = manager.getTicketByStatus(statusId)) {
+        try (ResultSet tickets = manager.getTicketsByStatus(statusId)) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found for that status!");
-                PrettyUtils.messageDelay(WAIT_TIME * 2);
+                PrettyUtils.messageDelay(2);
                 return;
             }
             System.out.println("\nTickets by status:\n");
@@ -125,7 +124,7 @@ public class TablePrinter {
         } catch (SQLException e) {
             PrettyUtils.printRed("\nError loading tickets by status:");
             PrettyUtils.printRed(e.getMessage());
-            PrettyUtils.messageDelay(WAIT_TIME * 2);
+            PrettyUtils.messageDelay(2);
         }
     }
 
