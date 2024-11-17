@@ -137,14 +137,13 @@ public class App {
         PrettyUtils.messageDelay(1);
     }
 
-    // TODO inquestion
     /**
      * Function for admins to register new users in database users table
      * 
      * @param manager SQLManager object to user database functions
      * @throws SQLException
      */
-    private static void registerUser(SQLManager manager) throws SQLException {
+    private static void registerUser(SQLManager manager) {
         PrettyUtils.wipe();
 
         System.out.println("\nStarting user registration process:");
@@ -190,10 +189,23 @@ public class App {
 
         System.out.println("\nAre these details correct?");
         if (prompter.promptYesNo()) {
-            manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
-            PrettyUtils.printGreen("\nUser registered successfully!");
-            PrettyUtils.messageDelay(1);
+            // correct details
+            // registration action
+
+            try {
+                manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
+                // success
+                PrettyUtils.printGreen("\nUser registered successfully!");
+                PrettyUtils.messageDelay(1);
+            } catch (SQLException e) {
+                // failure
+                PrettyUtils.printRed("\nUser not created!\n");
+                PrettyUtils.printRed(e.getMessage());
+                prompter.promptEnter();
+            }
+            
         } else {
+            // incorrect details / backout
             PrettyUtils.printRed("\nRegistration cancelled.");
             PrettyUtils.messageDelay(1);
         }
@@ -234,7 +246,7 @@ public class App {
      * @param manager SQLManager object to pass to functions
      * @throws SQLException
      */
-    private static void adminView(SQLManager manager) throws SQLException {
+    private static void adminView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -248,15 +260,7 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
-                // TODO move these in method
-                    try {
-                        registerUser(manager);
-                        PrettyUtils.messageDelay(1);
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nUser not created!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(2);
-                    }
+                    registerUser(manager);
                     break;
                 case 4:
                     updatePassword(manager);
