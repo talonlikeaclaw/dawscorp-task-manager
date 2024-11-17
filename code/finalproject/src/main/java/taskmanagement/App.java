@@ -363,27 +363,10 @@ public class App {
                     addTicket(manager);
                     break;
                 case 3:
-                    try {
-                        System.out.println("\nEnter ticket id:");
-                        manager.startTicket(prompter.promptInt());
-                        PrettyUtils.printGreen("\nTicket started!\n");
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nInvalid ticket id\n");
-                        prompter.promptEnter();
-                    }
+                    startTicket(manager);
                     break;
                 case 4:
-                    try {
-                        System.out.println("\nEnter ticket id:");
-                        manager.completeTicket(prompter.promptInt());
-                        PrettyUtils.printGreen("\nTicket completed!\n");
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nInvalid ticket id\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        prompter.promptEnter();
-                    }
+                    completeTicket(manager);
                     break;
                 case 5:
                     modifyTicket(manager);
@@ -737,6 +720,45 @@ public class App {
         } catch (SQLException e) {
             // failure
             PrettyUtils.printRed("\nTicket not modified!\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
+    }
+
+    /**
+     * Starts a chosen ticket
+     * 
+     * @param manager SQLManager object
+     */
+    private static void startTicket(SQLManager manager) {
+        System.out.println("\nStart Ticket:");
+
+        System.out.println("\nEnter ticket id:");
+        try {
+            manager.startTicket(prompter.promptInt());
+            PrettyUtils.printGreen("\nTicket started!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            PrettyUtils.printRed("\nInvalid ticket id\n");
+            prompter.promptEnter();
+        }
+    }
+
+    /**
+     * Completes a chosen ticket
+     * 
+     * @param manager SQLManager object
+     */
+    private static void completeTicket(SQLManager manager) {
+        System.out.println("\nComplete Ticket:");
+
+        System.out.println("\nEnter ticket id:");
+        try {
+            manager.completeTicket(prompter.promptInt());
+            PrettyUtils.printGreen("\nTicket completed!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            PrettyUtils.printRed("\nInvalid ticket id\n");
             PrettyUtils.printRed(e.getMessage());
             prompter.promptEnter();
         }
