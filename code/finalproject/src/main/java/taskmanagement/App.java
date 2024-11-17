@@ -48,14 +48,7 @@ public class App {
     private static void loginView(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
-            boolean isAdmin = login(manager);
-
-            if (isAdmin) {
-                adminView(manager);
-            } else {
-                userView(manager);
-            }
-            logout(manager);
+            login(manager);
 
             // once view is over (logout option)
             PrettyUtils.wipe();
@@ -76,15 +69,15 @@ public class App {
      * Checks if user is admin or note.
      * 
      * @param manager the SQL Manager object
-     * @return boolean - true if admin, flase otherwise
      * @throws SQLException
      */
-    private static boolean login(SQLManager manager) throws SQLException {
+    private static void login(SQLManager manager) throws SQLException {
         int attempts = 0;
+        boolean inPage = true;
         boolean isAuthenticated = false;
         boolean isAdmin = false;
 
-        while (!isAuthenticated) {
+        while (inPage) {
             PrettyUtils.wipe();
             System.out.println("***********************************************");
             System.out.println(" Welcome to Dawscorp's Task Management System! ");
@@ -92,29 +85,44 @@ public class App {
 
             if (attempts > 0) {
                 PrettyUtils.printRed("Invalid username or password! Please try again. (attempts: " + attempts + ")\n");
+                System.out.println("Enter username (or enter 'cancel' to leave login screen):");
+            } else {
+                System.out.println("Enter username:");
             }
 
-            System.out.println("Enter username:");
             currentUsername = prompter.promptNonNull();
-            System.out.println("\nEnter password:");
-            String password = prompter.promptPassword();
-            isAuthenticated = manager.login(currentUsername, password);
-            isAdmin = manager.authenticateAdmin(currentUsername, password);
-
-            if (!isAuthenticated) {
-                attempts++;
+            if (!currentUsername.equals("cancel")) {
+                System.out.println("\nEnter password:");
+                String password = prompter.promptPassword();
+                isAuthenticated = manager.login(currentUsername, password);
+                inPage = !isAuthenticated;
+                isAdmin = manager.authenticateAdmin(currentUsername, password);
+    
+                if (!isAuthenticated) {
+                    attempts++;
+                }
+            } else {
+                inPage = false;
             }
         }
 
         PrettyUtils.wipe();
-        if (isAdmin) {
-            System.out.println("Authenticated as admin.\n");
+        
+        // send user to appropriate view if authenticated
+        if (isAuthenticated)  {
+            if (isAdmin) {
+                System.out.println("Authenticated as admin.\n");
+            }
+            PrettyUtils.printGreen("Login successful! Welcome " + currentUsername + "!\n");
+            manager.setActive(currentUsername);
+            PrettyUtils.messageDelay(WAIT_TIME);
+            if (isAdmin) {
+                adminView(manager);
+            } else {
+                userView(manager);
+            }
+            logout(manager);
         }
-        PrettyUtils.printGreen("Login successful! Welcome " + currentUsername + "!\n");
-        manager.setActive(currentUsername);
-
-        PrettyUtils.messageDelay(WAIT_TIME);
-        return isAdmin;
     }
 
     /**
