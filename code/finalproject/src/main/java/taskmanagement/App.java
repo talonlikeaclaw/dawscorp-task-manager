@@ -97,7 +97,7 @@ public class App {
                 isAuthenticated = manager.login(currentUsername, password);
                 inPage = !isAuthenticated;
                 isAdmin = manager.authenticateAdmin(currentUsername, password);
-    
+
                 if (!isAuthenticated) {
                     attempts++;
                 }
@@ -107,9 +107,9 @@ public class App {
         }
 
         PrettyUtils.wipe();
-        
+
         // send user to appropriate view if authenticated
-        if (isAuthenticated)  {
+        if (isAuthenticated) {
             if (isAdmin) {
                 System.out.println("Authenticated as admin.\n");
             }
@@ -240,7 +240,11 @@ public class App {
             PrettyUtils.wipe();
             System.out.println("Admin view:");
             switch (prompter.promptOption(
-                    "1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5, false)) {
+                    "0: Logout.\n1. View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.", 4,
+                    true)) {
+                case 0:
+                    inPage = false;
+                    break;
                 case 1:
                     viewSprintsView(manager);
                     break;
@@ -260,9 +264,6 @@ public class App {
                 case 4:
                     updatePassword(manager);
                     break;
-                case 5:
-                    inPage = false;
-                    break;
             }
         }
     }
@@ -277,7 +278,11 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            switch (prompter.promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4, false)) {
+            switch (prompter.promptOption("0: Logout.\n1: View sprints.\n2: View tickets.\n3: Update password.", 3,
+                    true)) {
+                case 0:
+                    inPage = false;
+                    break;
                 case 1:
                     viewSprintsView(manager);
                     break;
@@ -286,9 +291,6 @@ public class App {
                     break;
                 case 3:
                     updatePassword(manager);
-                    break;
-                case 4:
-                    inPage = false;
                     break;
             }
         }
@@ -305,16 +307,16 @@ public class App {
         PrettyUtils.wipe();
         TablePrinter.printTickets(manager);
         while (inPage) {
-            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by status.", 3, false)) {
+            switch (prompter.promptOption("0: Go back.\n1: Edit tickets.\n2: View tickets by status.", 2, true)) {
+                case 0:
+                    inPage = false;
+                    break;
                 case 1:
-                inPage = false;
-                break;
-                case 2:
-                editTicketsView(manager);
+                    editTicketsView(manager);
                     PrettyUtils.wipe();
                     TablePrinter.printTickets(manager);
                     break;
-                case 3:
+                case 2:
                     statusTicketsView(manager);
                     break;
             }
@@ -334,12 +336,12 @@ public class App {
             System.out.println("[Edit Mode]");
             TablePrinter.printTickets(manager);
             switch (prompter.promptOption(
-                    "1: Finish editing.\n2: Add ticket.\n3: Start ticket.\n4: Complete ticket.\n5: Modify ticket fields.\n6: Delete ticket.\n7: Add ticket to sprint.",
-                    7, false)) {
-                case 1:
+                    "0: Finish editing.\n1: Add ticket.\n2: Start ticket.\n3: Complete ticket.\n4: Modify ticket fields.\n5: Delete ticket.\n6: Add ticket to sprint.",
+                    6, false)) {
+                case 0:
                     inPage = false;
                     break;
-                case 2:
+                case 1:
                     System.out.println("\nCreate Ticket:");
                     try {
                         addTicket(manager);
@@ -351,7 +353,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 3:
+                case 2:
                     try {
                         System.out.println("\nEnter ticket id:");
                         manager.startTicket(prompter.promptInt());
@@ -362,7 +364,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 4:
+                case 3:
                     try {
                         System.out.println("\nEnter ticket id:");
                         manager.completeTicket(prompter.promptInt());
@@ -374,7 +376,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 5:
+                case 4:
                     System.out.println("\nModify ticket:");
                     try {
                         modifyTicket(manager);
@@ -386,7 +388,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 6:
+                case 5:
                     System.out.println("\nDelete ticket:");
                     try {
                         deleteTicket(manager);
@@ -397,7 +399,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 7:
+                case 6:
                     System.out.println("\nAdd ticket to sprint:");
                     try {
                         addTicketToSprint(manager);
@@ -429,17 +431,18 @@ public class App {
             PrettyUtils.wipe();
             TablePrinter.printSprints(manager);
             switch (prompter.promptOption(
-                    "1: Go back.\n2: Edit sprints.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4, false)) {
-                case 1:
+                    "0: Go back.\n2: Edit sprints.\n3: View tickets by sprint.\n4: View tickets without sprint.", 3,
+                    true)) {
+                case 0:
                     inPage = false;
                     break;
-                case 2:
+                case 1:
                     editSprintsView(manager);
                     break;
-                case 3:
+                case 2:
                     viewTicketsForSprint(manager);
                     break;
-                case 4:
+                case 3:
                     viewTicketsWithoutSprint(manager);
                     break;
             }
@@ -455,10 +458,10 @@ public class App {
         System.out.println("\nEnter sprint ID:");
         int sprintId = prompter.promptInt();
         TablePrinter.printTicketsBySprint(manager, sprintId);
-        switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2, false)) {
-            case 1:
+        switch (prompter.promptOption("0: Go back.\n1: Edit tickets.", 1, true)) {
+            case 0:
                 break;
-            case 2:
+            case 1:
                 editTicketsView(manager);
                 break;
         }
@@ -478,11 +481,11 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             TablePrinter.printTicketsNoSprint(manager);
-            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2, false)) {
-                case 1:
+            switch (prompter.promptOption("0: Go back.\n1: Edit tickets.", 1, true)) {
+                case 0:
                     inPage = false;
                     break;
-                case 2:
+                case 1:
                     editTicketsView(manager);
                     break;
             }
@@ -501,11 +504,12 @@ public class App {
             System.out.println("[Edit Mode]");
             TablePrinter.printSprints(manager);
             switch (prompter.promptOption(
-                    "1: Finish editing.\n2: Add sprint.\n3: Start sprint.\n4: Complete sprint.\n5: Delete sprint.", 5, false)) {
-                case 1:
+                    "0: Finish editing.\n1: Add sprint.\n2: Start sprint.\n3: Complete sprint.\n4: Delete sprint.", 4,
+                    false)) {
+                case 0:
                     inPage = false;
                     break;
-                case 2:
+                case 1:
                     System.out.println("\nCreate Sprint:");
                     try {
                         addSprint(manager);
@@ -517,7 +521,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 3:
+                case 2:
                     System.out.println("\nStart sprint:");
                     try {
                         startSprint(manager);
@@ -529,7 +533,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 4:
+                case 3:
                     System.out.println("\nComplete sprint:");
                     try {
                         completeSprint(manager);
@@ -541,7 +545,7 @@ public class App {
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
                     break;
-                case 5:
+                case 4:
                     System.out.println("\nDelete sprint:");
                     try {
                         deleteSprint(manager);
@@ -645,9 +649,13 @@ public class App {
     private static void addTicket(SQLManager manager) throws SQLException {
 
         // assignee
-        TablePrinter.printUsers(manager);
-        System.out.println("\nEnter assignee username: ");
-        String assignee_in = prompter.promptNonNull();
+        System.out.println("\nWould you like to assign the ticket to a user?");
+        String assignee_in = "NULL0";
+        if (prompter.promptYesNo()) {
+            TablePrinter.printUsers(manager);
+            System.out.println("\nEnter assignee username: ");
+            assignee_in = prompter.promptNonNull();
+        }
         // label
         System.out.println("\nEnter label priority: ");
         String label_in = prompter.promptLabel();
