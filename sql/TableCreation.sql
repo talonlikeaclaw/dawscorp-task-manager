@@ -85,7 +85,7 @@ CREATE TABLE task_management.sprints
     status_id   INTEGER REFERENCES task_management.status (status_id),
     sprint_name VARCHAR(50) NOT NULL,
     start_date  DATE,
-    end_date    DATE
+    duration    INTEGER NOT NULL
 );
 
 -- Sprint view with relevant details:
@@ -94,7 +94,7 @@ CREATE VIEW task_management.sprint_view AS
 SELECT s.sprint_id    AS id,
        s.sprint_name,
        s.start_date,
-       s.end_date,
+       s.start_date + s.duration AS end_date,
        t.team_name,
        st.status_type AS status
 FROM task_management.sprints s

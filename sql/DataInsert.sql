@@ -60,17 +60,17 @@ VALUES ('db_kid', 1),
        ('2131651', 4),
        ('2343171', 4);
 
-INSERT INTO task_management.sprints(team_id, status_id, sprint_name, start_date, end_date)
-VALUES (2, 3, 'SW 1', '2024-10-01', '2024-10-08'),
-       (2, 3, 'SW 2', '2024-10-08', '2024-10-15'),
-       (2, 3, 'SW 3', '2024-10-15', '2024-10-22'),
-       (2, 2, 'SW 4', '2024-10-22', '2024-10-29'),
-       (2, 1, 'SW 5', NULL, NULL),
-       (1, 3, 'Infra 1', '2024-10-01', '2024-10-08'),
-       (1, 3, 'Infra 2', '2024-10-08', '2024-10-15'),
-       (1, 3, 'Infra 3', '2024-10-15', '2024-10-22'),
-       (1, 2, 'Infra 4', '2024-10-22', '2024-10-29'),
-       (1, 1, 'Infra 5', NULL, NULL);
+INSERT INTO task_management.sprints(team_id, status_id, sprint_name, start_date, duration)
+VALUES (2, 3, 'SW 1', '2024-10-01', 7),
+       (2, 3, 'SW 2', '2024-10-08', 7),
+       (2, 3, 'SW 3', '2024-10-15', 7),
+       (2, 2, 'SW 4', '2024-10-22', 7),
+       (2, 1, 'SW 5', NULL, 7),
+       (1, 3, 'Infra 1', '2024-10-01', 7),
+       (1, 3, 'Infra 2', '2024-10-08', 7),
+       (1, 3, 'Infra 3', '2024-10-15', 7),
+       (1, 2, 'Infra 4', '2024-10-22', 7),
+       (1, 1, 'Infra 5', NULL, 7);
 
 INSERT INTO task_management.tickets(reporter, assignee, label, title, description, type_id, team_id, status_id,
                                     sprint_id, gitbranch)

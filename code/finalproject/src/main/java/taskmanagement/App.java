@@ -134,7 +134,7 @@ public class App {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
         System.out.println("See you next time " + currentUsername + "!");
-        prompter.promptEnter();
+        PrettyUtils.messageDelay(1);
     }
 
     /**
@@ -266,7 +266,7 @@ public class App {
             PrettyUtils.wipe();
             System.out.println("Admin view:");
             switch (prompter.promptOption(
-                    "1. View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n0: Logout.", 4,
+                    "1. View sprints.\n2: View tickets.\n3: Register new user.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
@@ -500,9 +500,12 @@ public class App {
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
         int team_in = prompter.promptInt();
+        // duration
+        System.out.println("\nEnter duration (in days): ");
+        int duration_in = prompter.promptInt();
 
         try {
-            manager.createSprint(team_in, name_in);
+            manager.createSprint(team_in, name_in, duration_in);
             // success
             PrettyUtils.printGreen("\nSprint added successfully!\n");
             PrettyUtils.messageDelay(1);
@@ -526,12 +529,9 @@ public class App {
         // sprint
         System.out.println("\nEnter sprint id: ");
         int sprint_in = prompter.promptInt();
-        // duration
-        System.out.println("\nEnter duration (in days): ");
-        int duration_in = prompter.promptInt();
 
         try {
-            manager.startSprint(sprint_in, duration_in);
+            manager.startSprint(sprint_in);
             // success
             PrettyUtils.printGreen("\nSprint started!\n");
             PrettyUtils.messageDelay(1);
