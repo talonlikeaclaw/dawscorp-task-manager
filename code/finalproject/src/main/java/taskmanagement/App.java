@@ -2,10 +2,8 @@ package taskmanagement;
 
 import taskmanagement.util.*;
 
-import java.sql.*;
+import java.sql.SQLException;
 import java.util.Properties;
-
-import java.io.Console;
 
 public class App {
     private static Prompter prompter;
@@ -14,6 +12,7 @@ public class App {
 
     public static void main(String[] args) {
         prompter = new Prompter();
+
         Properties props = new Properties();
 
         // admin login
@@ -199,15 +198,14 @@ public class App {
      * @throws SQLException
      */
     private static void updatePassword(SQLManager manager) throws SQLException {
-        Console console = System.console();
         System.out.println("\nEnter current password: ");
-        String originalPassword = new String(console.readPassword());
+        String originalPassword = prompter.promptPassword();
         boolean isValid = manager.login(currentUsername, originalPassword);
         if (isValid) {
             System.out.println("\nEnter new password: ");
-            String newPassword = new String(console.readPassword());
+            String newPassword = prompter.promptPassword();
             System.out.println("Confirm password: ");
-            String confirmPassword = new String(console.readPassword());
+            String confirmPassword = prompter.promptPassword();
             if (!newPassword.equals(confirmPassword)) {
                 PrettyUtils.printRed("Invalid password! Going back.");
                 PrettyUtils.messageDelay(WAIT_TIME);
