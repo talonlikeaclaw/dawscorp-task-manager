@@ -452,19 +452,15 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsForSprint(SQLManager manager) {
-        boolean inPage = true;
-        while (inPage) {
-            System.out.println("\nEnter sprint ID:");
-            int sprintId = prompter.promptInt();
-            TablePrinter.printTicketsBySprint(manager, sprintId);
-            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
-                case 1:
-                    inPage = false;
-                    break;
-                case 2:
-                    editTicketsView(manager);
-                    break;
-            }
+        System.out.println("\nEnter sprint ID:");
+        int sprintId = prompter.promptInt();
+        TablePrinter.printTicketsBySprint(manager, sprintId);
+        switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+            case 1:
+                break;
+            case 2:
+                editTicketsView(manager);
+                break;
         }
     }
 
