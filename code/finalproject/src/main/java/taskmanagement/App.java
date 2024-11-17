@@ -170,6 +170,7 @@ public class App {
 
         if (!password.equals(confirmPassword)) {
             PrettyUtils.printRed("\nPasswords do not match. Registration cancelled.\n");
+            prompter.promptEnter();
             return;
         }
         // teamm id
@@ -215,7 +216,6 @@ public class App {
      * Function for updating password.
      * 
      * @param manager the SQLManger object the facilicates the database connection
-     * @throws SQLException
      */
     private static void updatePassword(SQLManager manager) {
         System.out.println("\nEnter current password: ");
@@ -246,7 +246,7 @@ public class App {
                 }
             } else {
                 PrettyUtils.printRed("Password incorrect! Password update cancelled.");
-                PrettyUtils.messageDelay(1);
+                prompter.promptEnter();
             }
         } catch (SQLException e) {
             PrettyUtils.printRed("Something went wrong when trying to compare passwords!");
@@ -259,7 +259,6 @@ public class App {
      * View for admin users (with extra options)
      * 
      * @param manager SQLManager object to pass to functions
-     * @throws SQLException
      */
     private static void adminView(SQLManager manager) {
         boolean inPage = true;
@@ -291,9 +290,8 @@ public class App {
      * View for users without admin privledges.
      * 
      * @param manager SQLManager object to pass functions
-     * @throws SQLException
      */
-    private static void userView(SQLManager manager) throws SQLException {
+    private static void userView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -318,7 +316,6 @@ public class App {
      * Page for viewing tasks
      * 
      * @param manager SQLManager object being passed around to get results
-     * @throws SQLException
      */
     private static void viewTicketsView(SQLManager manager) {
         boolean inPage = true;
@@ -345,7 +342,6 @@ public class App {
      * Edit tickets screen
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
     private static void editTicketsView(SQLManager manager) {
         boolean inPage = true;
