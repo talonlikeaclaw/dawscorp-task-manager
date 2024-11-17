@@ -146,16 +146,21 @@ AS
 $$
 DECLARE
     final_assignee task_management.tickets.assignee%type;
+    final_team task_management.tickets.team_id%type;
 BEGIN
-    IF assignee_in = 'NULL0' THEN
+    IF assignee_in IS NULL THEN
         final_assignee = NULL;
     ELSE
         final_assignee = assignee_in;
     END IF;
 
+    IF team_in = 0 THEN
+        final_team = NULL;
+    END IF;
+
     INSERT INTO task_management.tickets (reporter, assignee, label, title, description, type_id, team_id, status_id,
                                          sprint_id, gitbranch)
-    VALUES (reporter_in, final_assignee, label_in, title_in, description_in, type_in, team_in, status_in, NULL,
+    VALUES (reporter_in, final_assignee, label_in, title_in, description_in, type_in, final_team, status_in, NULL,
             gitbranch_in);
 END;
 $$;
