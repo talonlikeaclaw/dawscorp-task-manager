@@ -399,11 +399,11 @@ public class SQLManager {
      * @return ResultSet containing tickets by a status
      * @throws SQLException
      */
-    public ResultSet getTicketByStatus(int status) throws SQLException {
+    public ResultSet getTicketByStatus(int statusId) throws SQLException {
         String query = "select * from task_management.ticket_view where status = ? order by(id)";
         PreparedStatement stmt = conn.prepareStatement(query);
 
-        switch (status) {
+        switch (statusId) {
             case 1:
                 stmt.setString(1, "TO-DO");
                 break;

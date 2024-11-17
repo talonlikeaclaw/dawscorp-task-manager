@@ -65,7 +65,7 @@ public class TablePrinter {
     }
 
     /**
-     * Helper method for printing tickets by sprint id
+     * Method for printing tickets by sprint id
      * 
      * @param manager   the SQLManager object to pass functions
      * @param sprint_id the sprint id of the tickets associated
@@ -75,7 +75,7 @@ public class TablePrinter {
         try (ResultSet tickets = manager.getTicketsBySprint(sprintId)) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found for sprint ID: " + sprintId);
-                PrettyUtils.messageDelay(sprintId);
+                PrettyUtils.messageDelay(WAIT_TIME * 2);
                 return;
             }
             PrettyUtils.printGreen("\nTickets for sprint ID: " + sprintId + "\n");
@@ -104,6 +104,29 @@ public class TablePrinter {
             printResultSet(tickets);
         } catch (SQLException e) {
             PrettyUtils.printRed("\nError loading tickets without sprint ID.");
+            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.messageDelay(WAIT_TIME * 2);
+        }
+    }
+
+    /**
+     * Prints tickets by status
+     * 
+     * @param manager The SQLManager object to pass functions
+     * @param statusId Status id
+     */
+    public static void printTicketByStatus(SQLManager manager, int statusId) {
+        PrettyUtils.wipe();
+        try (ResultSet tickets = manager.getTicketByStatus(statusId)) {
+            if (!tickets.isBeforeFirst()) {
+                PrettyUtils.printRed("\nNo tickets found for that status!");
+                PrettyUtils.messageDelay(WAIT_TIME * 2);
+                return;
+            }
+            PrettyUtils.printGreen("\nTickets by status:\n");
+            printResultSet(tickets);
+        } catch (SQLException e) {
+            PrettyUtils.printRed("\nError loading tickets by status:");
             PrettyUtils.printRed(e.getMessage());
             PrettyUtils.messageDelay(WAIT_TIME * 2);
         }
