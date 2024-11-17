@@ -503,13 +503,15 @@ public class SQLManager {
      * 
      * @param teamId     Team id of the desired team of the sprint
      * @param sprintName Name of the sprint
+     * @param duration   Duration in days
      * @throws SQLException
      */
-    public void createSprint(int teamId, String sprintName) throws SQLException {
-        String call = "call task_management.createSprint(?, ?)";
+    public void createSprint(int teamId, String sprintName, int duration) throws SQLException {
+        String call = "call task_management.createSprint(?, ?, ?)";
         try (CallableStatement statement = conn.prepareCall(call)) {
             statement.setInt(1, teamId);
             statement.setString(2, sprintName);
+            statement.setInt(3, duration);
             statement.execute();
         }
     }
@@ -518,14 +520,12 @@ public class SQLManager {
      * Starts a sprint
      * 
      * @param sprintId Sprint to start
-     * @param duration Duration in days
      * @throws SQLException
      */
-    public void startSprint(int sprintId, int duration) throws SQLException {
-        String call = "call task_management.startSprint(?, ?)";
+    public void startSprint(int sprintId) throws SQLException {
+        String call = "call task_management.startSprint(?)";
         try (CallableStatement statement = conn.prepareCall(call)) {
             statement.setInt(1, sprintId);
-            statement.setInt(2, duration);
             statement.execute();
         }
     }
