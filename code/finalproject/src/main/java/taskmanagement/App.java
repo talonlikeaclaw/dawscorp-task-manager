@@ -386,16 +386,7 @@ public class App {
                     }
                     break;
                 case 5:
-                    System.out.println("\nModify ticket:");
-                    try {
-                        modifyTicket(manager);
-                        PrettyUtils.printGreen("\nTicket modified successfully!\n");
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nTicket not modified!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        prompter.promptEnter();
-                    }
+                    modifyTicket(manager);
                     break;
                 case 6:
                     System.out.println("\nDelete ticket:");
@@ -718,7 +709,8 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void modifyTicket(SQLManager manager) throws SQLException {
+    private static void modifyTicket(SQLManager manager) {
+        System.out.println("\nModify Ticket:");
 
         // ticket
         System.out.println("\nEnter ticket id: ");
@@ -753,12 +745,22 @@ public class App {
             branch_in = prompter.promptString();
         }
 
-        manager.modifyTicket(
+        try {
+            manager.modifyTicket(
                 ticket_in,
                 title_in,
                 desc_in,
                 assignee_in,
                 branch_in);
+            // success
+            PrettyUtils.printGreen("\nTicket modified successfully!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nTicket not modified!\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
     /**
