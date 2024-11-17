@@ -144,10 +144,18 @@ CREATE OR REPLACE PROCEDURE task_management.createTicket(
     LANGUAGE plpgsql
 AS
 $$
+DECLARE
+    final_assignee task_management.tickets.assignee%type;
 BEGIN
+    IF assignee_in = 'NULL0' THEN
+        final_assignee = NULL;
+    ELSE
+        final_assignee = assignee_in;
+    END IF;
+
     INSERT INTO task_management.tickets (reporter, assignee, label, title, description, type_id, team_id, status_id,
                                          sprint_id, gitbranch)
-    VALUES (reporter_in, assignee_in, label_in, title_in, description_in, type_in, team_in, status_in, NULL,
+    VALUES (reporter_in, final_assignee, label_in, title_in, description_in, type_in, team_in, status_in, NULL,
             gitbranch_in);
 END;
 $$;
@@ -294,11 +302,11 @@ CREATE OR REPLACE PROCEDURE task_management.startSprint(
 AS
 $$
 DECLARE
-    sprint_team_id         INTEGER;
-    sprints_in_progress    INTEGER;
-    current_start_date     DATE;
-    in_progress_status     INTEGER;
-    ticket_count           INTEGER;
+    sprint_team_id      INTEGER;
+    sprints_in_progress INTEGER;
+    current_start_date  DATE;
+    in_progress_status  INTEGER;
+    ticket_count        INTEGER;
 BEGIN
     IF duration_in <= 0 THEN
         RAISE EXCEPTION 'Duration must be a positive integer.';
@@ -311,8 +319,11 @@ BEGIN
     WHERE sprint_id = sprint_id_in;
 
     -- See how many sprints are in progress for this team
-    SELECT COUNT(sprint_id) INTO sprints_in_progress FROM task_management.sprints
-    WHERE team_id = sprint_team_id AND status_id = 2;
+    SELECT COUNT(sprint_id)
+    INTO sprints_in_progress
+    FROM task_management.sprints
+    WHERE team_id = sprint_team_id
+      AND status_id = 2;
     IF sprints_in_progress > 0 THEN
         RAISE EXCEPTION 'Only one sprint per team can be active at a time';
     END IF;
