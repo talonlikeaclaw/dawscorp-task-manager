@@ -211,7 +211,7 @@ public class Prompter {
             if (password.length() >= 3 && !containsSpaces(password)) {
                 invalid = false;
             } else {
-                PrettyUtils.printRed("Password must be atleast 3 characters and cannot containt any spaces!");
+                PrettyUtils.printRed("Password must be atleast 3 characters and cannot contain any spaces!");
             }
         }
         return password;
