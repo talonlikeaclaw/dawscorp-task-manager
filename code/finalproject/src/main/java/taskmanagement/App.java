@@ -322,7 +322,6 @@ public class App {
     private static void viewTicketsView(SQLManager manager) {
         boolean inPage = true;
         PrettyUtils.wipe();
-        // FIXME: For some reason the newly added tickets with NULL assignee and team_id don't show up?
         TablePrinter.printTickets(manager);
         while (inPage) {
             switch (prompter.promptOption("1: Edit tickets.\n2: View tickets by status.\n0: Go back.", 2, true)) {
