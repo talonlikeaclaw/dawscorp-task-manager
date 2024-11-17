@@ -20,7 +20,7 @@ public class Prompter {
     public void close() {
         this.reader.close();
     }
-    
+
     /**
      * General prompt to get user input
      * 
@@ -36,10 +36,11 @@ public class Prompter {
      * 
      * @param question  The question to be asked
      * @param optionCap The amount of options
+     * @param allowZero if true, 0 is accepted as a valid input
      * @return Int representing option. To be handled
      */
-    public int promptOption(String question, int optionCap) {
-        int value = 0;
+    public int promptOption(String question, int optionCap, boolean allowZero) {
+        int value = -1;
         boolean invalidValue = true;
 
         if (!question.equals("")) {
@@ -51,11 +52,14 @@ public class Prompter {
             try {
                 if (!input.equals("")) {
                     int pendingValue = Integer.parseInt(input);
-                    if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
+                    // allow valid options within range or any positive integer if optionCap = 0
+                    if ((optionCap > 0 && pendingValue >= 1 && pendingValue <= optionCap) ||
+                            (optionCap == 0 && pendingValue > 0) ||
+                            (allowZero && pendingValue == 0)) {
                         value = pendingValue;
                         invalidValue = false;
                     } else {
-                        PrettyUtils.printRed("Invalid Input!");
+                        PrettyUtils.printRed("Invalid Input! Please choose a valid option.");
                     }
                 }
 
@@ -120,7 +124,7 @@ public class Prompter {
     }
 
     /**
-     * Promts the user for a password (hidden)
+     * Prompts the user for a password (hidden)
      * 
      * @return Password string
      */
@@ -151,7 +155,7 @@ public class Prompter {
      * @return Boolean of user's answer. Yes: true, No: false
      */
     public boolean promptYesNo() {
-        return (promptOption("1: Yes.\n2: No.", 2) == 1);
+        return (promptOption("1: Yes.\n2: No.", 2, false) == 1);
     }
 
     /**
@@ -160,7 +164,7 @@ public class Prompter {
      * @return Int
      */
     public int promptInt() {
-        return promptOption("", 0);
+        return promptOption("", 0, false);
     }
 
     /**
@@ -169,7 +173,7 @@ public class Prompter {
      * @return The priority string
      */
     public String promptLabel() {
-        switch (promptOption("1: Low\n2: Medium\n3: High", 3)) {
+        switch (promptOption("1: Low\n2: Medium\n3: High", 3, false)) {
             case 1:
                 return "Low priority";
             case 2:
@@ -186,7 +190,7 @@ public class Prompter {
      * @return The type ID
      */
     public int promptType() {
-        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic", 4));
+        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic", 4, false));
     }
 
     /**
@@ -195,7 +199,7 @@ public class Prompter {
      * @return The status ID
      */
     public int promptStatus() {
-        return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3));
+        return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3, false));
     }
 
     /**
