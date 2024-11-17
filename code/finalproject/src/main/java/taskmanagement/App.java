@@ -199,7 +199,7 @@ public class App {
                 prompter.promptEnter();
             } catch (SQLException e) {
                 // failure
-                PrettyUtils.printRed("\nUser not created!\n");
+                PrettyUtils.printRed("\nUser could not be created!\n");
                 PrettyUtils.printRed(e.getMessage());
                 prompter.promptEnter();
             }
@@ -217,26 +217,40 @@ public class App {
      * @param manager the SQLManger object the facilicates the database connection
      * @throws SQLException
      */
-    private static void updatePassword(SQLManager manager) throws SQLException {
+    private static void updatePassword(SQLManager manager) {
         System.out.println("\nEnter current password: ");
         String originalPassword = prompter.promptPassword();
-        boolean isValid = manager.login(currentUsername, originalPassword);
-        if (isValid) {
-            System.out.println("\nEnter new password: ");
-            String newPassword = prompter.promptPassword();
-            System.out.println("Confirm password: ");
-            String confirmPassword = prompter.promptPassword();
-            if (!newPassword.equals(confirmPassword)) {
-                PrettyUtils.printRed("Invalid password! Going back.");
-                prompter.promptEnter();
-                return;
+        try {
+            boolean isValid = manager.login(currentUsername, originalPassword);
+            if (isValid) {
+                System.out.println("\nEnter new password: ");
+                String newPassword = prompter.promptPassword();
+                System.out.println("Confirm password: ");
+                String confirmPassword = prompter.promptPassword();
+                if (!newPassword.equals(confirmPassword)) {
+                    PrettyUtils.printRed("Invalid password! Going back.");
+                    prompter.promptEnter();
+                    return;
+                }
+    
+                try {
+                    manager.updatePassword(currentUsername, confirmPassword);
+                    // success
+                    PrettyUtils.printGreen("Password updated succesdfully!");
+                    PrettyUtils.messageDelay(1);
+                } catch (SQLException e) {
+                    // failure
+                    PrettyUtils.printRed("Password could not be updated!");
+                    PrettyUtils.printRed(e.getMessage());
+                    prompter.promptEnter();
+                }
+            } else {
+                PrettyUtils.printRed("Password incorrect! Password update cancelled.");
+                PrettyUtils.messageDelay(1);
             }
-
-            manager.updatePassword(currentUsername, confirmPassword);
-            PrettyUtils.printGreen("Password updated succesdfully!");
-            prompter.promptEnter();
-        } else {
-            PrettyUtils.printRed("Password incorrect! Password update cancelled.");
+        } catch (SQLException e) {
+            PrettyUtils.printRed("Something went wrong when trying to compare passwords!");
+            PrettyUtils.printRed(e.getMessage());
             prompter.promptEnter();
         }
     }
