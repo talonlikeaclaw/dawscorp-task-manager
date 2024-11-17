@@ -134,7 +134,7 @@ public class App {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
         System.out.println("See you next time " + currentUsername + "!");
-        prompter.promptEnter();
+        PrettyUtils.messageDelay(1);
     }
 
     /**
@@ -266,7 +266,7 @@ public class App {
             PrettyUtils.wipe();
             System.out.println("Admin view:");
             switch (prompter.promptOption(
-                    "1. View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n0: Logout.", 4,
+                    "1. View sprints.\n2: View tickets.\n3: Register new user.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
