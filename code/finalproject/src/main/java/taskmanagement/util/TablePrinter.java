@@ -113,7 +113,7 @@ public class TablePrinter {
      * @param statusId Status id
      */
     public static void printTicketByStatus(SQLManager manager, int statusId) {
-        try (ResultSet tickets = manager.getTicketByStatus(statusId)) {
+        try (ResultSet tickets = manager.getTicketsByStatus(statusId)) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found for that status!");
                 PrettyUtils.messageDelay(2);
