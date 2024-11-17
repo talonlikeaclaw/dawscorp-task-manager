@@ -8,7 +8,6 @@ import java.util.Properties;
 public class App {
     private static Prompter prompter;
     private static String currentUsername;
-    private static final int WAIT_TIME = 1500;
 
     public static void main(String[] args) {
         prompter = new Prompter();
@@ -29,7 +28,7 @@ public class App {
         try {
             SQLManager manager = new SQLManager(props);
             // user login
-            loginView(manager);
+            loginChoiceView(manager);
 
             manager.close();
         } catch (SQLException e) {
@@ -45,10 +44,10 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void loginView(SQLManager manager) throws SQLException {
+    private static void loginChoiceView(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
-            login(manager);
+            loginView(manager);
 
             // once view is over (logout option)
             PrettyUtils.wipe();
@@ -71,7 +70,7 @@ public class App {
      * @param manager the SQL Manager object
      * @throws SQLException
      */
-    private static void login(SQLManager manager) throws SQLException {
+    private static void loginView(SQLManager manager) throws SQLException {
         int attempts = 0;
         boolean inPage = true;
         boolean isAuthenticated = false;
@@ -115,7 +114,7 @@ public class App {
             }
             PrettyUtils.printGreen("Login successful! Welcome " + currentUsername + "!\n");
             manager.setActive(currentUsername);
-            PrettyUtils.messageDelay(WAIT_TIME);
+            PrettyUtils.messageDelay(1);
             if (isAdmin) {
                 adminView(manager);
             } else {
@@ -135,9 +134,10 @@ public class App {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
         System.out.println("See you next time " + currentUsername + "!");
-        PrettyUtils.messageDelay(WAIT_TIME);
+        PrettyUtils.messageDelay(1);
     }
 
+    // TODO inquestion
     /**
      * Function for admins to register new users in database users table
      * 
@@ -192,10 +192,10 @@ public class App {
         if (prompter.promptYesNo()) {
             manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
             PrettyUtils.printGreen("\nUser registered successfully!");
-            PrettyUtils.messageDelay(WAIT_TIME);
+            PrettyUtils.messageDelay(1);
         } else {
             PrettyUtils.printRed("\nRegistration cancelled.");
-            PrettyUtils.messageDelay(WAIT_TIME);
+            PrettyUtils.messageDelay(1);
         }
     }
 
@@ -216,15 +216,15 @@ public class App {
             String confirmPassword = prompter.promptPassword();
             if (!newPassword.equals(confirmPassword)) {
                 PrettyUtils.printRed("Invalid password! Going back.");
-                PrettyUtils.messageDelay(WAIT_TIME);
+                PrettyUtils.messageDelay(1);
                 return;
             }
             manager.updatePassword(currentUsername, confirmPassword);
             PrettyUtils.printGreen("Password updated succesdfully!");
-            PrettyUtils.messageDelay(WAIT_TIME);
+            PrettyUtils.messageDelay(1);
         } else {
             PrettyUtils.printRed("Password incorrect! Password update cancelled.");
-            PrettyUtils.messageDelay(WAIT_TIME);
+            PrettyUtils.messageDelay(1);
         }
     }
 
@@ -248,13 +248,14 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
+                // TODO move these in method
                     try {
                         registerUser(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nUser not created!\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 4:
@@ -344,11 +345,11 @@ public class App {
                     try {
                         addTicket(manager);
                         PrettyUtils.printGreen("\nTicket added successfully!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nTicket not added!\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 3:
@@ -356,10 +357,10 @@ public class App {
                         System.out.println("\nEnter ticket id:");
                         manager.startTicket(prompter.promptInt());
                         PrettyUtils.printGreen("\nTicket started!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nInvalid ticket id\n");
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 4:
@@ -367,11 +368,11 @@ public class App {
                         System.out.println("\nEnter ticket id:");
                         manager.completeTicket(prompter.promptInt());
                         PrettyUtils.printGreen("\nTicket completed!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nInvalid ticket id\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 5:
@@ -379,34 +380,34 @@ public class App {
                     try {
                         modifyTicket(manager);
                         PrettyUtils.printGreen("\nTicket modified successfully!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nTicket not modified!\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 6:
                     System.out.println("\nDelete ticket:");
                     try {
                         deleteTicket(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nInvalid ticket id\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 7:
                     System.out.println("\nAdd ticket to sprint:");
                     try {
                         addTicketToSprint(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                         PrettyUtils.printGreen("\nTicket added to sprint successfully!\n");
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nTicket could not be added!\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
             }
@@ -510,11 +511,11 @@ public class App {
                     try {
                         addSprint(manager);
                         PrettyUtils.printGreen("\nSprint added successfully!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nSprint not added!\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 3:
@@ -522,11 +523,11 @@ public class App {
                     try {
                         startSprint(manager);
                         PrettyUtils.printGreen("\nSprint started!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nSprint could not be started\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 4:
@@ -534,22 +535,22 @@ public class App {
                     try {
                         completeSprint(manager);
                         PrettyUtils.printGreen("\nSprint completed!\n");
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nSprint could not be completed\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
                 case 5:
                     System.out.println("\nDelete sprint:");
                     try {
                         deleteSprint(manager);
-                        PrettyUtils.messageDelay(WAIT_TIME);
+                        PrettyUtils.messageDelay(1);
                     } catch (SQLException e) {
                         PrettyUtils.printRed("\nSprint could not be deleted\n");
                         PrettyUtils.printRed(e.getMessage());
-                        PrettyUtils.messageDelay(WAIT_TIME * 2);
+                        PrettyUtils.messageDelay(2);
                     }
                     break;
 

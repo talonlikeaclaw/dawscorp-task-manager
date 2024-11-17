@@ -4,6 +4,7 @@ package taskmanagement.util;
  *  Misc. printing and prettifying static methods
  */
 public class PrettyUtils {
+    private static final int WAIT_TIME = 1500;
     
     /**
      * Wipes the console screen
@@ -47,11 +48,11 @@ public class PrettyUtils {
     /**
      * Lets confirmation messages hang before next screen wipe
      * 
-     * @param milliseconds the amount of milliseconds to hang for
+     * @param factor Ratio of the WAIT_TIME to be slept
      */
-    public static void messageDelay(int milliseconds) {
+    public static void messageDelay(int factor) {
         try {
-            Thread.sleep(milliseconds);
+            Thread.sleep(WAIT_TIME * factor);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
