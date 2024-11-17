@@ -20,7 +20,7 @@ public class Prompter {
     public void close() {
         this.reader.close();
     }
-    
+
     /**
      * General prompt to get user input
      * 
@@ -52,8 +52,10 @@ public class Prompter {
             try {
                 if (!input.equals("")) {
                     int pendingValue = Integer.parseInt(input);
-                    // allow valid option within range, or zero if allowZero is true
-                    if ((pendingValue >= 1 && pendingValue <= optionCap) || (allowZero && pendingValue == 0)) {
+                    // allow valid options within range or any positive integer if optionCap = 0
+                    if ((optionCap > 0 && pendingValue >= 1 && pendingValue <= optionCap) ||
+                            (optionCap == 0 && pendingValue > 0) ||
+                            (allowZero && pendingValue == 0)) {
                         value = pendingValue;
                         invalidValue = false;
                     } else {
