@@ -193,4 +193,11 @@ public class Prompter {
         return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3));
     }
 
+    /**
+     * Makes the user press Enter to continue
+     */
+    public void promptEnter() {
+        reader.nextLine();
+    }
+
 }
