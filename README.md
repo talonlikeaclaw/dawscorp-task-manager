@@ -99,12 +99,12 @@ java App
 ## Design Choices
 
 - **Admin-Only User Management**
-  - Admins are the only users with the ability to add new users.
-- **Automatic Ticket Description**
-  - Ticket description automatically populates with ticket title.
+  - Admins are the _only_ users with the ability to add new users.
 - **Flexible Assignment**
-  - Tickets are automatically assigned reporters.
-  - Reporter can assign assignee and team to ticket.
+  - Tickets are automatically assigned reporter on creation.
+  - Users can _choose_ to include assignee on ticket creation.
+  - Users can _choose_ to assign a team on ticket creation.
+  - Ticket will default to unassigned assignee or team otherwise.
 - **Sprint Deletion Behaviour**
   - Deleting a sprint automatically unassigns all its tickets and moves them to the backlog.
 
