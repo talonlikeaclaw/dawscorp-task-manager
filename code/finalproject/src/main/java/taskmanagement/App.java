@@ -523,27 +523,10 @@ public class App {
                     startSprint(manager);
                     break;
                 case 4:
-                    System.out.println("\nComplete sprint:");
-                    try {
-                        completeSprint(manager);
-                        PrettyUtils.printGreen("\nSprint completed!\n");
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint could not be completed\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        prompter.promptEnter();
-                    }
+                    completeSprint(manager);
                     break;
                 case 5:
-                    System.out.println("\nDelete sprint:");
-                    try {
-                        deleteSprint(manager);
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nSprint could not be deleted\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        prompter.promptEnter();
-                    }
+                    deleteSprint(manager);
                     break;
 
             }
@@ -617,24 +600,37 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void completeSprint(SQLManager manager) throws SQLException {
+    private static void completeSprint(SQLManager manager) {
+        System.out.println("\nComplete Sprint:");
 
         // sprint
         System.out.println("\nEnter sprint id: ");
         int sprint_in = prompter.promptInt();
 
         System.out.println("\nWhat would you like to happen to any uncompleted tickets?");
-        switch (prompter.promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
-            case 1:
+        
+        try {
+            switch (prompter.promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
+                case 1:
                 manager.completeSprintNext(sprint_in);
                 break;
-            case 2:
+                case 2:
                 manager.completeSprintNull(sprint_in);
                 break;
+            }
+            // success
+            PrettyUtils.printGreen("\nSprint completed!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nSprint could not be completed\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
         }
     }
 
-    private static void deleteSprint(SQLManager manager) throws SQLException {
+    private static void deleteSprint(SQLManager manager) {
+        System.out.println("\nDelete Sprint:");
 
         // sprint
         System.out.println("\nEnter sprint id: ");
@@ -642,8 +638,17 @@ public class App {
 
         System.out.println("\nAre you sure?");
         if (prompter.promptYesNo()) {
-            manager.dropSprint(sprint_in);
-            PrettyUtils.printGreen("\nSprint deleted successfully!\n");
+            try {
+                manager.dropSprint(sprint_in);
+                // success
+                PrettyUtils.printGreen("\nSprint deleted successfully!\n");
+                PrettyUtils.messageDelay(1);
+            } catch (SQLException e) {
+                // failure
+                PrettyUtils.printRed("\nSprint could not be deleted\n");
+                PrettyUtils.printRed(e.getMessage());
+                prompter.promptEnter();
+            }
         } else {
             System.out.println("\nBacking out.\n");
         }
