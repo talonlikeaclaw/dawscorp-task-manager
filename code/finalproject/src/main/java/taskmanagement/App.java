@@ -52,7 +52,7 @@ public class App {
             // once view is over (logout option)
             PrettyUtils.wipe();
             System.out.println("Enter action:");
-            switch (prompter.promptOption("1: Login.\n0: Exit.\n", 1, true)) {
+            switch (prompter.promptOption("1: Login.\n0: Exit.", 1, true)) {
                 case 1:
                     break;
                 case 0:
@@ -422,13 +422,7 @@ public class App {
         System.out.println("\nEnter sprint ID:");
         int sprintId = prompter.promptInt();
         TablePrinter.printTicketsBySprint(manager, sprintId);
-        switch (prompter.promptOption("1: Edit tickets.\n0: Go back.", 1, true)) {
-            case 0:
-                break;
-            case 1:
-                editTicketsView(manager);
-                break;
-        }
+        prompter.promptEnter();
     }
 
     /**
@@ -437,18 +431,8 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsWithoutSprint(SQLManager manager) {
-        boolean inPage = true;
-        while (inPage) {
             TablePrinter.printTicketsNoSprint(manager);
-            switch (prompter.promptOption("1: Edit tickets.\n0: Go back.", 1, true)) {
-                case 0:
-                    inPage = false;
-                    break;
-                case 1:
-                    editTicketsView(manager);
-                    break;
-            }
-        }
+            prompter.promptEnter();
     }
 
     /**
