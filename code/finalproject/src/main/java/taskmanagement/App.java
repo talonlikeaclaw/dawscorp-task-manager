@@ -158,10 +158,10 @@ public class App {
         String pronouns = prompter.promptString();
         // gitlab username
         System.out.println("\nEnter GitLab username: ");
-        String gitlabUsername = prompter.promptStringSpace();
+        String gitlabUsername = prompter.promptGitlabUser();
         // email
         System.out.println("\nEnter company email: ");
-        String email = prompter.promptNonNullSpace();
+        String email = prompter.promptEmail();
         // password
         System.out.println("\nEnter password: ");
         String password = prompter.promptPassword();
