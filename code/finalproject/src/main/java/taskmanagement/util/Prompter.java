@@ -77,8 +77,47 @@ public class Prompter {
      */
     public String promptString() {
         String input = prompt();
-        if (input.equals("")) {
-            input = null;
+        if (removeSpace(input) == null) {
+            return null;
+        }
+        return input;
+    }
+
+    /**
+     * Helper method to see if strings are entirely constructed of spaces and if so, return null
+     * 
+     * @return
+     */
+    private static String removeSpace(String input) {
+        if (input.replaceAll("\\s", "").equals("")) {
+            return null;
+        } else {
+            return input;
+        }
+    }
+
+    /**
+     * Prompts the user to input a no space input
+     * 
+     * @return String input
+     */
+    public String promptStringSpace() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptString();
+            // cannot include a space
+            invalid = false;
+            if (input != null) {
+                for (char character : input.toCharArray()) {
+                    if (character == ' ') {
+                        invalid = true;
+                    }
+                }
+            }
+            if (invalid) {
+                PrettyUtils.printRed("Field cannot contain spaces!");
+            }
         }
         return input;
     }
@@ -98,6 +137,30 @@ public class Prompter {
                 invalid = false;
             } else {
                 PrettyUtils.printRed("Field cannot be null or keyword!");
+            }
+        }
+        return input;
+    }
+
+    /**
+     * Prompts the user to input a non null, no space input
+     * 
+     * @return String input
+     */
+    public String promptNonNullSpace() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptNonNull();
+            // cannot include a space
+            invalid = false;
+            for (char character : input.toCharArray()) {
+                if (character == ' ') {
+                    invalid = true;
+                }
+            }
+            if (invalid) {
+                PrettyUtils.printRed("Field cannot contain spaces!");
             }
         }
         return input;
@@ -139,15 +202,23 @@ public class Prompter {
 
             // password requirements here
 
-            // length > 3
-            if (password.length() >= 3) {
+            boolean noSpaces = true;
+            for (char character : password.toCharArray()) {
+                if (character == ' ') {
+                    noSpaces = false;
+                }
+            }
+
+            // length > 3 and no spaces
+            if (password.length() >= 3 && noSpaces) {
                 invalid = false;
             } else {
-                PrettyUtils.printRed("Password must be atleast 3 characters!");
+                PrettyUtils.printRed("Password must be atleast 3 characters and cannot containt any spaces!");
             }
         }
         return password;
     }
+
 
     /**
      * Gets a yes or answer from the user
@@ -210,4 +281,5 @@ public class Prompter {
         reader.nextLine();
     }
 
+    
 }
