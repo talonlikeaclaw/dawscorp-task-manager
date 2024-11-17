@@ -389,27 +389,10 @@ public class App {
                     modifyTicket(manager);
                     break;
                 case 6:
-                    System.out.println("\nDelete ticket:");
-                    try {
-                        deleteTicket(manager);
-                        prompter.promptEnter();
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nInvalid ticket id\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        prompter.promptEnter();
-                    }
+                    deleteTicket(manager);
                     break;
                 case 7:
-                    System.out.println("\nAdd ticket to sprint:");
-                    try {
-                        addTicketToSprint(manager);
-                        prompter.promptEnter();
-                        PrettyUtils.printGreen("\nTicket added to sprint successfully!\n");
-                    } catch (SQLException e) {
-                        PrettyUtils.printRed("\nTicket could not be added!\n");
-                        PrettyUtils.printRed(e.getMessage());
-                        prompter.promptEnter();
-                    }
+                    addTicketToSprint(manager);
                     break;
             }
         }
@@ -794,9 +777,10 @@ public class App {
      * Adds ticket to sprint
      * 
      * @param manager SQLManager object
-     * @throws SQLException
      */
-    private static void addTicketToSprint(SQLManager manager) throws SQLException {
+    private static void addTicketToSprint(SQLManager manager) {
+        System.out.println("\nAdd Ticket to Sprint:");
+
         // ticket
         System.out.println("\nEnter ticket id: ");
         int ticket_in = prompter.promptInt();
@@ -806,7 +790,17 @@ public class App {
         System.out.println("\nEnter sprint id: ");
         int sprint_in = prompter.promptInt();
 
-        manager.addTicketToSprint(sprint_in, ticket_in);
+        try {
+            manager.addTicketToSprint(sprint_in, ticket_in);
+            // success
+            PrettyUtils.printGreen("\nTicket added to sprint!\n");
+            PrettyUtils.messageDelay(1);
+        } catch (SQLException e) {
+            // failure
+            PrettyUtils.printRed("\nTicket could not be added to sprint\n");
+            PrettyUtils.printRed(e.getMessage());
+            prompter.promptEnter();
+        }
     }
 
 }
