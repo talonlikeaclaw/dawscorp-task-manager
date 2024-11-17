@@ -1,5 +1,8 @@
 package taskmanagement.util;
 
+/**
+ *  Misc. printing and prettifying static methods
+ */
 public class PrettyUtils {
     
     /**

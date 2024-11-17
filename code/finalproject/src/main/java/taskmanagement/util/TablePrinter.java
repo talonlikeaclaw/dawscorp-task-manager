@@ -7,6 +7,9 @@ import java.util.ArrayList;
 
 import taskmanagement.SQLManager;
 
+/**
+ * Prints tables
+ */
 public class TablePrinter {
     private static final int WAIT_TIME = 2000;
     

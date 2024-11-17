@@ -3,6 +3,9 @@ package taskmanagement.util;
 import java.io.Console;
 import java.util.Scanner;
 
+/**
+ * Prompts user for different inputs
+ */
 public class Prompter {
     private Scanner reader;
 
