@@ -197,6 +197,7 @@ public class Prompter {
      * Makes the user press Enter to continue
      */
     public void promptEnter() {
+        System.out.println("\nPress ENTER to continue:");
         reader.nextLine();
     }
 
