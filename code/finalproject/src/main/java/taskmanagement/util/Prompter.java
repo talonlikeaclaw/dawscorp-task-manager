@@ -97,6 +97,21 @@ public class Prompter {
     }
 
     /**
+     * Helper method to see if a string contains spaces
+     * 
+     * @param input String to check
+     * @return True if contains, false otherwise
+     */
+    private static boolean containsSpaces(String input) {
+        for (char character : input.toCharArray()) {
+            if (character == ' ') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Prompts the user to input a no space input
      * 
      * @return String input
@@ -107,13 +122,8 @@ public class Prompter {
         while (invalid) {
             input = promptString();
             // cannot include a space
-            invalid = false;
             if (input != null) {
-                for (char character : input.toCharArray()) {
-                    if (character == ' ') {
-                        invalid = true;
-                    }
-                }
+                invalid = containsSpaces(input);
             }
             if (invalid) {
                 PrettyUtils.printRed("Field cannot contain spaces!");
@@ -153,12 +163,7 @@ public class Prompter {
         while (invalid) {
             input = promptNonNull();
             // cannot include a space
-            invalid = false;
-            for (char character : input.toCharArray()) {
-                if (character == ' ') {
-                    invalid = true;
-                }
-            }
+            invalid = containsSpaces(input);
             if (invalid) {
                 PrettyUtils.printRed("Field cannot contain spaces!");
             }
@@ -202,15 +207,8 @@ public class Prompter {
 
             // password requirements here
 
-            boolean noSpaces = true;
-            for (char character : password.toCharArray()) {
-                if (character == ' ') {
-                    noSpaces = false;
-                }
-            }
-
             // length > 3 and no spaces
-            if (password.length() >= 3 && noSpaces) {
+            if (password.length() >= 3 && !containsSpaces(password)) {
                 invalid = false;
             } else {
                 PrettyUtils.printRed("Password must be atleast 3 characters and cannot containt any spaces!");
