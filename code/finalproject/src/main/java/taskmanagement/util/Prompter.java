@@ -36,10 +36,11 @@ public class Prompter {
      * 
      * @param question  The question to be asked
      * @param optionCap The amount of options
+     * @param allowZero if true, 0 is accepted as a valid input
      * @return Int representing option. To be handled
      */
-    public int promptOption(String question, int optionCap) {
-        int value = 0;
+    public int promptOption(String question, int optionCap, boolean allowZero) {
+        int value = -1;
         boolean invalidValue = true;
 
         if (!question.equals("")) {
@@ -51,11 +52,12 @@ public class Prompter {
             try {
                 if (!input.equals("")) {
                     int pendingValue = Integer.parseInt(input);
-                    if ((pendingValue >= 1 && pendingValue <= optionCap) || optionCap == 0 && pendingValue > 0) {
+                    // allow valid option within range, or zero if allowZero is true
+                    if ((pendingValue >= 1 && pendingValue <= optionCap) || (allowZero && pendingValue == 0)) {
                         value = pendingValue;
                         invalidValue = false;
                     } else {
-                        PrettyUtils.printRed("Invalid Input!");
+                        PrettyUtils.printRed("Invalid Input! Please choose a valid option.");
                     }
                 }
 
