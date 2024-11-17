@@ -10,7 +10,7 @@ import java.io.Console;
 public class App {
     private static Prompter prompter;
     private static String currentUsername;
-    private static final int WAIT_TIME = 2000;
+    private static final int WAIT_TIME = 1500;
 
     public static void main(String[] args) {
         prompter = new Prompter();
@@ -250,7 +250,6 @@ public class App {
                         PrettyUtils.printRed(e.getMessage());
                         PrettyUtils.messageDelay(WAIT_TIME * 2);
                     }
-
                     break;
                 case 4:
                     updatePassword(manager);
@@ -295,17 +294,22 @@ public class App {
      * @param manager SQLManager object being passed around to get results
      * @throws SQLException
      */
-    private static void viewTicketsView(SQLManager manager) throws SQLException {
+    private static void viewTicketsView(SQLManager manager) {
         boolean inPage = true;
+        PrettyUtils.wipe();
+        TablePrinter.printTickets(manager);
         while (inPage) {
-            PrettyUtils.wipe();
-            TablePrinter.printTickets(manager);
-            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by status.", 3)) {
                 case 1:
-                    inPage = false;
-                    break;
+                inPage = false;
+                break;
                 case 2:
-                    editTicketsView(manager);
+                editTicketsView(manager);
+                    PrettyUtils.wipe();
+                    TablePrinter.printTickets(manager);
+                    break;
+                case 3:
+                    statusTicketsView(manager);
                     break;
             }
         }
@@ -317,14 +321,14 @@ public class App {
      * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void editTicketsView(SQLManager manager) throws SQLException {
+    private static void editTicketsView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
             System.out.println("[Edit Mode]");
             TablePrinter.printTickets(manager);
             switch (prompter.promptOption(
-                    "1: Finish editing\n2: Add ticket\n3: Start ticket\n4: Complete ticket\n5: Modify ticket fields\n6: Delete ticket\n7: Add ticket to sprint",
+                    "1: Finish editing.\n2: Add ticket.\n3: Start ticket.\n4: Complete ticket.\n5: Modify ticket fields.\n6: Delete ticket.\n7: Add ticket to sprint.",
                     7)) {
                 case 1:
                     inPage = false;
@@ -403,12 +407,17 @@ public class App {
         }
     }
 
+    private static void statusTicketsView(SQLManager manager) {
+        System.out.println("\nEnter status:");
+        TablePrinter.printTicketByStatus(manager, prompter.promptStatus());
+    }
+
     /**
      * View for viewing sprints
      * 
      * @param manager SQLManager object
      */
-    private static void viewSprintsView(SQLManager manager) throws SQLException {
+    private static void viewSprintsView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -436,7 +445,7 @@ public class App {
      * 
      * @param manager the SQLManager object to use functions
      */
-    private static void viewTicketsForSprint(SQLManager manager) throws SQLException {
+    private static void viewTicketsForSprint(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             System.out.println("\nEnter sprint ID:");
@@ -463,7 +472,7 @@ public class App {
      *
      * @param manager the SQLManager object to use functions
      */
-    private static void viewTicketsWithoutSprint(SQLManager manager) throws SQLException {
+    private static void viewTicketsWithoutSprint(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             TablePrinter.printTicketsNoSprint(manager);
@@ -490,7 +499,7 @@ public class App {
             System.out.println("[Edit Mode]");
             TablePrinter.printSprints(manager);
             switch (prompter.promptOption(
-                    "1: Finish editing.\n2: Add sprint\n3: Start sprint\n4: Complete sprint\n5: Delete sprint", 5)) {
+                    "1: Finish editing.\n2: Add sprint.\n3: Start sprint.\n4: Complete sprint.\n5: Delete sprint.", 5)) {
                 case 1:
                     inPage = false;
                     break;

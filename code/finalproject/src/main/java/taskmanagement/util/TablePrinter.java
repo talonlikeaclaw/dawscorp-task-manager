@@ -11,7 +11,7 @@ import taskmanagement.SQLManager;
  * Prints tables
  */
 public class TablePrinter {
-    private static final int WAIT_TIME = 2000;
+    private static final int WAIT_TIME = 1500;
     
     /**
      * Prints a resultset into a formatted table
@@ -71,14 +71,13 @@ public class TablePrinter {
      * @param sprint_id the sprint id of the tickets associated
      */
     public static void printTicketsBySprint(SQLManager manager, int sprintId) {
-        PrettyUtils.wipe();
         try (ResultSet tickets = manager.getTicketsBySprint(sprintId)) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found for sprint ID: " + sprintId);
                 PrettyUtils.messageDelay(WAIT_TIME * 2);
                 return;
             }
-            PrettyUtils.printGreen("\nTickets for sprint ID: " + sprintId + "\n");
+            System.out.println("\nTickets for sprint ID: " + sprintId + "\n");
             printResultSet(tickets);
         } catch (SQLException e) {
             PrettyUtils.printRed("\nError loading tickets for sprint ID: " + sprintId);
@@ -93,14 +92,13 @@ public class TablePrinter {
      * @param manager the SQLManager object to fetch tickets
      */
     public static void printTicketsNoSprint(SQLManager manager) {
-        PrettyUtils.wipe();
         try (ResultSet tickets = manager.getTicketsWithoutSprint()) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found without a sprint ID.");
                 PrettyUtils.messageDelay(WAIT_TIME);
                 return;
             }
-            PrettyUtils.printGreen("\nTickets without sprint ID:\n");
+            System.out.println("\nTickets without sprint ID:\n");
             printResultSet(tickets);
         } catch (SQLException e) {
             PrettyUtils.printRed("\nError loading tickets without sprint ID.");
@@ -116,14 +114,13 @@ public class TablePrinter {
      * @param statusId Status id
      */
     public static void printTicketByStatus(SQLManager manager, int statusId) {
-        PrettyUtils.wipe();
         try (ResultSet tickets = manager.getTicketByStatus(statusId)) {
             if (!tickets.isBeforeFirst()) {
                 PrettyUtils.printRed("\nNo tickets found for that status!");
                 PrettyUtils.messageDelay(WAIT_TIME * 2);
                 return;
             }
-            PrettyUtils.printGreen("\nTickets by status:\n");
+            System.out.println("\nTickets by status:\n");
             printResultSet(tickets);
         } catch (SQLException e) {
             PrettyUtils.printRed("\nError loading tickets by status:");
