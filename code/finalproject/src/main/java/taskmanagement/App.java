@@ -114,7 +114,7 @@ public class App {
             }
             PrettyUtils.printGreen("Login successful! Welcome " + currentUsername + "!\n");
             manager.setActive(currentUsername);
-            prompter.promptEnter();
+            PrettyUtils.messageDelay(1);
             if (isAdmin) {
                 adminView(manager);
             } else {
@@ -197,7 +197,7 @@ public class App {
                 manager.registerUser(username, fullName, pronouns, gitlabUsername, email, password, teamId);
                 // success
                 PrettyUtils.printGreen("\nUser registered successfully!");
-                prompter.promptEnter();
+                PrettyUtils.messageDelay(1);
             } catch (SQLException e) {
                 // failure
                 PrettyUtils.printRed("\nUser could not be created!\n");
