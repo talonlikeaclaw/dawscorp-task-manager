@@ -393,6 +393,32 @@ public class SQLManager {
     }
 
     /**
+     * Retrieves all tickets tickets by a certain status
+     * 
+     * @param status Status id
+     * @return ResultSet containing tickets by a status
+     * @throws SQLException
+     */
+    public ResultSet getTicketByStatus(int status) throws SQLException {
+        String query = "select * from task_management.ticket_view where status = ? order by(id)";
+        PreparedStatement stmt = conn.prepareStatement(query);
+
+        switch (status) {
+            case 1:
+                stmt.setString(1, "TO-DO");
+                break;
+            case 2:
+                stmt.setString(1, "IN-PROGRESS");
+                break;
+            case 3:
+                stmt.setString(1, "COMPLETED");
+                break;
+        }
+
+        return stmt.executeQuery();
+    }
+
+    /**
      * Function for starting a Ticket
      * Sets the status to IN-PROGRESS
      * 
