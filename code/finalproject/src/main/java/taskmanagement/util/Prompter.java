@@ -119,6 +119,11 @@ public class Prompter {
         return input;
     }
 
+    /**
+     * Promts the user for a password (hidden)
+     * 
+     * @return Password string
+     */
     public String promptPassword() {
         Console console = System.console();
         String password = null;
