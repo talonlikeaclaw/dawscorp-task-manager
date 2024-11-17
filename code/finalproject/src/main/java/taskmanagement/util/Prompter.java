@@ -148,7 +148,7 @@ public class Prompter {
      * @return Boolean of user's answer. Yes: true, No: false
      */
     public boolean promptYesNo() {
-        return (promptOption("1: Yes.\n2: No.", 2) == 1);
+        return (promptOption("1: Yes.\n2: No.", 2, false) == 1);
     }
 
     /**
@@ -157,7 +157,7 @@ public class Prompter {
      * @return Int
      */
     public int promptInt() {
-        return promptOption("", 0);
+        return promptOption("", 0, false);
     }
 
     /**
@@ -166,7 +166,7 @@ public class Prompter {
      * @return The priority string
      */
     public String promptLabel() {
-        switch (promptOption("1: Low\n2: Medium\n3: High", 3)) {
+        switch (promptOption("1: Low\n2: Medium\n3: High", 3, false)) {
             case 1:
                 return "Low priority";
             case 2:
@@ -183,7 +183,7 @@ public class Prompter {
      * @return The type ID
      */
     public int promptType() {
-        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic", 4));
+        return (promptOption("1: Task\n2: Bug\n3: Story\n4: Epic", 4, false));
     }
 
     /**
@@ -192,7 +192,7 @@ public class Prompter {
      * @return The status ID
      */
     public int promptStatus() {
-        return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3));
+        return (promptOption("1: To-do\n2: In Progress\n3: Completed", 3, false));
     }
 
 }

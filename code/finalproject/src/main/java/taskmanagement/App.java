@@ -53,7 +53,7 @@ public class App {
             // once view is over (logout option)
             PrettyUtils.wipe();
             System.out.println("Enter action:");
-            switch (prompter.promptOption("1: Login.\n2: Exit.\n", 2)) {
+            switch (prompter.promptOption("1: Login.\n2: Exit.\n", 2, false)) {
                 case 1:
                     break;
                 case 2:
@@ -240,7 +240,7 @@ public class App {
             PrettyUtils.wipe();
             System.out.println("Admin view:");
             switch (prompter.promptOption(
-                    "1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5)) {
+                    "1: View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n5: Logout.", 5, false)) {
                 case 1:
                     viewSprintsView(manager);
                     break;
@@ -277,7 +277,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            switch (prompter.promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4)) {
+            switch (prompter.promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n4: Logout.", 4, false)) {
                 case 1:
                     viewSprintsView(manager);
                     break;
@@ -305,7 +305,7 @@ public class App {
         PrettyUtils.wipe();
         TablePrinter.printTickets(manager);
         while (inPage) {
-            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by status.", 3)) {
+            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.\n3: View tickets by status.", 3, false)) {
                 case 1:
                 inPage = false;
                 break;
@@ -335,7 +335,7 @@ public class App {
             TablePrinter.printTickets(manager);
             switch (prompter.promptOption(
                     "1: Finish editing.\n2: Add ticket.\n3: Start ticket.\n4: Complete ticket.\n5: Modify ticket fields.\n6: Delete ticket.\n7: Add ticket to sprint.",
-                    7)) {
+                    7, false)) {
                 case 1:
                     inPage = false;
                     break;
@@ -429,7 +429,7 @@ public class App {
             PrettyUtils.wipe();
             TablePrinter.printSprints(manager);
             switch (prompter.promptOption(
-                    "1: Go back.\n2: Edit sprints.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4)) {
+                    "1: Go back.\n2: Edit sprints.\n3: View tickets by sprint.\n4: View tickets without sprint.", 4, false)) {
                 case 1:
                     inPage = false;
                     break;
@@ -455,7 +455,7 @@ public class App {
         System.out.println("\nEnter sprint ID:");
         int sprintId = prompter.promptInt();
         TablePrinter.printTicketsBySprint(manager, sprintId);
-        switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+        switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2, false)) {
             case 1:
                 break;
             case 2:
@@ -478,7 +478,7 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             TablePrinter.printTicketsNoSprint(manager);
-            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2)) {
+            switch (prompter.promptOption("1: Go back.\n2: Edit tickets.", 2, false)) {
                 case 1:
                     inPage = false;
                     break;
@@ -501,7 +501,7 @@ public class App {
             System.out.println("[Edit Mode]");
             TablePrinter.printSprints(manager);
             switch (prompter.promptOption(
-                    "1: Finish editing.\n2: Add sprint.\n3: Start sprint.\n4: Complete sprint.\n5: Delete sprint.", 5)) {
+                    "1: Finish editing.\n2: Add sprint.\n3: Start sprint.\n4: Complete sprint.\n5: Delete sprint.", 5, false)) {
                 case 1:
                     inPage = false;
                     break;
@@ -611,7 +611,7 @@ public class App {
         int sprint_in = prompter.promptInt();
 
         System.out.println("\nWhat would you like to happen to any uncompleted tickets?");
-        switch (prompter.promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2)) {
+        switch (prompter.promptOption("1: Move to next sprint for this team.\n2: Move to backlog\n", 2, false)) {
             case 1:
                 manager.completeSprintNext(sprint_in);
                 break;
