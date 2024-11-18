@@ -182,7 +182,7 @@ public class App {
         String username = prompter.promptNonNullSpace();
         // full name
         System.out.println("\nEnter full name: ");
-        String fullName = prompter.promptNonNull();
+        String fullName = prompter.promptFullName();
         // pronouns
         System.out.println("\nEnter pronouns: ");
         String pronouns = prompter.promptString();
