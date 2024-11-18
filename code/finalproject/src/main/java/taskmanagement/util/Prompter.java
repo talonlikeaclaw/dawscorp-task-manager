@@ -176,6 +176,27 @@ public class Prompter {
     }
 
     /**
+     * Method to retrieve valid full name from user
+     * 
+     * @return Valid email String
+     */
+    public String promptFullName() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptNonNullSpace();
+            // compare against email regex
+            final String fullnameRegEx = "^[A-Z][a-z]+ [A-Z][a-z]+( [A-Z][a-z]+)*$"; // Xxx Xxxxx Xxx ...
+            if (matchRegEx(input, fullnameRegEx)) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Invalid fullname! (must be properly capitalized')");
+            }
+        }
+        return input;
+    }
+
+    /**
      * Method to retrieve valid email from user
      * 
      * @return Valid email String
