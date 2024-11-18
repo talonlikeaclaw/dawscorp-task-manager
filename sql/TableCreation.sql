@@ -1,3 +1,11 @@
+/*
+ * Project Name: Dawscorp Task Management System
+ * Authors: Alessandro Chiby - 2343171
+ *          Talon Dunbar - 2131651
+ * Course: Database II
+ * Date: 11-18-2024
+ */
+
 --  Drop tables for fresh slate:
 DROP TABLE IF EXISTS task_management.users CASCADE;
 DROP TABLE IF EXISTS task_management.teams CASCADE;

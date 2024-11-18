@@ -1,3 +1,11 @@
+/*
+ * Project Name: Dawscorp Task Management System
+ * Authors: Alessandro Chiby - 2343171
+ *          Talon Dunbar - 2131651
+ * Course: Database II
+ * Date: 11-18-2024
+ */
+
 -- Drop existing functions for fresh slate
 DROP PROCEDURE IF EXISTS task_management.createUser;
 DROP FUNCTION IF EXISTS task_management.login;

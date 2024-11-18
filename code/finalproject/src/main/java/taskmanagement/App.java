@@ -1,3 +1,11 @@
+/*
+ * Project Name: Dawscorp Task Management System
+ * Authors: Alessandro Chiby - 2343171
+ *          Talon Dunbar - 2131651
+ * Course: Database II
+ * Date: 11-18-2024
+ */
+
 package taskmanagement;
 
 import taskmanagement.util.*;
