@@ -225,10 +225,15 @@ public class App {
             if (isValid) {
                 System.out.println("\nEnter new password: ");
                 String newPassword = prompter.promptPassword();
-                System.out.println("Confirm password: ");
+                if (newPassword.equals(originalPassword)) {
+                    PrettyUtils.printRed("\nNew password must not match previous password. Password update cancelled.");
+                    prompter.promptEnter();
+                    return;
+                }
+                System.out.println("\nConfirm password: ");
                 String confirmPassword = prompter.promptPassword();
                 if (!newPassword.equals(confirmPassword)) {
-                    PrettyUtils.printRed("Invalid password! Going back.");
+                    PrettyUtils.printRed("\nConfirmation password must match! Password update cancelled.");
                     prompter.promptEnter();
                     return;
                 }
@@ -236,20 +241,20 @@ public class App {
                 try {
                     manager.updatePassword(currentUsername, confirmPassword);
                     // success
-                    PrettyUtils.printGreen("Password updated succesdfully!");
+                    PrettyUtils.printGreen("\nPassword updated succesdfully!");
                     PrettyUtils.messageDelay(1);
                 } catch (SQLException e) {
                     // failure
-                    PrettyUtils.printRed("Password could not be updated!");
+                    PrettyUtils.printRed("\nPassword could not be updated!");
                     PrettyUtils.printRed(e.getMessage());
                     prompter.promptEnter();
                 }
             } else {
-                PrettyUtils.printRed("Password incorrect! Password update cancelled.");
+                PrettyUtils.printRed("\nPassword incorrect! Password update cancelled.");
                 prompter.promptEnter();
             }
         } catch (SQLException e) {
-            PrettyUtils.printRed("Something went wrong when trying to compare passwords!");
+            PrettyUtils.printRed("\nSomething went wrong when trying to compare passwords!");
             PrettyUtils.printRed(e.getMessage());
             prompter.promptEnter();
         }
@@ -326,9 +331,9 @@ public class App {
      */
     private static void viewUsersViewAdmin(SQLManager manager) {
         boolean inPage = true;
+        while (inPage) {
         PrettyUtils.wipe();
         TablePrinter.printUsers(manager);
-        while (inPage) {
             switch (prompter.promptOption("1: Register new user.\n0: Go back.", 1, true)) {
                 case 0:
                     inPage = false;
