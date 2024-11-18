@@ -796,7 +796,8 @@ public class App {
             PrettyUtils.printGreen("\nTicket started!\n");
             PrettyUtils.messageDelay(1);
         } catch (SQLException e) {
-            PrettyUtils.printRed("\nInvalid ticket id\n");
+            PrettyUtils.printRed("\nTicket could not be started!\n");
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
@@ -815,7 +816,7 @@ public class App {
             PrettyUtils.printGreen("\nTicket completed!\n");
             PrettyUtils.messageDelay(1);
         } catch (SQLException e) {
-            PrettyUtils.printRed("\nInvalid ticket id\n");
+            PrettyUtils.printRed("\nInvalid could not be completed!\n");
             PrettyUtils.printError(e);
             prompter.promptEnter();
         }
