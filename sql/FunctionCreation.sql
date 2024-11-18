@@ -556,7 +556,7 @@ $$
 BEGIN
     UPDATE task_management.tickets
     SET sprint_id = NULL
-    WHERE sprint_id = sprint_id;
+    WHERE sprint_id = sprint_id_in;
 
     DELETE
     FROM task_management.sprints

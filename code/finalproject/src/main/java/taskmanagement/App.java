@@ -82,7 +82,7 @@ public class App {
             // once view is over (logout option)
             PrettyUtils.wipe();
             System.out.println("Enter action:");
-            switch (prompter.promptOption("1: Login.\n0: Exit.\n", 1, true)) {
+            switch (prompter.promptOption("1: Login.\n0: Exit.", 1, true)) {
                 case 1:
                     break;
                 case 0:
@@ -195,7 +195,7 @@ public class App {
         // password
         System.out.println("\nEnter password: ");
         String password = prompter.promptPassword();
-        System.out.println("Confirm password: ");
+        System.out.println("\nConfirm password: ");
         String confirmPassword = prompter.promptPassword();
 
         if (!password.equals(confirmPassword)) {
@@ -205,7 +205,7 @@ public class App {
         }
         // teamm id
         TablePrinter.printTeams(manager);
-        System.out.println("Enter team ID: ");
+        System.out.println("\nEnter team ID: ");
         int teamId = prompter.promptInt();
 
         PrettyUtils.wipe();
@@ -255,10 +255,15 @@ public class App {
             if (isValid) {
                 System.out.println("\nEnter new password: ");
                 String newPassword = prompter.promptPassword();
-                System.out.println("Confirm password: ");
+                if (newPassword.equals(originalPassword)) {
+                    PrettyUtils.printRed("\nNew password must not match previous password. Password update cancelled.");
+                    prompter.promptEnter();
+                    return;
+                }
+                System.out.println("\nConfirm password: ");
                 String confirmPassword = prompter.promptPassword();
                 if (!newPassword.equals(confirmPassword)) {
-                    PrettyUtils.printRed("Invalid password! Going back.");
+                    PrettyUtils.printRed("\nConfirmation password must match! Password update cancelled.");
                     prompter.promptEnter();
                     return;
                 }
@@ -266,20 +271,20 @@ public class App {
                 try {
                     manager.updatePassword(currentUsername, confirmPassword);
                     // success
-                    PrettyUtils.printGreen("Password updated succesdfully!");
+                    PrettyUtils.printGreen("\nPassword updated succesdfully!");
                     PrettyUtils.messageDelay(1);
                 } catch (SQLException e) {
                     // failure
-                    PrettyUtils.printRed("Password could not be updated!");
+                    PrettyUtils.printRed("\nPassword could not be updated!");
                     PrettyUtils.printRed(e.getMessage());
                     prompter.promptEnter();
                 }
             } else {
-                PrettyUtils.printRed("Password incorrect! Password update cancelled.");
+                PrettyUtils.printRed("\nPassword incorrect! Password update cancelled.");
                 prompter.promptEnter();
             }
         } catch (SQLException e) {
-            PrettyUtils.printRed("Something went wrong when trying to compare passwords!");
+            PrettyUtils.printRed("\nSomething went wrong when trying to compare passwords!");
             PrettyUtils.printRed(e.getMessage());
             prompter.promptEnter();
         }
@@ -294,9 +299,9 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            System.out.println("Admin view:");
+            System.out.println("Admin Home:");
             switch (prompter.promptOption(
-                    "1. View sprints.\n2: View tickets.\n3: Register new user.\n4: Update password.\n0: Logout.", 4,
+                    "1. View sprints.\n2: View tickets.\n3: View users.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
@@ -308,7 +313,7 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
-                    registerUser(manager);
+                    viewUsersViewAdmin(manager);
                     break;
                 case 4:
                     updatePassword(manager);
@@ -326,7 +331,9 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            switch (prompter.promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n0: Logout.", 3,
+            System.out.println("User Home:");
+            switch (prompter.promptOption(
+                    "1: View sprints.\n2: View tickets.\n3: View users.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
@@ -338,10 +345,45 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
+                    viewUsersView(manager);
+                    break;
+                case 4:
                     updatePassword(manager);
                     break;
             }
         }
+    }
+
+    /**
+     * Page for viewing users as admin (with registration option)
+     * 
+     * @param manager SQLManager object being passed around to get results
+     */
+    private static void viewUsersViewAdmin(SQLManager manager) {
+        boolean inPage = true;
+        while (inPage) {
+        PrettyUtils.wipe();
+        TablePrinter.printUsers(manager);
+            switch (prompter.promptOption("1: Register new user.\n0: Go back.", 1, true)) {
+                case 0:
+                    inPage = false;
+                    break;
+                case 1:
+                    registerUser(manager);
+                    break;
+            }
+        }
+    }
+
+    /**
+     * Page for viewing users
+     * 
+     * @param manager SQLManager object being passed around to get results
+     */
+    private static void viewUsersView(SQLManager manager) {
+        PrettyUtils.wipe();
+        TablePrinter.printUsers(manager);
+        prompter.promptEnter();
     }
 
     /**
@@ -451,14 +493,9 @@ public class App {
     private static void viewTicketsForSprint(SQLManager manager) {
         System.out.println("\nEnter sprint ID:");
         int sprintId = prompter.promptInt();
+        PrettyUtils.wipe();
         TablePrinter.printTicketsBySprint(manager, sprintId);
-        switch (prompter.promptOption("1: Edit tickets.\n0: Go back.", 1, true)) {
-            case 0:
-                break;
-            case 1:
-                editTicketsView(manager);
-                break;
-        }
+        prompter.promptEnter();
     }
 
     /**
@@ -467,18 +504,9 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsWithoutSprint(SQLManager manager) {
-        boolean inPage = true;
-        while (inPage) {
-            TablePrinter.printTicketsNoSprint(manager);
-            switch (prompter.promptOption("1: Edit tickets.\n0: Go back.", 1, true)) {
-                case 0:
-                    inPage = false;
-                    break;
-                case 1:
-                    editTicketsView(manager);
-                    break;
-            }
-        }
+        PrettyUtils.wipe();
+        TablePrinter.printTicketsNoSprint(manager);
+        prompter.promptEnter();
     }
 
     /**
