@@ -11,7 +11,6 @@ import java.util.Properties;
 public class App {
     private static Prompter prompter;
     private static String currentUsername;
-    private static SQLManager manager;
 
     public static void main(String[] args) {
         prompter = new Prompter();
@@ -47,11 +46,11 @@ public class App {
                 props.setProperty("password", password);
                 
                 try {
-                    manager = new SQLManager(props);
+                    SQLManager manager = new SQLManager(props);
                     invalidConnection = false;
                     
                     // user login
-                    loginChoiceView();
+                    loginChoiceView(manager);
                     
                     manager.close();
                 } catch (SQLException e) {
@@ -69,12 +68,13 @@ public class App {
     /**
      * Screen for logging in and logging out
      * 
+     * @param manager SQLManager object
      * @throws SQLException
      */
-    private static void loginChoiceView() throws SQLException {
+    private static void loginChoiceView(SQLManager manager) throws SQLException {
         boolean inPage = true;
         while (inPage) {
-            loginView();
+            loginView(manager);
 
             // once view is over (logout option)
             PrettyUtils.wipe();
@@ -94,9 +94,10 @@ public class App {
      * Loops until user is authenticated.
      * Checks if user is admin or note.
      * 
+     * @param manager the SQL Manager object
      * @throws SQLException
      */
-    private static void loginView() throws SQLException {
+    private static void loginView(SQLManager manager) throws SQLException {
         int attempts = 0;
         boolean inPage = true;
         boolean isAuthenticated = false;
@@ -142,20 +143,21 @@ public class App {
             manager.setActive(currentUsername);
             PrettyUtils.messageDelay(1);
             if (isAdmin) {
-                adminView();
+                adminView(manager);
             } else {
-                userView();
+                userView(manager);
             }
-            logout();
+            logout(manager);
         }
     }
 
     /**
      * Function for logging out (setting active to false)
      * 
+     * @param manager SQLManager object being passed to set active status
      * @throws SQLException
      */
-    private static void logout() throws SQLException {
+    private static void logout(SQLManager manager) throws SQLException {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
         System.out.println("See you next time " + currentUsername + "!");
@@ -165,9 +167,10 @@ public class App {
     /**
      * Function for admins to register new users in database users table
      * 
+     * @param manager SQLManager object to user database functions
      * @throws SQLException
      */
-    private static void registerUser() {
+    private static void registerUser(SQLManager manager) {
         PrettyUtils.wipe();
 
         System.out.println("\nStarting user registration process:");
@@ -238,8 +241,10 @@ public class App {
 
     /**
      * Function for updating password.
+     * 
+     * @param manager the SQLManger object the facilicates the database connection
      */
-    private static void updatePassword() {
+    private static void updatePassword(SQLManager manager) {
         System.out.println("\nEnter current password: ");
         String originalPassword = prompter.promptPassword();
         try {
@@ -279,8 +284,10 @@ public class App {
 
     /**
      * View for admin users (with extra options)
+     * 
+     * @param manager SQLManager object to pass to functions
      */
-    private static void adminView() {
+    private static void adminView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -292,16 +299,16 @@ public class App {
                     inPage = false;
                     break;
                 case 1:
-                    viewSprintsView();
+                    viewSprintsView(manager);
                     break;
                 case 2:
-                    viewTicketsView();
+                    viewTicketsView(manager);
                     break;
                 case 3:
-                    registerUser();
+                    registerUser(manager);
                     break;
                 case 4:
-                    updatePassword();
+                    updatePassword(manager);
                     break;
             }
         }
@@ -309,8 +316,10 @@ public class App {
 
     /**
      * View for users without admin privledges.
+     * 
+     * @param manager SQLManager object to pass functions
      */
-    private static void userView() {
+    private static void userView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -320,13 +329,13 @@ public class App {
                     inPage = false;
                     break;
                 case 1:
-                    viewSprintsView();
+                    viewSprintsView(manager);
                     break;
                 case 2:
-                    viewTicketsView();
+                    viewTicketsView(manager);
                     break;
                 case 3:
-                    updatePassword();
+                    updatePassword(manager);
                     break;
             }
         }
@@ -334,8 +343,10 @@ public class App {
 
     /**
      * Page for viewing tasks
+     * 
+     * @param manager SQLManager object being passed around to get results
      */
-    private static void viewTicketsView() {
+    private static void viewTicketsView(SQLManager manager) {
         boolean inPage = true;
         PrettyUtils.wipe();
         TablePrinter.printTickets(manager);
@@ -345,12 +356,12 @@ public class App {
                     inPage = false;
                     break;
                 case 1:
-                    editTicketsView();
+                    editTicketsView(manager);
                     PrettyUtils.wipe();
                     TablePrinter.printTickets(manager);
                     break;
                 case 2:
-                    statusTicketsView();
+                    statusTicketsView(manager);
                     break;
             }
         }
@@ -358,8 +369,10 @@ public class App {
 
     /**
      * Edit tickets screen
+     * 
+     * @param manager SQLManager object
      */
-    private static void editTicketsView() {
+    private static void editTicketsView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -372,36 +385,38 @@ public class App {
                     inPage = false;
                     break;
                 case 1:
-                    addTicket();
+                    addTicket(manager);
                     break;
                 case 2:
-                    startTicket();
+                    startTicket(manager);
                     break;
                 case 3:
-                    completeTicket();
+                    completeTicket(manager);
                     break;
                 case 4:
-                    modifyTicket();
+                    modifyTicket(manager);
                     break;
                 case 5:
-                    deleteTicket();
+                    deleteTicket(manager);
                     break;
                 case 6:
-                    addTicketToSprint();
+                    addTicketToSprint(manager);
                     break;
             }
         }
     }
 
-    private static void statusTicketsView() {
+    private static void statusTicketsView(SQLManager manager) {
         System.out.println("\nEnter status:");
         TablePrinter.printTicketByStatus(manager, prompter.promptStatus());
     }
 
     /**
      * View for viewing sprints
+     * 
+     * @param manager SQLManager object
      */
-    private static void viewSprintsView() {
+    private static void viewSprintsView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -413,13 +428,13 @@ public class App {
                     inPage = false;
                     break;
                 case 1:
-                    editSprintsView();
+                    editSprintsView(manager);
                     break;
                 case 2:
-                    viewTicketsForSprint();
+                    viewTicketsForSprint(manager);
                     break;
                 case 3:
-                    viewTicketsWithoutSprint();
+                    viewTicketsWithoutSprint(manager);
                     break;
             }
         }
@@ -427,8 +442,10 @@ public class App {
 
     /**
      * View all tickets within a specified sprint
+     * 
+     * @param manager the SQLManager object to use functions
      */
-    private static void viewTicketsForSprint() {
+    private static void viewTicketsForSprint(SQLManager manager) {
         System.out.println("\nEnter sprint ID:");
         int sprintId = prompter.promptInt();
         TablePrinter.printTicketsBySprint(manager, sprintId);
@@ -436,15 +453,17 @@ public class App {
             case 0:
                 break;
             case 1:
-                editTicketsView();
+                editTicketsView(manager);
                 break;
         }
     }
 
     /**
      * Retrieves and displays all tickets without a sprint ID.
+     *
+     * @param manager the SQLManager object to use functions
      */
-    private static void viewTicketsWithoutSprint() {
+    private static void viewTicketsWithoutSprint(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             TablePrinter.printTicketsNoSprint(manager);
@@ -453,7 +472,7 @@ public class App {
                     inPage = false;
                     break;
                 case 1:
-                    editTicketsView();
+                    editTicketsView(manager);
                     break;
             }
         }
@@ -461,8 +480,10 @@ public class App {
 
     /**
      * View for editing sprints
+     * 
+     * @param manager SQLManager object
      */
-    private static void editSprintsView() {
+    private static void editSprintsView(SQLManager manager) {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
@@ -475,16 +496,16 @@ public class App {
                     inPage = false;
                     break;
                 case 1:
-                    addSprint();
+                    addSprint(manager);
                     break;
                 case 2:
-                    startSprint();
+                    startSprint(manager);
                     break;
                 case 3:
-                    completeSprint();
+                    completeSprint(manager);
                     break;
                 case 4:
-                    deleteSprint();
+                    deleteSprint(manager);
                     break;
 
             }
@@ -493,8 +514,10 @@ public class App {
 
     /**
      * Create a sprint
+     * 
+     * @param manager SQLManager object
      */
-    private static void addSprint() {
+    private static void addSprint(SQLManager manager) {
         System.out.println("\nCreate Sprint:");
 
         // name
@@ -524,8 +547,10 @@ public class App {
     /**
      * Start a sprint
      * Sets the start date to current date and end date to {duration} days from now
+     * 
+     * @param manager SQLManager object
      */
-    private static void startSprint() {
+    private static void startSprint(SQLManager manager) {
         System.out.println("\nStart Sprint:");
 
         // sprint
@@ -548,8 +573,10 @@ public class App {
     /**
      * Complete a chosen sprint with 2 different options:
      * move uncompelted children to backlog or move them to the next sprint
+     * 
+     * @param manager SQLManager object
      */
-    private static void completeSprint() {
+    private static void completeSprint(SQLManager manager) {
         System.out.println("\nComplete Sprint:");
 
         // sprint
@@ -580,8 +607,10 @@ public class App {
 
     /**
      * Deletes a chosen sprint
+     * 
+     * @param manager SQLManager object
      */
-    private static void deleteSprint() {
+    private static void deleteSprint(SQLManager manager) {
         System.out.println("\nDelete Sprint:");
 
         // sprint
@@ -609,8 +638,10 @@ public class App {
 
     /**
      * Add a chosen ticket
+     * 
+     * @param manager SQLManager object
      */
-    private static void addTicket() {
+    private static void addTicket(SQLManager manager) {
         System.out.println("\nCreate Ticket:");
 
         // assignee
@@ -663,8 +694,10 @@ public class App {
 
     /**
      * Modify a chosen ticket
+     * 
+     * @param manager SQLManager object
      */
-    private static void modifyTicket() {
+    private static void modifyTicket(SQLManager manager) {
         System.out.println("\nModify Ticket:");
 
         // ticket
@@ -720,8 +753,10 @@ public class App {
 
     /**
      * Starts a chosen ticket
+     * 
+     * @param manager SQLManager object
      */
-    private static void startTicket() {
+    private static void startTicket(SQLManager manager) {
         System.out.println("\nStart Ticket:");
 
         System.out.println("\nEnter ticket id:");
@@ -737,8 +772,10 @@ public class App {
 
     /**
      * Completes a chosen ticket
+     * 
+     * @param manager SQLManager object
      */
-    private static void completeTicket() {
+    private static void completeTicket(SQLManager manager) {
         System.out.println("\nComplete Ticket:");
 
         System.out.println("\nEnter ticket id:");
@@ -755,8 +792,10 @@ public class App {
 
     /**
      * Deletes a chosen ticket
+     * 
+     * @param manager
      */
-    private static void deleteTicket() {
+    private static void deleteTicket(SQLManager manager) {
         System.out.println("\nDelete Ticket:");
 
         // ticket
@@ -784,8 +823,10 @@ public class App {
 
     /**
      * Adds ticket to sprint
+     * 
+     * @param manager SQLManager object
      */
-    private static void addTicketToSprint() {
+    private static void addTicketToSprint(SQLManager manager) {
         System.out.println("\nAdd Ticket to Sprint:");
 
         // ticket
