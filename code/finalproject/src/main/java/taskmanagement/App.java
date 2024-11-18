@@ -203,7 +203,7 @@ public class App {
             prompter.promptEnter();
             return;
         }
-        // teamm id
+        // team id
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team ID: ");
         int teamId = prompter.promptInt();
