@@ -264,9 +264,9 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            System.out.println("Admin view:");
+            System.out.println("Admin Home:");
             switch (prompter.promptOption(
-                    "1. View sprints.\n2: View tickets.\n3: Register new user.\n4: Update password.\n0: Logout.", 4,
+                    "1. View sprints.\n2: View tickets.\n3: View users.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
@@ -278,7 +278,7 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
-                    registerUser(manager);
+                    viewUsersViewAdmin(manager);
                     break;
                 case 4:
                     updatePassword(manager);
@@ -296,7 +296,9 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            switch (prompter.promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n0: Logout.", 3,
+            System.out.println("User Home:");
+            switch (prompter.promptOption(
+                    "1: View sprints.\n2: View tickets.\n3: View users.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
@@ -308,10 +310,45 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
+                    viewUsersView(manager);
+                    break;
+                case 4:
                     updatePassword(manager);
                     break;
             }
         }
+    }
+
+    /**
+     * Page for viewing users as admin (with editing)
+     * 
+     * @param manager SQLManager object being passed around to get results
+     */
+    private static void viewUsersViewAdmin(SQLManager manager) {
+        boolean inPage = true;
+        PrettyUtils.wipe();
+        TablePrinter.printUsers(manager);
+        while (inPage) {
+            switch (prompter.promptOption("1: Register new user.\n0: Go back.", 1, true)) {
+                case 0:
+                    inPage = false;
+                    break;
+                case 1:
+                    registerUser(manager);
+                    break;
+            }
+        }
+    }
+
+    /**
+     * Page for viewing users
+     * 
+     * @param manager SQLManager object being passed around to get results
+     */
+    private static void viewUsersView(SQLManager manager) {
+        PrettyUtils.wipe();
+        TablePrinter.printUsers(manager);
+        prompter.promptEnter();
     }
 
     /**
@@ -421,6 +458,7 @@ public class App {
     private static void viewTicketsForSprint(SQLManager manager) {
         System.out.println("\nEnter sprint ID:");
         int sprintId = prompter.promptInt();
+        PrettyUtils.wipe();
         TablePrinter.printTicketsBySprint(manager, sprintId);
         prompter.promptEnter();
     }
@@ -431,8 +469,9 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsWithoutSprint(SQLManager manager) {
-            TablePrinter.printTicketsNoSprint(manager);
-            prompter.promptEnter();
+        PrettyUtils.wipe();
+        TablePrinter.printTicketsNoSprint(manager);
+        prompter.promptEnter();
     }
 
     /**
