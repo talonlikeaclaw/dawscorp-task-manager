@@ -100,6 +100,9 @@ java App
 
 - **Admin-Only User Management**
   - Admins are the _only_ users with the ability to add new users.
+  - Validation to ensure username, gitlab username, and email do not contain spaces.
+  - Validation to ensure email ends in `@dawscorp.qc.ca`.
+  - Validation to ensure passwords a 3 or more characters in length.
 - **Flexible Assignment**
   - Tickets are automatically assigned reporter on creation.
   - Users can _choose_ to include assignee on ticket creation.
