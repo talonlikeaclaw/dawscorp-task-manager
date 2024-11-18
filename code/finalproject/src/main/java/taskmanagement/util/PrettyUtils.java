@@ -58,4 +58,14 @@ public class PrettyUtils {
         }
     }
 
+    /**
+     * Prints in red the first line of an exception
+     * This line is the message thrown in SQLException throws
+     * 
+     * @param e Exception, usually SQLException
+     */
+    public static void printError(Exception e) {
+        printRed(e.getMessage().split("\n")[0]);
+    }
+
 }
