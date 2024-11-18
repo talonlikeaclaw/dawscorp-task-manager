@@ -121,17 +121,17 @@ CREATE TABLE task_management.tickets
 DROP VIEW IF EXISTS task_management.ticket_view;
 CREATE VIEW task_management.ticket_view AS
 SELECT t.ticket_id    AS id,
-       t.title        AS ticket_title,
-       t.description  AS description,
-       r.full_name    AS reporter_name,
-       a.full_name    AS assignee_name,
-       t.label,
-       ty.ticket_type AS type,
-       tm.team_name,
        st.status_type AS status,
+       t.title        AS ticket_title,
+       ty.ticket_type AS type,
+       t.label,
+       r.username    AS reporter,
+       a.username    AS assignee,
+       tm.team_name  AS team,
        t.gitbranch,
+       sp.sprint_name,
        sp.sprint_id,
-       sp.sprint_name
+       t.description  AS description
 FROM task_management.tickets t
          JOIN task_management.users r ON t.reporter = r.username
          LEFT JOIN task_management.users a ON t.assignee = a.username
