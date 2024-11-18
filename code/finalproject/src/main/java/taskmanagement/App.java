@@ -165,7 +165,7 @@ public class App {
         // password
         System.out.println("\nEnter password: ");
         String password = prompter.promptPassword();
-        System.out.println("Confirm password: ");
+        System.out.println("\nConfirm password: ");
         String confirmPassword = prompter.promptPassword();
 
         if (!password.equals(confirmPassword)) {
