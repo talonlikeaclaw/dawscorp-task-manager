@@ -4,7 +4,7 @@ package taskmanagement.util;
  *  Misc. printing and prettifying static methods
  */
 public class PrettyUtils {
-    private static final int WAIT_TIME = 1500;
+    private static final int WAIT_TIME = 1000;
     
     /**
      * Wipes the console screen

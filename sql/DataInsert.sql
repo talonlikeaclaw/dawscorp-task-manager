@@ -60,35 +60,35 @@ VALUES ('db_kid', 1),
        ('2131651', 4),
        ('2343171', 4);
 
-INSERT INTO task_management.sprints(team_id, status_id, sprint_name, start_date, end_date)
-VALUES (2, 3, 'SW 1', '2024-10-01', '2024-10-08'),
-       (2, 3, 'SW 2', '2024-10-08', '2024-10-15'),
-       (2, 3, 'SW 3', '2024-10-15', '2024-10-22'),
-       (2, 2, 'SW 4', '2024-10-22', '2024-10-29'),
-       (2, 1, 'SW 5', NULL, NULL),
-       (1, 3, 'Infra 1', '2024-10-01', '2024-10-08'),
-       (1, 3, 'Infra 2', '2024-10-08', '2024-10-15'),
-       (1, 3, 'Infra 3', '2024-10-15', '2024-10-22'),
-       (1, 2, 'Infra 4', '2024-10-22', '2024-10-29'),
-       (1, 1, 'Infra 5', NULL, NULL);
+INSERT INTO task_management.sprints(team_id, status_id, sprint_name, start_date, duration)
+VALUES (2, 3, 'SW 1', '2024-10-01', 7),
+       (2, 3, 'SW 2', '2024-10-08', 7),
+       (2, 3, 'SW 3', '2024-10-15', 7),
+       (2, 2, 'SW 4', '2024-10-22', 7),
+       (2, 1, 'SW 5', NULL, 7),
+       (1, 3, 'Infra 1', '2024-10-01', 7),
+       (1, 3, 'Infra 2', '2024-10-08', 7),
+       (1, 3, 'Infra 3', '2024-10-15', 7),
+       (1, 2, 'Infra 4', '2024-10-22', 7),
+       (1, 1, 'Infra 5', NULL, 7);
 
 INSERT INTO task_management.tickets(reporter, assignee, label, title, description, type_id, team_id, status_id,
                                     sprint_id, gitbranch)
-VALUES ('cparenteau', 'db_kid', 'High priority', 'Set up apache server', 'Set up apache server', 1, 1, 3, 6,'dev/web-server'),
-       ('db_kid', 'cparenteau', 'Medium priority', 'assess possible server side tools', 'assess possible server side tools', 1, 1, 3, 6, 'dev/server-setup'),
-       ('cparenteau', 'db_kid', 'Medium priority', 'Set up flash for backend', 'Set up flash for backend', 1, 1, 3, 7, 'dev/server-setup'),
-       ('cparenteau', 'db_kid', 'Low priority', 'Update apache server', 'Update apache server', 1, 1, 1, 10, 'dev/web-server'),
-       ('cparenteau', 'db_kid', 'Medium priority', 'Add load balancer', 'Add load balancer', 1, 1, 1, 10, 'dev/web-server'),
-       ('db_kid', 'adeoyeF', 'High priority', 'Set up remote postgres server', 'Set up remote postgres server', 1, 1, 2, 9, 'dev/postgres'),
-       ('cparenteau', 'adeoyeF', 'High priority', 'Add roles and set up permissions', 'Add roles and set up permissions', 1, 1, 2, 9, 'dev/postgres'),
-       ('adeoyeF', 'cparenteau', 'Medium priority', 'Set up Virtual Hosts for handling languages', 'Set up Virtual Hosts for handling languages', 1, 1, 3, 9, 'dev/web-server'),
-       ('db_kid', 'cparenteau', 'Medium priority', 'Create RPC interface', 'Create RPC interface', 1, 1, 1, 10, NULL),
-       ('daksha', 'wiz_of_oz', 'High priority', 'Develop migration plan to cloud based infra', 'Develop migration plan to cloud based infra', 1, 1, 2, NULL, NULL),
-       ('binary_ben', 'gll', 'High priority', 'Fix front end bug that causes 404', 'Fix front end bug that causes 404', 2, 2, 2, 4, 'dev/web-server/404-fix'),
-       ('gll', 'binary_ben', 'Medium priority', 'Write basic CRUD API', 'Write basic CRUD API', 1, 2, 2, 4, NULL),
-       ('gll', 'binary_ben', 'Medium priority', 'Write database connection manager', 'Write database connection manager', 1, 2, 2, 4, 'dev/postgres'),
-       ('gll', 'himi', 'High priority', 'Setup Gabriella''s laptop', 'Setup Gabriella''s laptop', 1, 4, 1, NULL, 'dotfiles'),
-       ('daksha', 'himi', 'High priority', 'Assess system security', 'Assess system security', 1, 4, 2, NULL, NULL);
+VALUES ('cparenteau', 'db_kid', 'High priority', 'Set up apache server', NULL, 1, 1, 3, 6,'dev/web-server'),
+       ('db_kid', 'cparenteau', 'Medium priority', 'assess possible server side tools', NULL, 1, 1, 3, 6, 'dev/server-setup'),
+       ('cparenteau', 'db_kid', 'Medium priority', 'Set up flash for backend', NULL, 1, 1, 3, 7, 'dev/server-setup'),
+       ('cparenteau', 'db_kid', 'Low priority', 'Update apache server', NULL, 1, 1, 1, 10, 'dev/web-server'),
+       ('cparenteau', 'db_kid', 'Medium priority', 'Add load balancer', NULL, 1, 1, 1, 10, 'dev/web-server'),
+       ('db_kid', 'adeoyeF', 'High priority', 'Set up remote postgres server', NULL, 1, 1, 2, 9, 'dev/postgres'),
+       ('cparenteau', 'adeoyeF', 'High priority', 'Add roles and set up permissions', NULL, 1, 1, 2, 9, 'dev/postgres'),
+       ('adeoyeF', 'cparenteau', 'Medium priority', 'Set up Virtual Hosts for handling languages', NULL, 1, 1, 3, 9, 'dev/web-server'),
+       ('db_kid', 'cparenteau', 'Medium priority', 'Create RPC interface', NULL, 1, 1, 1, 10, NULL),
+       ('daksha', 'wiz_of_oz', 'High priority', 'Develop migration plan to cloud based infra', NULL, 1, 1, 2, NULL, NULL),
+       ('binary_ben', 'gll', 'High priority', 'Fix front end bug that causes 404', NULL, 2, 2, 2, 4, 'dev/web-server/404-fix'),
+       ('gll', 'binary_ben', 'Medium priority', 'Write basic CRUD API', NULL, 1, 2, 2, 4, NULL),
+       ('gll', 'binary_ben', 'Medium priority', 'Write database connection manager', NULL, 1, 2, 2, 4, 'dev/postgres'),
+       ('gll', 'himi', 'High priority', 'Setup Gabriella''s laptop', NULL, 1, 4, 1, NULL, 'dotfiles'),
+       ('daksha', 'himi', 'High priority', 'Assess system security', NULL, 1, 4, 2, NULL, NULL);
 
 -- Index creation:
 -- UsersTeams table indices:
