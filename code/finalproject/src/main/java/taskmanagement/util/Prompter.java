@@ -203,10 +203,10 @@ public class Prompter {
         boolean invalid = true;
         String input = null;
         while (invalid) {
-            input = promptNonNullSpace();
+            input = promptStringSpace();
             // compare against gitlab regex
             final String gitUserRegEx = "^@[a-zA-Z0-9_.+-]{2,}$"; // has to start with @
-            if (matchRegEx(input, gitUserRegEx)) {
+            if (matchRegEx(input, gitUserRegEx) || input == null) {
                 invalid = false;
             } else {
                 PrettyUtils.printRed("Invalid gitlab username! (must start with '@')");
