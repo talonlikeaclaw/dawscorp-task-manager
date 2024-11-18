@@ -58,4 +58,8 @@ public class PrettyUtils {
         }
     }
 
+    public static void printError(Exception e) {
+        printRed(e.getMessage().split("\n")[0]);
+    }
+
 }

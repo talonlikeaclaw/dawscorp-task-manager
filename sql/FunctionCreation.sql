@@ -524,7 +524,7 @@ CREATE OR REPLACE PROCEDURE task_management.addTicketToSprint(
 AS
 $$
 DECLARE
-
+    completed_status  INTEGER;
 BEGIN
     -- check for sprint
     IF sprint_id_in IN (SELECT sprint_id FROM task_management.sprints) THEN
@@ -532,10 +532,20 @@ BEGIN
         -- check for ticket
         IF ticket_id_in IN (SELECT ticket_id FROM task_management.tickets) THEN
 
-            -- update
-            UPDATE task_management.tickets
-            SET sprint_id = sprint_id_in
-            WHERE ticket_id = ticket_id_in;
+            SELECT status_id
+            INTO completed_status
+            FROM task_management.status
+            WHERE status_type = 'COMPLETED';
+
+            -- check for sprint completion
+            IF completed_status != (SELECT status_id FROM sprints WHERE sprint_id = sprint_id_in) THEN
+                -- update
+                UPDATE task_management.tickets
+                SET sprint_id = sprint_id_in
+                WHERE ticket_id = ticket_id_in;
+            ELSE
+                RAISE EXCEPTION 'Cannot add to a completed sprint!';
+            END IF;
         ELSE
             RAISE EXCEPTION 'Invalid ticket id';
         END IF;

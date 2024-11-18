@@ -59,7 +59,7 @@ public class App {
                 } catch (SQLException e) {
                     attempts++;
                     PrettyUtils.printRed("Something went wrong.");
-                    PrettyUtils.printRed(e.getMessage());
+                    PrettyUtils.printError(e);
                     prompter.promptEnter();
                 } 
             } else {
@@ -231,7 +231,7 @@ public class App {
             } catch (SQLException e) {
                 // failure
                 PrettyUtils.printRed("\nUser could not be created!\n");
-                PrettyUtils.printRed(e.getMessage());
+                PrettyUtils.printError(e);
                 prompter.promptEnter();
             }
 
@@ -276,7 +276,7 @@ public class App {
                 } catch (SQLException e) {
                     // failure
                     PrettyUtils.printRed("\nPassword could not be updated!");
-                    PrettyUtils.printRed(e.getMessage());
+                    PrettyUtils.printError(e);
                     prompter.promptEnter();
                 }
             } else {
@@ -285,7 +285,7 @@ public class App {
             }
         } catch (SQLException e) {
             PrettyUtils.printRed("\nSomething went wrong when trying to compare passwords!");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
@@ -570,7 +570,7 @@ public class App {
         } catch (SQLException e) {
             // failure
             PrettyUtils.printRed("\nSprint not added!\n");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
@@ -596,7 +596,7 @@ public class App {
         } catch (SQLException e) {
             // failure
             PrettyUtils.printRed("\nSprint could not be started\n");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
@@ -631,7 +631,7 @@ public class App {
         } catch (SQLException e) {
             // failure
             PrettyUtils.printRed("\nSprint could not be completed\n");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
@@ -658,7 +658,7 @@ public class App {
             } catch (SQLException e) {
                 // failure
                 PrettyUtils.printRed("\nSprint could not be deleted\n");
-                PrettyUtils.printRed(e.getMessage());
+                PrettyUtils.printError(e);
                 prompter.promptEnter();
             }
         } else {
@@ -717,7 +717,7 @@ public class App {
         } catch (SQLException e) {
             // failure
             PrettyUtils.printRed("\nTicket not added!\n");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
 
@@ -777,7 +777,7 @@ public class App {
         } catch (SQLException e) {
             // failure
             PrettyUtils.printRed("\nTicket not modified!\n");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
@@ -816,7 +816,7 @@ public class App {
             PrettyUtils.messageDelay(1);
         } catch (SQLException e) {
             PrettyUtils.printRed("\nInvalid ticket id\n");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
@@ -843,7 +843,7 @@ public class App {
             } catch (SQLException e) {
                 // failure
                 PrettyUtils.printRed("\nTicket could not be deleted\n");
-                PrettyUtils.printRed(e.getMessage());
+                PrettyUtils.printError(e);
                 prompter.promptEnter();
             }
         } else {
@@ -877,7 +877,7 @@ public class App {
         } catch (SQLException e) {
             // failure
             PrettyUtils.printRed("\nTicket could not be added to sprint\n");
-            PrettyUtils.printRed(e.getMessage());
+            PrettyUtils.printError(e);
             prompter.promptEnter();
         }
     }
