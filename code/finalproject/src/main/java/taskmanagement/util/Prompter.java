@@ -126,6 +126,8 @@ public class Prompter {
             // cannot include a space
             if (input != null) {
                 invalid = containsSpaces(input);
+            } else {
+                invalid = false;
             }
             if (invalid) {
                 PrettyUtils.printRed("Field cannot contain spaces!");
@@ -206,7 +208,10 @@ public class Prompter {
             input = promptStringSpace();
             // compare against gitlab regex
             final String gitUserRegEx = "^@[a-zA-Z0-9_.+-]{2,}$"; // has to start with @
-            if (matchRegEx(input, gitUserRegEx) || input == null) {
+            if (input == null) {
+                invalid = false;
+            // else if for same outcome to avoid using matchRegEx with a null string
+            } else if (matchRegEx(input, gitUserRegEx)) {
                 invalid = false;
             } else {
                 PrettyUtils.printRed("Invalid gitlab username! (must start with '@')");
