@@ -50,9 +50,7 @@ VALUES ('db_kid', 1),
        ('gll', 2),
        ('himi', 4),
        ('wiz_of_oz', 1),
-       ('wiz_of_oz', 3),
-       ('2131651', 4),
-       ('2343171', 4);
+       ('wiz_of_oz', 3);
 
 INSERT INTO task_management.sprints(team_id, status_id, sprint_name, start_date, duration)
 VALUES (2, 3, 'SW 1', '2024-10-01', 7),
