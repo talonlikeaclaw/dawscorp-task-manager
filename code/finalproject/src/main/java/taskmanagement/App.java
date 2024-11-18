@@ -5,36 +5,66 @@ import taskmanagement.util.*;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/**
+ * Main app for the task management system
+ */
 public class App {
     private static Prompter prompter;
     private static String currentUsername;
 
     public static void main(String[] args) {
         prompter = new Prompter();
+        databaseConnect();
+        prompter.close();
+    }
 
+    /**
+     * Admin connection to database
+     */
+    private static void databaseConnect() {
         Properties props = new Properties();
 
-        // admin login
-        PrettyUtils.wipe();
-        System.out.println("Database Connection [admin credentials needed!]\n");
+        boolean invalidConnection = true;
+        int attempts = 0;
 
-        System.out.println("Enter postgres username: ");
-        props.setProperty("user", prompter.promptNonNullSpace());
+        while(invalidConnection) {
 
-        // password
-        System.out.println("\nEnter postgres password: ");
-        String password = prompter.promptPassword();
-        props.setProperty("password", password);
-        try {
-            SQLManager manager = new SQLManager(props);
-            // user login
-            loginChoiceView(manager);
+            // admin login
+            PrettyUtils.wipe();
+            System.out.println("Database Connection [admin credentials needed!]\n");
 
-            manager.close();
-        } catch (SQLException e) {
-            System.out.println(e.toString());
-        } finally {
-            prompter.close();
+            if (attempts > 0) {
+                PrettyUtils.printRed("Invalid username or password! Please try again. (attempts: " + attempts + ")\n");
+                System.out.println("Enter postgres username (or enter 'cancel' to leave login screen):");
+            } else {
+                System.out.println("Enter postgres username:");
+            }
+            String user = prompter.promptCancellable();
+            
+            if (!user.equals("cancel")) {
+                props.setProperty("user", user);
+                // password
+                System.out.println("\nEnter postgres password: ");
+                String password = prompter.promptPassword();
+                props.setProperty("password", password);
+                
+                try {
+                    SQLManager manager = new SQLManager(props);
+                    invalidConnection = false;
+                    
+                    // user login
+                    loginChoiceView(manager);
+                    
+                    manager.close();
+                } catch (SQLException e) {
+                    attempts++;
+                    PrettyUtils.printRed("Something went wrong.");
+                    PrettyUtils.printRed(e.getMessage());
+                    prompter.promptEnter();
+                } 
+            } else {
+                invalidConnection = false; 
+            }
         }
     }
 
@@ -158,10 +188,10 @@ public class App {
         String pronouns = prompter.promptString();
         // gitlab username
         System.out.println("\nEnter GitLab username: ");
-        String gitlabUsername = prompter.promptStringSpace();
+        String gitlabUsername = prompter.promptGitlabUser();
         // email
         System.out.println("\nEnter company email: ");
-        String email = prompter.promptNonNullSpace();
+        String email = prompter.promptEmail();
         // password
         System.out.println("\nEnter password: ");
         String password = prompter.promptPassword();

@@ -3,6 +3,8 @@ package taskmanagement.util;
 import java.io.Console;
 import java.util.Scanner;
 
+import java.util.regex.Pattern;
+
 /**
  * Prompts user for different inputs
  */
@@ -169,6 +171,63 @@ public class Prompter {
             }
         }
         return input;
+    }
+
+    /**
+     * Method to retrieve valid email from user
+     * 
+     * @return Valid email String
+     */
+    public String promptEmail() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptNonNullSpace();
+            // compare against email regex
+            final String emailRegEx = "^[a-zA-Z0-9_.+-]+@dawscorp.qc.ca$"; // has to end in @dawscorp.qc.ca
+            if (matchRegEx(input, emailRegEx)) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Invalid email! (must end with '@dawscorp.qc.ca')");
+            }
+        }
+        return input;
+    }
+
+    /**
+     * Method to retrieve valid gitlab username from user
+     * 
+     * @return Valid email String
+     */
+    public String promptGitlabUser() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptNonNullSpace();
+            // compare against gitlab regex
+            final String gitUserRegEx = "^@[a-zA-Z0-9_.+-]{2,}$"; // has to start with @
+            if (matchRegEx(input, gitUserRegEx)) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Invalid gitlab username! (must start with '@')");
+            }
+        }
+        return input;
+    }
+
+    /**
+     * Compares a string to a regex and sees if they match
+     * 
+     * @param input Imput to be checked
+     * @param regex Regex rule to be used
+     * @return True if matches, false otherwise
+     */
+    private boolean matchRegEx(String input, String regex) {
+        Pattern pattern = Pattern.compile(regex);
+        if (pattern.matcher(input).matches()) {
+            return true;
+        }
+        return false;
     }
 
     /**
