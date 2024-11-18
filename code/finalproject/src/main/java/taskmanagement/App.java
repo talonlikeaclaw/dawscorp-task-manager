@@ -355,7 +355,7 @@ public class App {
     }
 
     /**
-     * Page for viewing users as admin (with editing)
+     * Page for viewing users as admin (with registration option)
      * 
      * @param manager SQLManager object being passed around to get results
      */
