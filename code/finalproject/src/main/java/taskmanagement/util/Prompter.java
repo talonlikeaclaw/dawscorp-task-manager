@@ -3,6 +3,8 @@ package taskmanagement.util;
 import java.io.Console;
 import java.util.Scanner;
 
+import java.util.regex.Pattern;
+
 /**
  * Prompts user for different inputs
  */
@@ -77,8 +79,57 @@ public class Prompter {
      */
     public String promptString() {
         String input = prompt();
-        if (input.equals("")) {
-            input = null;
+        if (removeSpace(input) == null) {
+            return null;
+        }
+        return input;
+    }
+
+    /**
+     * Helper method to see if strings are entirely constructed of spaces and if so, return null
+     * 
+     * @return
+     */
+    private static String removeSpace(String input) {
+        if (input.replaceAll("\\s", "").equals("")) {
+            return null;
+        } else {
+            return input;
+        }
+    }
+
+    /**
+     * Helper method to see if a string contains spaces
+     * 
+     * @param input String to check
+     * @return True if contains, false otherwise
+     */
+    private static boolean containsSpaces(String input) {
+        for (char character : input.toCharArray()) {
+            if (character == ' ') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Prompts the user to input a no space input
+     * 
+     * @return String input
+     */
+    public String promptStringSpace() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptString();
+            // cannot include a space
+            if (input != null) {
+                invalid = containsSpaces(input);
+            }
+            if (invalid) {
+                PrettyUtils.printRed("Field cannot contain spaces!");
+            }
         }
         return input;
     }
@@ -101,6 +152,82 @@ public class Prompter {
             }
         }
         return input;
+    }
+
+    /**
+     * Prompts the user to input a non null, no space input
+     * 
+     * @return String input
+     */
+    public String promptNonNullSpace() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptNonNull();
+            // cannot include a space
+            invalid = containsSpaces(input);
+            if (invalid) {
+                PrettyUtils.printRed("Field cannot contain spaces!");
+            }
+        }
+        return input;
+    }
+
+    /**
+     * Method to retrieve valid email from user
+     * 
+     * @return Valid email String
+     */
+    public String promptEmail() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptNonNullSpace();
+            // compare against email regex
+            final String emailRegEx = "^[a-zA-Z0-9_.+-]+@dawscorp.qc.ca$"; // has to end in @dawscorp.qc.ca
+            if (matchRegEx(input, emailRegEx)) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Invalid email! (must end with '@dawscorp.qc.ca')");
+            }
+        }
+        return input;
+    }
+
+    /**
+     * Method to retrieve valid gitlab username from user
+     * 
+     * @return Valid email String
+     */
+    public String promptGitlabUser() {
+        boolean invalid = true;
+        String input = null;
+        while (invalid) {
+            input = promptNonNullSpace();
+            // compare against gitlab regex
+            final String gitUserRegEx = "^@[a-zA-Z0-9_.+-]{2,}$"; // has to start with @
+            if (matchRegEx(input, gitUserRegEx)) {
+                invalid = false;
+            } else {
+                PrettyUtils.printRed("Invalid gitlab username! (must start with '@')");
+            }
+        }
+        return input;
+    }
+
+    /**
+     * Compares a string to a regex and sees if they match
+     * 
+     * @param input Imput to be checked
+     * @param regex Regex rule to be used
+     * @return True if matches, false otherwise
+     */
+    private boolean matchRegEx(String input, String regex) {
+        Pattern pattern = Pattern.compile(regex);
+        if (pattern.matcher(input).matches()) {
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -139,15 +266,16 @@ public class Prompter {
 
             // password requirements here
 
-            // length > 3
-            if (password.length() >= 3) {
+            // length > 3 and no spaces
+            if (password.length() >= 3 && !containsSpaces(password)) {
                 invalid = false;
             } else {
-                PrettyUtils.printRed("Password must be atleast 3 characters!");
+                PrettyUtils.printRed("Password must be atleast 3 characters and cannot contain any spaces!");
             }
         }
         return password;
     }
+
 
     /**
      * Gets a yes or answer from the user
@@ -210,4 +338,5 @@ public class Prompter {
         reader.nextLine();
     }
 
+    
 }

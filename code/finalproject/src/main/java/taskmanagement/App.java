@@ -5,36 +5,66 @@ import taskmanagement.util.*;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/**
+ * Main app for the task management system
+ */
 public class App {
     private static Prompter prompter;
     private static String currentUsername;
 
     public static void main(String[] args) {
         prompter = new Prompter();
+        databaseConnect();
+        prompter.close();
+    }
 
+    /**
+     * Admin connection to database
+     */
+    private static void databaseConnect() {
         Properties props = new Properties();
 
-        // admin login
-        PrettyUtils.wipe();
-        System.out.println("Database Connection [admin credentials needed!]\n");
+        boolean invalidConnection = true;
+        int attempts = 0;
 
-        System.out.println("Enter postgres username: ");
-        props.setProperty("user", prompter.promptNonNull());
+        while(invalidConnection) {
 
-        // password
-        System.out.println("\nEnter postgres password: ");
-        String password = prompter.promptPassword();
-        props.setProperty("password", password);
-        try {
-            SQLManager manager = new SQLManager(props);
-            // user login
-            loginChoiceView(manager);
+            // admin login
+            PrettyUtils.wipe();
+            System.out.println("Database Connection [admin credentials needed!]\n");
 
-            manager.close();
-        } catch (SQLException e) {
-            System.out.println(e.toString());
-        } finally {
-            prompter.close();
+            if (attempts > 0) {
+                PrettyUtils.printRed("Invalid username or password! Please try again. (attempts: " + attempts + ")\n");
+                System.out.println("Enter postgres username (or enter 'cancel' to leave login screen):");
+            } else {
+                System.out.println("Enter postgres username:");
+            }
+            String user = prompter.promptCancellable();
+            
+            if (!user.equals("cancel")) {
+                props.setProperty("user", user);
+                // password
+                System.out.println("\nEnter postgres password: ");
+                String password = prompter.promptPassword();
+                props.setProperty("password", password);
+                
+                try {
+                    SQLManager manager = new SQLManager(props);
+                    invalidConnection = false;
+                    
+                    // user login
+                    loginChoiceView(manager);
+                    
+                    manager.close();
+                } catch (SQLException e) {
+                    attempts++;
+                    PrettyUtils.printRed("Something went wrong.");
+                    PrettyUtils.printRed(e.getMessage());
+                    prompter.promptEnter();
+                } 
+            } else {
+                invalidConnection = false; 
+            }
         }
     }
 
@@ -52,7 +82,7 @@ public class App {
             // once view is over (logout option)
             PrettyUtils.wipe();
             System.out.println("Enter action:");
-            switch (prompter.promptOption("1: Login.\n0: Exit.\n", 1, true)) {
+            switch (prompter.promptOption("1: Login.\n0: Exit.", 1, true)) {
                 case 1:
                     break;
                 case 0:
@@ -134,7 +164,7 @@ public class App {
         manager.setInactive(currentUsername);
         System.out.println("\nLogging out from Dawscorp's Task Management system.");
         System.out.println("See you next time " + currentUsername + "!");
-        prompter.promptEnter();
+        PrettyUtils.messageDelay(1);
     }
 
     /**
@@ -149,7 +179,7 @@ public class App {
         System.out.println("\nStarting user registration process:");
         // username
         System.out.println("\nEnter username: ");
-        String username = prompter.promptNonNull();
+        String username = prompter.promptNonNullSpace();
         // full name
         System.out.println("\nEnter full name: ");
         String fullName = prompter.promptNonNull();
@@ -158,14 +188,14 @@ public class App {
         String pronouns = prompter.promptString();
         // gitlab username
         System.out.println("\nEnter GitLab username: ");
-        String gitlabUsername = prompter.promptString();
+        String gitlabUsername = prompter.promptGitlabUser();
         // email
         System.out.println("\nEnter company email: ");
-        String email = prompter.promptNonNull();
+        String email = prompter.promptEmail();
         // password
         System.out.println("\nEnter password: ");
         String password = prompter.promptPassword();
-        System.out.println("Confirm password: ");
+        System.out.println("\nConfirm password: ");
         String confirmPassword = prompter.promptPassword();
 
         if (!password.equals(confirmPassword)) {
@@ -175,7 +205,7 @@ public class App {
         }
         // teamm id
         TablePrinter.printTeams(manager);
-        System.out.println("Enter team ID: ");
+        System.out.println("\nEnter team ID: ");
         int teamId = prompter.promptInt();
 
         PrettyUtils.wipe();
@@ -225,10 +255,15 @@ public class App {
             if (isValid) {
                 System.out.println("\nEnter new password: ");
                 String newPassword = prompter.promptPassword();
-                System.out.println("Confirm password: ");
+                if (newPassword.equals(originalPassword)) {
+                    PrettyUtils.printRed("\nNew password must not match previous password. Password update cancelled.");
+                    prompter.promptEnter();
+                    return;
+                }
+                System.out.println("\nConfirm password: ");
                 String confirmPassword = prompter.promptPassword();
                 if (!newPassword.equals(confirmPassword)) {
-                    PrettyUtils.printRed("Invalid password! Going back.");
+                    PrettyUtils.printRed("\nConfirmation password must match! Password update cancelled.");
                     prompter.promptEnter();
                     return;
                 }
@@ -236,20 +271,20 @@ public class App {
                 try {
                     manager.updatePassword(currentUsername, confirmPassword);
                     // success
-                    PrettyUtils.printGreen("Password updated succesdfully!");
+                    PrettyUtils.printGreen("\nPassword updated succesdfully!");
                     PrettyUtils.messageDelay(1);
                 } catch (SQLException e) {
                     // failure
-                    PrettyUtils.printRed("Password could not be updated!");
+                    PrettyUtils.printRed("\nPassword could not be updated!");
                     PrettyUtils.printRed(e.getMessage());
                     prompter.promptEnter();
                 }
             } else {
-                PrettyUtils.printRed("Password incorrect! Password update cancelled.");
+                PrettyUtils.printRed("\nPassword incorrect! Password update cancelled.");
                 prompter.promptEnter();
             }
         } catch (SQLException e) {
-            PrettyUtils.printRed("Something went wrong when trying to compare passwords!");
+            PrettyUtils.printRed("\nSomething went wrong when trying to compare passwords!");
             PrettyUtils.printRed(e.getMessage());
             prompter.promptEnter();
         }
@@ -264,9 +299,9 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            System.out.println("Admin view:");
+            System.out.println("Admin Home:");
             switch (prompter.promptOption(
-                    "1. View sprints.\n2: View tasks.\n3: Register new user.\n4: Update password.\n0: Logout.", 4,
+                    "1. View sprints.\n2: View tickets.\n3: View users.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
@@ -278,7 +313,7 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
-                    registerUser(manager);
+                    viewUsersViewAdmin(manager);
                     break;
                 case 4:
                     updatePassword(manager);
@@ -296,7 +331,9 @@ public class App {
         boolean inPage = true;
         while (inPage) {
             PrettyUtils.wipe();
-            switch (prompter.promptOption("1: View sprints.\n2: View tickets.\n3: Update password.\n0: Logout.", 3,
+            System.out.println("User Home:");
+            switch (prompter.promptOption(
+                    "1: View sprints.\n2: View tickets.\n3: View users.\n4: Update password.\n0: Logout.", 4,
                     true)) {
                 case 0:
                     inPage = false;
@@ -308,10 +345,45 @@ public class App {
                     viewTicketsView(manager);
                     break;
                 case 3:
+                    viewUsersView(manager);
+                    break;
+                case 4:
                     updatePassword(manager);
                     break;
             }
         }
+    }
+
+    /**
+     * Page for viewing users as admin (with registration option)
+     * 
+     * @param manager SQLManager object being passed around to get results
+     */
+    private static void viewUsersViewAdmin(SQLManager manager) {
+        boolean inPage = true;
+        while (inPage) {
+        PrettyUtils.wipe();
+        TablePrinter.printUsers(manager);
+            switch (prompter.promptOption("1: Register new user.\n0: Go back.", 1, true)) {
+                case 0:
+                    inPage = false;
+                    break;
+                case 1:
+                    registerUser(manager);
+                    break;
+            }
+        }
+    }
+
+    /**
+     * Page for viewing users
+     * 
+     * @param manager SQLManager object being passed around to get results
+     */
+    private static void viewUsersView(SQLManager manager) {
+        PrettyUtils.wipe();
+        TablePrinter.printUsers(manager);
+        prompter.promptEnter();
     }
 
     /**
@@ -421,14 +493,9 @@ public class App {
     private static void viewTicketsForSprint(SQLManager manager) {
         System.out.println("\nEnter sprint ID:");
         int sprintId = prompter.promptInt();
+        PrettyUtils.wipe();
         TablePrinter.printTicketsBySprint(manager, sprintId);
-        switch (prompter.promptOption("1: Edit tickets.\n0: Go back.", 1, true)) {
-            case 0:
-                break;
-            case 1:
-                editTicketsView(manager);
-                break;
-        }
+        prompter.promptEnter();
     }
 
     /**
@@ -437,18 +504,9 @@ public class App {
      * @param manager the SQLManager object to use functions
      */
     private static void viewTicketsWithoutSprint(SQLManager manager) {
-        boolean inPage = true;
-        while (inPage) {
-            TablePrinter.printTicketsNoSprint(manager);
-            switch (prompter.promptOption("1: Edit tickets.\n0: Go back.", 1, true)) {
-                case 0:
-                    inPage = false;
-                    break;
-                case 1:
-                    editTicketsView(manager);
-                    break;
-            }
-        }
+        PrettyUtils.wipe();
+        TablePrinter.printTicketsNoSprint(manager);
+        prompter.promptEnter();
     }
 
     /**
@@ -500,9 +558,12 @@ public class App {
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id: ");
         int team_in = prompter.promptInt();
+        // duration
+        System.out.println("\nEnter duration (in days): ");
+        int duration_in = prompter.promptInt();
 
         try {
-            manager.createSprint(team_in, name_in);
+            manager.createSprint(team_in, name_in, duration_in);
             // success
             PrettyUtils.printGreen("\nSprint added successfully!\n");
             PrettyUtils.messageDelay(1);
@@ -526,12 +587,9 @@ public class App {
         // sprint
         System.out.println("\nEnter sprint id: ");
         int sprint_in = prompter.promptInt();
-        // duration
-        System.out.println("\nEnter duration (in days): ");
-        int duration_in = prompter.promptInt();
 
         try {
-            manager.startSprint(sprint_in, duration_in);
+            manager.startSprint(sprint_in);
             // success
             PrettyUtils.printGreen("\nSprint started!\n");
             PrettyUtils.messageDelay(1);
@@ -620,7 +678,7 @@ public class App {
         // assignee
         TablePrinter.printUsers(manager);
         System.out.println("\nEnter assignee username (not required): ");
-        String assignee_in = prompter.promptString();
+        String assignee_in = prompter.promptStringSpace();
         // label
         System.out.println("\nEnter label priority (required): ");
         String label_in = prompter.promptLabel();
@@ -642,8 +700,7 @@ public class App {
         int status_in = prompter.promptStatus();
         // branch
         System.out.println("\nEnter git branch (not required): ");
-        String branch_in = prompter.promptString();
-
+        String branch_in = prompter.promptStringSpace();
         try {
             manager.createTicket(
                     currentUsername,
@@ -697,14 +754,14 @@ public class App {
         if (prompter.promptYesNo()) {
             TablePrinter.printUsers(manager);
             System.out.println("\nEnter assignee username: ");
-            assignee_in = prompter.promptNonNull();
+            assignee_in = prompter.promptNonNullSpace();
         }
         // branch
         System.out.println("\nWould you like to modify the branch?");
         String branch_in = "NULL0";
         if (prompter.promptYesNo()) {
             System.out.println("\nEnter git branch: ");
-            branch_in = prompter.promptString();
+            branch_in = prompter.promptStringSpace();
         }
 
         try {

@@ -276,7 +276,8 @@ $$;
 -- Function for creating a new Sprint:
 CREATE OR REPLACE PROCEDURE task_management.createSprint(
     IN team_id_in task_management.sprints.team_id%type,
-    IN sprint_name_in task_management.sprints.sprint_name%type
+    IN sprint_name_in task_management.sprints.sprint_name%type,
+    IN duration_in task_management.sprints.duration%type
 )
     LANGUAGE plpgsql
 AS
@@ -284,19 +285,22 @@ $$
 DECLARE
     to_do_status task_management.status.status_id%type;
 BEGIN
+    IF duration_in <= 0 THEN
+        RAISE EXCEPTION 'Duration must be a positive integer.';
+    END IF;
+
     SELECT status_id
     INTO to_do_status
     FROM task_management.status
     WHERE status_type = 'TO-DO';
-    INSERT INTO task_management.sprints (team_id, status_id, sprint_name, start_date, end_date)
-    VALUES (team_id_in, to_do_status, sprint_name_in, NULL, NULL);
+    INSERT INTO task_management.sprints (team_id, status_id, sprint_name, start_date, duration)
+    VALUES (team_id_in, to_do_status, sprint_name_in, NULL, duration_in);
 END;
 $$;
 
 -- Function for starting a Sprint:
 CREATE OR REPLACE PROCEDURE task_management.startSprint(
-    IN sprint_id_in task_management.sprints.sprint_id%type,
-    IN duration_in INTEGER
+    IN sprint_id_in task_management.sprints.sprint_id%type
 )
     LANGUAGE plpgsql
 AS
@@ -308,9 +312,6 @@ DECLARE
     in_progress_status  INTEGER;
     ticket_count        INTEGER;
 BEGIN
-    IF duration_in <= 0 THEN
-        RAISE EXCEPTION 'Duration must be a positive integer.';
-    END IF;
 
     -- Get sprint team id
     SELECT team_id
@@ -351,7 +352,6 @@ BEGIN
     -- Update sprint with start date as today, calculate end date based on duration, and set IN-PROGRESS
     UPDATE task_management.sprints
     SET start_date = CURRENT_DATE,
-        end_date   = CURRENT_DATE + duration_in,
         status_id  = in_progress_status
     WHERE sprint_id = sprint_id_in;
 END;
@@ -556,7 +556,7 @@ $$
 BEGIN
     UPDATE task_management.tickets
     SET sprint_id = NULL
-    WHERE sprint_id = sprint_id;
+    WHERE sprint_id = sprint_id_in;
 
     DELETE
     FROM task_management.sprints

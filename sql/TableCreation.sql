@@ -85,7 +85,7 @@ CREATE TABLE task_management.sprints
     status_id   INTEGER REFERENCES task_management.status (status_id),
     sprint_name VARCHAR(50) NOT NULL,
     start_date  DATE,
-    end_date    DATE
+    duration    INTEGER NOT NULL
 );
 
 -- Sprint view with relevant details:
@@ -94,7 +94,7 @@ CREATE VIEW task_management.sprint_view AS
 SELECT s.sprint_id    AS id,
        s.sprint_name,
        s.start_date,
-       s.end_date,
+       s.start_date + s.duration AS end_date,
        t.team_name,
        st.status_type AS status
 FROM task_management.sprints s
@@ -121,17 +121,17 @@ CREATE TABLE task_management.tickets
 DROP VIEW IF EXISTS task_management.ticket_view;
 CREATE VIEW task_management.ticket_view AS
 SELECT t.ticket_id    AS id,
-       t.title        AS ticket_title,
-       t.description  AS description,
-       r.full_name    AS reporter_name,
-       a.full_name    AS assignee_name,
-       t.label,
-       ty.ticket_type AS type,
-       tm.team_name,
        st.status_type AS status,
+       t.title        AS ticket_title,
+       ty.ticket_type AS type,
+       t.label,
+       r.username    AS reporter,
+       a.username    AS assignee,
+       tm.team_name  AS team,
        t.gitbranch,
+       sp.sprint_name,
        sp.sprint_id,
-       sp.sprint_name
+       t.description  AS description
 FROM task_management.tickets t
          JOIN task_management.users r ON t.reporter = r.username
          LEFT JOIN task_management.users a ON t.assignee = a.username
