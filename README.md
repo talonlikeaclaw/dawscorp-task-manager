@@ -110,6 +110,9 @@ java App
   - Ticket will default to unassigned assignee or team otherwise.
 - **Sprint Deletion Behaviour**
   - Deleting a sprint automatically unassigns all its tickets and moves them to the backlog.
+- **Sprint Completition Behaviour**
+  - Completing a sprint is _final_.
+  - You _cannot_ add tickets to a sprint that is completed.
 
 ---
 
