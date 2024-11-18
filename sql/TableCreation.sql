@@ -45,7 +45,11 @@ SELECT u.username,
        u.pronouns,
        u.gitlab_username,
        u.email,
-       t.team_name
+       t.team_name,
+       CASE
+           WHEN u.active = true THEN '+'
+           ELSE ''
+       END AS active
 FROM task_management.users u
          JOIN task_management.user_team ut on u.username = ut.username
          JOIN task_management.teams t on ut.team_id = t.team_id;

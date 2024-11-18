@@ -9,7 +9,7 @@ import java.util.Properties;
  */
 public class SQLManager {
     // private static final String URL ="jdbc:postgresql://192.168.0.140:5432/dawscorp";
-    private static final String URL = "jdbc:postgresql://cspostgres.dawsoncollege.qc.ca/task-management";
+    private static final String URL = "jdbc:postgresql://cspostgres.dawsoncollege.qc.ca/2343171";
     private Connection conn;
     private PasswordManager pass;
 
