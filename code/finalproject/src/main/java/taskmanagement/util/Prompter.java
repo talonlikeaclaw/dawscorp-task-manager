@@ -184,13 +184,13 @@ public class Prompter {
         boolean invalid = true;
         String input = null;
         while (invalid) {
-            input = promptNonNullSpace();
+            input = promptNonNull();
             // compare against email regex
             final String fullnameRegEx = "^[A-Z][a-z]+ [A-Z][a-z]+( [A-Z][a-z]+)*$"; // Xxx Xxxxx Xxx ...
             if (matchRegEx(input, fullnameRegEx)) {
                 invalid = false;
             } else {
-                PrettyUtils.printRed("Invalid fullname! (must be properly capitalized')");
+                PrettyUtils.printRed("Invalid fullname! (must be properly capitalized)");
             }
         }
         return input;
