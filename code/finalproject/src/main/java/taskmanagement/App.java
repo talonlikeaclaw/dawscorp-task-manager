@@ -18,6 +18,9 @@ public class App {
         prompter.close();
     }
 
+    /**
+     * Admin connection to database
+     */
     private static void databaseConnect() {
         Properties props = new Properties();
 
