@@ -538,7 +538,7 @@ BEGIN
             WHERE status_type = 'COMPLETED';
 
             -- check for sprint completion
-            IF completed_status != (SELECT status_id FROM sprints WHERE sprint_id = sprint_id_in) THEN
+            IF completed_status != (SELECT status_id FROM task_management.sprints WHERE sprint_id = sprint_id_in) THEN
                 -- update
                 UPDATE task_management.tickets
                 SET sprint_id = sprint_id_in

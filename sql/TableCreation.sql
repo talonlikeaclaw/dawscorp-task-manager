@@ -9,6 +9,11 @@ DROP TABLE IF EXISTS task_management.tickets CASCADE;
 DROP SCHEMA IF EXISTS task_management CASCADE;
 CREATE SCHEMA task_management;
 
+-- GRANT ALL ON SCHEMA task_management TO "2131651";
+-- GRANT USAGE ON SCHEMA task_management TO "2131651";
+-- GRANT ALL ON ALL TABLES IN SCHEMA task_management TO "2131651";
+-- GRANT ALL ON ALL SEQUENCES IN SCHEMA task_management TO "2131651";
+
 -- Create Users table :
 CREATE TABLE task_management.users
 (

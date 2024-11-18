@@ -31,13 +31,7 @@ VALUES ('db_kid', 'Alice Thompson', 'She/They', '@dbkid1928', 'db_kid@dawscorp.q
                'hex'), decode('dd1abbdffa335ed42302134b6424d1ed', 'hex')),
        ('wiz_of_oz', 'Ibrahim Osman', 'He/Him', '@ozzy', 'ibrahim.osmnan@dawscorp.qc.ca', FALSE, decode(
                'B63464EB976A31C523B0FE0FC7906B3C18BDD81B56D433466E6DEDC926D0EC66A5F1437695252503FA7CABE9A6C14BDE36606225ECAABD051D4C4C7EC2C6065E',
-               'hex'), decode('aba0842cb853dd276b52c68db2d13096', 'hex')),
-       ('2131651', 'Talon Dunbar', 'He/Him', '@talonlikeaclaw', 'talonlikeaclaw@dawscorp.qc.ca', FALSE, decode(
-               'BD22C6EE7848E2133EC9D8427FFFE3656256676BE04CEF14C07BB91B68C78DAFF4A82106B63FAF928A4E7E41471038C4C0F9F0FD1280A0A169B44F4D7BE8198F',
-               'hex'), decode('8645115091f320c20bd7744a83d3731a', 'hex')),
-       ('2343171', 'Alessandro Chiby', 'He/Him', '@alessandrochiby', 'alessandro.chiby@dawscorp.qc.ca', FALSE, decode(
-               '7127D334C10483C96922921F0E4353C6FC5E919D2EAB0E98245F2DF9FBA8FBC389E75BB591429CC9ECA6DF3870BC10DDE24EEAFB85E44C742C438C07250EEEBB',
-               'hex'), decode('6bd44631b6f78a89bc0864beb75e271d', 'hex'));
+               'hex'), decode('aba0842cb853dd276b52c68db2d13096', 'hex'));
 
 INSERT INTO task_management.teams(team_name)
 VALUES ('Infrastructure'),
