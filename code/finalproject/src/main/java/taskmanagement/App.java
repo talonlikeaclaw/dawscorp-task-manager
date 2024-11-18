@@ -175,7 +175,7 @@ public class App {
         }
         // teamm id
         TablePrinter.printTeams(manager);
-        System.out.println("Enter team ID: ");
+        System.out.println("\nEnter team ID: ");
         int teamId = prompter.promptInt();
 
         PrettyUtils.wipe();
