@@ -703,9 +703,6 @@ public class App {
         TablePrinter.printTeams(manager);
         System.out.println("\nEnter team id (0 for no team): ");
         int team_in = prompter.promptOption("", 4, true);
-        // status
-        System.out.println("\nEnter status (required): ");
-        int status_in = prompter.promptStatus();
         // branch
         System.out.println("\nEnter git branch (not required): ");
         String branch_in = prompter.promptStringSpace();
@@ -717,7 +714,7 @@ public class App {
                     title_in,
                     description_in,
                     type_in,
-                    team_in, status_in,
+                    team_in,
                     branch_in);
             // success
             PrettyUtils.printGreen("\nTicket added successfully!\n");

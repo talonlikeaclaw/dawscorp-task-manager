@@ -146,7 +146,6 @@ CREATE OR REPLACE PROCEDURE task_management.createTicket(
     IN description_in task_management.tickets.description%type,
     IN type_in task_management.tickets.type_id%type,
     IN team_in task_management.tickets.team_id%type,
-    IN status_in task_management.tickets.status_id%type,
     IN gitbranch_in task_management.tickets.gitbranch%type
 )
     LANGUAGE plpgsql
@@ -154,6 +153,7 @@ AS
 $$
 DECLARE
     final_team task_management.tickets.team_id%type;
+    to_do_status task_management.status.status_id%type;
 BEGIN
     IF team_in = 0 THEN
         final_team = NULL;
@@ -161,9 +161,14 @@ BEGIN
         final_team = team_in;
     END IF;
 
+    SELECT status_id
+    INTO to_do_status
+    FROM task_management.status
+    WHERE status_type = 'TO-DO';
+
     INSERT INTO task_management.tickets (reporter, assignee, label, title, description, type_id, team_id, status_id,
                                          sprint_id, gitbranch)
-    VALUES (reporter_in, assignee_in, label_in, title_in, description_in, type_in, final_team, status_in, NULL,
+    VALUES (reporter_in, assignee_in, label_in, title_in, description_in, type_in, final_team, to_do_status, NULL,
             gitbranch_in);
 END;
 $$;
