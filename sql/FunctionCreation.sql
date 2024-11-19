@@ -21,6 +21,8 @@ DROP PROCEDURE IF EXISTS task_management.completeSprintNull;
 DROP PROCEDURE IF EXISTS task_management.createTicket;
 DROP PROCEDURE IF EXISTS task_management.addTicketToSprint;
 DROP PROCEDURE IF EXISTS task_management.deleteSprint;
+DROP PROCEDURE IF EXISTS task_management.updatepassword;
+DROP PROCEDURE IF EXISTS task_management.set_inactive;
 
 -- User Management Functions --
 -- Procedure for creating a new User:
