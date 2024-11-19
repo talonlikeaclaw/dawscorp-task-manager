@@ -50,16 +50,16 @@ Before you begin, ensure the following are installed:
 
 ### Steps to Setup
 
-1. Clone the repository.
+1. **Clone the repository**
 
-The relative paths in the instructions align with the clones repository's structure.
+The relative paths in the instructions align with the cloned repository's structure.
 
 ```bash
 git clone https://gitlab.com/database8552045/taskmanagement.git
 cd taskmanagement/code/finalproject/src/main/java/taskmanagement/
 ```
 
-2. Database Setup
+2. **Database Setup**
 
 - Open the `SQLManager.java` file in your favourite text editor.
 - **Modify the URL field (line 19)** to point to _your own_ PostgreSQL instance and database.
@@ -88,7 +88,7 @@ Execute the SQL scripts in your database client **in the following order**:
 - `DataInsert.sql`: Inserts initial data.
 - `FunctionCreation.sql`: Creates necessary functions and procedures.
 
-3. Compile and Run the Application
+3. **Compile and Run the Application**
 
 - Navigate to the Maven project directory:
 
@@ -108,15 +108,26 @@ mvn clean install
 mvn exec:java -Dexec.mainClass="taskmanagement.App"
 ```
 
-4. Log In
+4. **Log In**
 
-- Use the following credentials to explore functionality:
+- When the application starts, you will see the initial `Database Connection` page.
+
+  - Enter your **PostgreSQL username and password** to establish a connection with your database.
+
+- After successfully connecting, use the following credentials to explore the application's functionality:
+
   - **Standard User**:
+
     - Username: `db_kid`
     - Password: `dawscorp`
+
   - **Administrator**:
     - Username: `himi`
     - Password: `dawscorp`
+
+5. **Have Fun**
+
+- You can now start using the Dawscorp Task Management System!
 
 ---
 
