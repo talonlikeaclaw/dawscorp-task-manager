@@ -45,18 +45,42 @@ Before you begin, ensure the following are installed:
 - **PostgreSQL**
 - **A SQL client** (pgAdmin, Datagrip)
 - **Java JDK**
+- **Maven**
 - **Git**
 
 ### Steps to Setup
 
 1. Clone the repository.
 
+The relative paths in the instructions align with the clones repository's structure.
+
 ```bash
 git clone https://gitlab.com/database8552045/taskmanagement.git
-cd taskmanagement/sql
+cd taskmanagement/code/finalproject/src/main/java/taskmanagement/
 ```
 
 2. Database Setup
+
+- Open the `SQLManager.java` file in your favourite text editor.
+- **Modify the URL field (line 19)** to point to _your own_ PostgreSQL instance and database.
+- Replace `<your-postgres-host>` and `<your-database-name>` with your actual database details:
+
+```java
+private static final String URL = "jdbc:postgresql://<your-postgres-host>/<your-database-name>";
+```
+
+For example:
+
+```java
+private static final String URL = "jdbc:postgresql://localhost:5432/mydatabase";
+```
+
+- Save the changes to the file.
+- Navigate to the SQL directory.
+
+```bash
+cd ../../../../../../sql
+```
 
 Execute the SQL scripts in your database client **in the following order**:
 
@@ -66,22 +90,22 @@ Execute the SQL scripts in your database client **in the following order**:
 
 3. Compile and Run the Application
 
-- Navigate to the application directory:
+- Navigate to the Maven project directory:
 
 ```bash
-cd ../code/finalproject/src/main/java/taskmanagement/
+cd ../code/finalproject/
 ```
 
-- Compile the main application file:
+- Compile the project and install dependencies:
 
 ```bash
-javac App.java
+mvn clean install
 ```
 
 - Run the application:
 
 ```bash
-java App
+mvn exec:java -Dexec.mainClass="taskmanagement.App"
 ```
 
 4. Log In
