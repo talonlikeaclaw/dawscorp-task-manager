@@ -7,6 +7,7 @@
  */
 
 BEGIN;
+
 --  Drop tables for fresh slate:
 DROP TABLE IF EXISTS task_management.users CASCADE;
 DROP TABLE IF EXISTS task_management.teams CASCADE;
