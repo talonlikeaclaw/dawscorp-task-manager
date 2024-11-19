@@ -12,6 +12,8 @@
 -- DELETE FROM task_management.users CASCADE;
 -- DELETE FROM task_management.teams CASCADE;
 
+BEGIN;
+
 INSERT INTO task_management.users(username, full_name, pronouns, gitlab_username, email, active, hash, salt)
 VALUES ('db_kid', 'Alice Thompson', 'She/They', '@dbkid1928', 'db_kid@dawscorp.qc.ca', FALSE, decode(
         'F044875A8A05DA1EFFF0D1416660AAA642F3D98138855E074E4128CF902A5A1029EDFA8F7CB7B11FE1825768FFA99C087B6426F86AC4595B409A08F7F4A63475',
@@ -117,3 +119,5 @@ ON task_management.tickets (sprint_id);
 DROP INDEX IF EXISTS tickets_type_id_index;
 CREATE INDEX tickets_type_id_index
 ON task_management.tickets (type_id);
+
+COMMIT;

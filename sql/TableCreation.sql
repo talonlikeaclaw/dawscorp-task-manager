@@ -6,6 +6,7 @@
  * Date: 11-18-2024
  */
 
+BEGIN;
 --  Drop tables for fresh slate:
 DROP TABLE IF EXISTS task_management.users CASCADE;
 DROP TABLE IF EXISTS task_management.teams CASCADE;
@@ -157,3 +158,5 @@ FROM task_management.tickets t
          JOIN task_management.status st ON t.status_id = st.status_id
          LEFT JOIN task_management.sprints sp ON t.sprint_id = sp.sprint_id
 ORDER BY t.sprint_id;
+
+COMMIT;
