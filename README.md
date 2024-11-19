@@ -10,14 +10,14 @@
 ## Project Overview
 
 This **Task Management System** is designed for the fictional company **Dawscorp** to facilitate task organization, team collaboration, and sprint management.
-This system mirrors the functionality of Jira boards by enabling users to create, assign, and manage tikcets across sprints in a collaborative environment.
+This system mirrors the functionality of Jira boards by enabling users to create, assign, and manage tickets across sprints in a collaborative environment.
 
 Key entities in the system include:
 
 - **Users**: Contributors or administrators managing the workflow.
 - **Teams**: Groups of users working together on sprints.
 - **Tickets**: Divisions of work with types such as Epics, Stories, Tasks, and Bugs.
-- **Sprints**: Time-bound collections of task managed by specific teams.
+- **Sprints**: Time-bound collections of tasks managed by specific teams.
 
 ## Core Features
 
@@ -31,7 +31,7 @@ Key entities in the system include:
   - Categorize tickets as Epics, Stories, Tasks, or Bugs.
 - **Sprint Management**
   - Set up sprints.
-  - Set sprint duration on start.
+  - Set sprint duration on creation.
   - Add, remove, and modify sprint tickets.
   - Mark sprints as completed.
     - Choose to set unfinished tickets to next sprint or backlog.
@@ -64,7 +64,7 @@ Execute the SQL scripts in your database client **in the following order**:
 - `DataInsert.sql`: Inserts initial data.
 - `FunctionCreation.sql`: Creates necessary functions and procedures.
 
-3. Compile and Run the Applicaton
+3. Compile and Run the Application
 
 - Navigate to the application directory:
 
@@ -78,7 +78,7 @@ cd ../code/finalproject/src/main/java/taskmanagement/
 javac App.java
 ```
 
-- Run the applicaton:
+- Run the application:
 
 ```bash
 java App
@@ -92,7 +92,7 @@ java App
     - Password: `dawscorp`
   - **Administrator**:
     - Username: `himi`
-    - Pasword: `dawscorp`
+    - Password: `dawscorp`
 
 ---
 
@@ -100,9 +100,9 @@ java App
 
 - **Admin-Only User Management**
   - Admins are the _only_ users with the ability to add new users.
-  - Validation to ensure username, gitlab username, and email do not contain spaces.
-  - Validation to ensure email ends in `@dawscorp.qc.ca`.
-  - Validation to ensure passwords are 3 or more characters in length.
+  - Validation ensures that usernames, GitLab usernames, and emails do not contain spaces.
+  - Validation ensures that emails end with `@dawscorp.qc.ca`.
+  - Validation ensures that passwords are 3 or more characters in length.
 - **Flexible Assignment**
   - Tickets are automatically assigned reporter on creation.
   - Users can _choose_ to include assignee on ticket creation.
@@ -110,7 +110,7 @@ java App
   - Ticket will default to unassigned assignee or team otherwise.
 - **Sprint Deletion Behaviour**
   - Deleting a sprint automatically unassigns all its tickets and moves them to the backlog.
-- **Sprint Completition Behaviour**
+- **Sprint Completion Behaviour**
   - Completing a sprint is _final_.
   - You _cannot_ add tickets to a sprint that is completed.
 
