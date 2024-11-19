@@ -315,9 +315,8 @@ public class SQLManager {
             String description,
             int typeId,
             int teamId,
-            int statusId,
             String gitBranch) throws SQLException {
-        String call = "call task_management.createTicket(?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String call = "call task_management.createTicket(?, ?, ?, ?, ?, ?, ?, ?)";
         try (CallableStatement stmt = this.conn.prepareCall(call)) {
             stmt.setString(1, reporter);
             stmt.setString(2, assignee);
@@ -330,8 +329,7 @@ public class SQLManager {
             } else {
                 stmt.setNull(7, Types.INTEGER);
             }
-            stmt.setInt(8, statusId);
-            stmt.setString(9, gitBranch);
+            stmt.setString(8, gitBranch);
             stmt.execute();
         }
     }
