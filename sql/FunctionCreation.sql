@@ -6,6 +6,8 @@
  * Date: 11-18-2024
  */
 
+BEGIN;
+
 -- Drop existing functions for fresh slate
 DROP PROCEDURE IF EXISTS task_management.createUser;
 DROP FUNCTION IF EXISTS task_management.login;
@@ -587,4 +589,6 @@ BEGIN
     FROM task_management.sprints
     WHERE sprint_id = sprint_id_in;
 END;
-$$
+$$;
+
+COMMIT;
